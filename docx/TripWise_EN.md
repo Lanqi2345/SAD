@@ -1,6 +1,7 @@
 # TripWise — A Personalized Travel Itinerary Planning and Management System
 
 **Team Name:** course project 5
+
 **Team Members:**  钮兰淇 2451691  邓佳佳 2452867
 
 [TOC]
