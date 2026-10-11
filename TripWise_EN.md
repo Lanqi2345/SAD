@@ -1,7 +1,9 @@
 # TripWise — A Personalized Travel Itinerary Planning and Management System
 
 **Team Name:** course project 5
-**Team Members:**  钮兰淇2451691  邓佳佳 2452867
+**Team Members:**  钮兰淇 2451691  邓佳佳 2452867
+
+[TOC]
 
 ## 1. Background and Motivation
 
@@ -15,23 +17,23 @@ This approach causes problems such as fragmented information, cumbersome operati
 
 In addition, traditional travel guides usually provide relatively fixed recommended routes, making it difficult to accommodate different preferences for travel pace. Some travelers want to visit more attractions within a limited time, while others prefer a slower pace with sufficient time for rest and free exploration.
 
-Therefore, we plan to develop TripWise, a travel planning and itinerary management system centered on individual travel preferences.
+Therefore, we plan to develop TripWise, a travel planning system that automatically generates personalized itineraries and travel guides from the user's destination, travel dates, must-visit attractions, and personal preferences.
 
 ### 1.2 Problems to Be Addressed
 
 1. **Fragmented travel information:** Travelers need to switch between multiple platforms to find attraction locations, descriptions, and transportation information.
 2. **Lack of personalization:** Fixed travel guides cannot easily adapt to different travel interests and preferred travel paces.
-3. **Cumbersome itinerary management:** Travelers must manually organize daily attractions, activity order, transportation, and visit duration.
-4. **Inconvenient itinerary adjustment:** After changing one attraction, travelers may need to recheck the day's activities and transportation routes.
+3. **Cumbersome itinerary generation:** Travelers must manually distribute attractions across dates and arrange activity order, transportation, and visit duration.
+4. **High adjustment cost:** After changing one attraction, travelers may need to recalculate the day's activity order, schedule, and transportation routes.
 5. **Lack of flexible arrangements:** Traditional detailed schedules may not suit travelers who want to explore a city freely.
 
 ### 1.3 Project Objectives
 
-This project aims to build a software platform that integrates travel location search, supplementary travel information, personal preference management, itinerary planning, AI-assisted guide generation, and map-based route display.
+This project aims to build a software platform that integrates travel location search, supplementary travel information, personal preference management, intelligent itinerary generation, AI guide generation, itinerary adjustment, and map-based route display.
 
 The system is intended to help travelers create plans that match their personal habits more easily while making changes and adjustments more convenient throughout the trip.
 
-**Core project concept: The travel plan should adapt to the traveler rather than forcing the traveler to adapt to a fixed itinerary.**
+**Core project concept: The user decides where to go, while the system organizes those places into a reasonable, executable itinerary and guide that matches the user's habits.**
 
 ## 2. Target Users and Scope
 
@@ -45,11 +47,12 @@ The system defines two primary user roles.
 - Set travel interests and travel styles.
 - Search for destinations and attractions.
 - Save favorite places.
-- Create and manage personal travel plans.
-- Edit daily itineraries and free-time periods.
+- Enter travel dates, must-visit attractions, fixed activities, and travel preferences.
+- Automatically generate daily itineraries, attraction order, visit times, and transportation connections.
+- View, adjust, or regenerate daily itineraries and free-time periods.
 - View maps, routes, and travel times.
-- Use AI to generate personalized travel guide drafts based on travel preferences and existing itineraries.
-- Review, edit, regenerate, and save AI-generated guides.
+- Use AI to create personalized guides from automatically generated itineraries.
+- Review, edit, regenerate, and save different itinerary and guide versions.
 - Save and modify travel plans.
 
 **(2) Administrator**
@@ -63,7 +66,7 @@ The system defines two primary user roles.
 
 ### 2.2 Project Scope
 
-TripWise is initially positioned as a personal travel planning and management platform. Its main focus is travel information integration, personal travel preferences, daily itinerary organization, AI-assisted guide generation, and map-based route display.
+TripWise is initially positioned as a personal intelligent travel planning and management platform. Its main focus is travel information integration, personal travel preferences, candidate-attraction input, automatic daily itinerary generation, AI guide generation, result adjustment, and map-based route display.
 
 The system does not directly provide flight, hotel, or attraction ticket purchasing services, nor does it need to develop its own mapping or navigation system.
 
@@ -139,61 +142,60 @@ Users can create, save, edit, copy, or delete their travel plans and view their 
 
 A travel plan may have a status such as Draft, Planned, In Progress, or Completed, making it easier to manage the complete travel process.
 
-#### 3.1.4 Personalized Itinerary Management
+#### 3.1.4 AI-Powered Itinerary and Guide Generation
 
-Users can arrange attractions and activities by travel date and adjust visit times and activity order according to their needs.
+**This is the central business function of TripWise.**
 
-The system divides daily activities into three categories:
+Users do not need to begin with a blank calendar and manually arrange an itinerary. After the user enters a destination, travel dates, desired attractions, and personal preferences, the system automatically generates a day-by-day itinerary with reasonable timing and transportation connections, together with a readable travel guide.
 
-**Fixed Activity:** An activity with a confirmed start time that should not be adjusted casually, such as a reserved museum visit.
+Users can provide the following inputs:
 
-**Flexible Activity:** An activity whose time or order can be changed according to the day's circumstances, such as exploring a neighborhood.
+- Destination and travel start and end dates.
+- Must-visit attractions and optional or saved places.
+- Preferred daily start and end times.
+- A travel style such as relaxed, intensive, in-depth, or balanced.
+- Reserved fixed activities whose times cannot be changed.
+- Preferences for transportation, walking distance, rest, and free-exploration time.
+- Additional requirements such as “add food recommendations” or “emphasize cultural experiences.”
 
-**Free Time:** Time deliberately reserved for rest, free exploration, or activities decided at short notice.
+Using attraction locations, recommended visit durations, opening information, distances, and estimated travel times, the system:
 
-The system primarily supports:
+- Distributes candidate attractions across the available dates.
+- Determines the daily visit order, estimated arrival time, and visit duration.
+- Schedules transportation time and reserves periods for rest and free activities.
+- Avoids conflicts with fixed activities and checks itinerary density and route feasibility.
+- Explains when all attractions cannot fit and moves lower-priority places to an optional list rather than producing an impossible itinerary.
+- Generates daily themes, attraction descriptions, visit tips, transportation connection suggestions, and important notes.
+- Marks time-sensitive information such as opening hours, ticket prices, and reservation policies as “verification required” and displays available sources and update times.
 
-- Adding and deleting activities by date.
-- Setting activity times and estimated durations.
-- Adjusting the order of daily activities.
-- Moving attractions between dates.
-- Reserving free-time and rest periods.
-- Checking for time overlaps between activities.
-- Warning users when an itinerary may be too intensive for their selected travel style.
-- Saving and modifying travel arrangements at any time.
+The generation process is as follows:
 
-For example, a relaxed traveler may schedule only two major attractions per day and reserve half a day for free activities. An intensive traveler may schedule more attractions, while the system provides necessary reminders based on transportation time.
+1. The user enters the destination, dates, must-visit attractions, fixed activities, and travel preferences.
+2. The system obtains and checks attraction information, geographic locations, recommended visit durations, and route data.
+3. The itinerary planning module generates a structured schedule from the date range, time constraints, attraction distances, and travel style.
+4. The system detects time conflicts, insufficient transportation time, and excessive itinerary density, adjusting the order or moving attractions to an optional list when necessary.
+5. The AI service generates a natural-language guide from the validated structured schedule.
+6. The system validates the result and presents the itinerary, map route, guide content, and information requiring verification.
 
-The system does not force users to follow a fixed itinerary template and preserves sufficient freedom for manual adjustment.
+Itinerary times and activity order must not be generated freely by a large language model alone. TripWise business rules and map data handle calculable constraints, while AI primarily interprets additional user requirements, organizes content, and produces the natural-language guide. This design balances automation, feasibility, and information reliability.
 
-#### 3.1.5 AI-Assisted Travel Guide Generation
+#### 3.1.5 Itinerary Adjustment and Version Management
 
-The system allows users to generate personalized travel guide drafts with AI based on the destination, travel dates, personal preferences, saved places, and planned daily itinerary.
+Automatically generated results are initially treated as proposals awaiting confirmation, and the user retains final control. The system supports:
 
-The main functions include:
+- Locking attractions, dates, or fixed activities that the system must not change.
+- Adding, deleting, or replacing attractions and moving activities between dates.
+- Manually adjusting activity times, estimated visit durations, and daily activity order.
+- Regenerating the entire plan or a selected day using instructions such as “more relaxed,” “more intensive,” or “less walking.”
+- Recalculating routes, checking conflicts, and updating affected guide sections after a change.
+- Comparing, saving, and restoring different itinerary and guide versions.
+- Marking a proposal as the official itinerary after user confirmation; regeneration never directly overwrites a confirmed version.
 
-- Selecting either the entire travel plan or a single day as the generation scope.
-- Generating a structured guide based on travel style, interest tags, activity order, and free time.
-- Generating daily overviews, attraction descriptions, visit tips, transportation connection suggestions, and important notes.
-- Supporting additional instructions such as “more relaxed,” “more intensive,” “add food recommendations,” or “emphasize cultural experiences.”
-- Supporting partial rewriting, full regeneration, and manual editing.
-- Saving generated versions and associating user-confirmed content with the relevant travel plan.
-- Marking time-sensitive information, such as opening hours, ticket prices, and reservation policies, as “verification required” and displaying available data sources and update times.
-
-AI-generated results are treated as editable supporting drafts. The system organizes user preferences, itinerary data, and place and transportation information returned by the map service into structured context, which is then provided to a large language model to generate natural-language content. The AI must not invent attractions, routes, or real-time policies. Information that cannot be confirmed by reliable data must be presented with an appropriate notice. Users may accept, edit, or discard the generated result, and the original itinerary is never overwritten automatically.
-
-The guide generation process is as follows:
-
-1. The user selects a travel plan, generation scope, and additional requirements.
-2. The system reads user preferences, daily activities, place information, and route data, then checks whether the required information is complete.
-3. The backend assembles verified data into structured context and calls the AI service to generate a guide draft.
-4. The system validates the returned structure, attraction names, and date range, and adds verification notices to time-sensitive information.
-5. The user previews the result and may partially rewrite, fully regenerate, or directly edit it.
-6. After confirmation, the user saves the guide version. If the original itinerary changes later, the system indicates that the guide may need to be regenerated.
+The system categorizes activities as fixed activities, flexible activities, and free time. Fixed activities have start times that should not be changed casually, flexible activities may be reordered by the system or user, and free time is reserved for rest, exploration, or last-minute plans. This classification allows automatic generation and user adjustment to work under the same rules.
 
 #### 3.1.6 Map and Route Management
 
-The system uses the geographic information capabilities provided by Amap to help users inspect and manage itineraries.
+The system uses the geographic information capabilities provided by Amap to support automatic itinerary generation, feasibility checks, and navigation during travel.
 
 The main functions include:
 
@@ -201,12 +203,13 @@ The main functions include:
 - Displaying attraction locations by date.
 - Querying transportation routes between attractions.
 - Retrieving estimated distances and travel times.
-- Reminding users to adjust itineraries based on transportation time.
+- Providing distance and travel-time data to the planning module so it can automatically group attractions and determine visit order.
+- Warning about route problems after generation and supporting further user adjustments.
 - Allowing users to return from the map view to the itinerary editing interface.
 
-For example, if a user schedules two distant attractions in consecutive time slots, the system can use the travel time returned by the map service to warn that the available transition time may be insufficient.
+For example, if a generated result places two distant attractions in consecutive time slots, the system uses the travel time returned by the map service to detect an insufficient connection and either reorder the activities or display a warning.
 
-The map service only provides relevant geographic and transportation data. The decision to adjust the plan remains with the user.
+The map service provides geographic and transportation data, TripWise uses that data to generate and validate the itinerary, and the user confirms the final plan.
 
 #### 3.1.7 Platform Administration
 
@@ -227,22 +230,22 @@ Administrators should not have default access to or modification rights over pri
 
 TripWise's key features are not isolated functions but product differences created by the combination of its core functions:
 
-1. **Travel-style-driven personalization:** The system converts relaxed, intensive, in-depth, and balanced travel styles into specific preferences such as daily attraction count, activity duration, transportation tolerance, and free time.
-2. **Coexistence of fixed, flexible, and free activities:** Users can distinguish between reservations that should not be changed casually, ordinary activities whose order may be adjusted, and periods for rest or free exploration, making itineraries both clear and flexible.
-3. **AI-assisted generation of editable guides:** AI creates guide drafts from user preferences, actual itineraries, place information, and route data. It supports partial rewriting, full regeneration, and manual editing without changing the official itinerary on its own.
+1. **A complete plan generated from candidate attractions:** The user provides only the destination, dates, desired attractions, and preferences, and the system automatically handles daily distribution, timing, order optimization, transportation connections, and guide generation.
+2. **Travel-style-driven personalization:** The system converts relaxed, intensive, in-depth, and balanced travel styles into concrete constraints such as daily attraction count, activity duration, transportation tolerance, and free time.
+3. **Coordination of rules, map data, and AI:** Business rules and map data keep the itinerary feasible in time and space, while AI interprets additional requirements and converts the structured schedule into a natural-language guide.
 4. **Map and itinerary integration:** The system displays daily attractions on a map, uses a third-party map service to check distances and travel times, and warns about time conflicts or unreasonable consecutive arrangements.
-5. **Verifiable information and user control:** Dynamic information such as opening hours, ticket prices, and reservation requirements includes sources, update times, or verification notices. All AI-generated content is saved only after user confirmation.
-6. **End-to-end trip management:** The system supports an integrated workflow from creating a trip, searching for and saving locations, and organizing an itinerary to generating a guide and viewing or adjusting the plan during travel.
+5. **A balance between automatic generation and user control:** The system first creates a complete executable proposal, after which users may lock, replace, move, or regenerate selected content and choose the final version.
+6. **Verifiable information and end-to-end management:** Dynamic information includes sources, update times, or verification notices, and the system supports the full workflow from requirements input and automatic generation to confirmation, adjustment, and use during travel.
 
 ### 3.3 Usability Goals
 
 The primary usability goals are learnability, ease of operation, clear feedback, and error recovery. The following metrics will be used for evaluation:
 
 - **Learnability:** A first-time user without training should be able to complete the basic process of creating a three-day trip, setting preferences, adding attractions, and saving the itinerary within 10 minutes.
-- **Task success rate:** At least 80% of test users should independently complete core tasks such as creating a trip, editing a daily itinerary, generating an AI guide, and saving the result.
-- **Operational efficiency:** A user should be able to generate and save an AI guide draft from an existing travel plan within 3 minutes. Common operations for adding, moving, and deleting activities should require no more than three primary clicks or drag actions.
+- **Task success rate:** At least 80% of test users should independently complete core tasks such as entering travel requirements, automatically generating an itinerary and guide, adjusting the result, and saving the official plan.
+- **Operational efficiency:** After entering the destination, dates, and candidate attractions, a user should be able to obtain and save a complete plan within 3 minutes. Common locking, replacement, movement, and regeneration operations should require no more than three primary clicks or drag actions.
 - **Visibility of system status:** Map queries, route calculations, and AI generation should display clear loading states. After an operation succeeds, fails, or times out, the system should promptly show the result and suggested next step.
-- **Error prevention and recovery:** Important actions such as deleting an itinerary or overwriting a guide require confirmation. Edited content supports cancellation or recovery, and an AI generation failure must not cause the loss of an existing itinerary or manually edited content.
+- **Error prevention and recovery:** Important actions such as deleting or overwriting a confirmed plan require confirmation. Edited content supports cancellation or recovery, and generation failure must not cause the loss of user input, existing versions, or manually edited content.
 - **Interface consistency and readability:** Pages use consistent date, activity type, button, and status indicators. Core text remains clearly readable in both desktop and mobile browsers.
 - **User satisfaction:** After usability testing, the target average satisfaction score for the core workflow is at least 4 out of 5. Low-scoring tasks will be recorded as input for later iterations.
 
@@ -258,27 +261,25 @@ The user enters “Shanghai” as the destination, sets the travel dates, and se
 
 The user wants to visit approximately two major attractions per day and preserve sufficient time for free exploration.
 
-**Step 3: Search for Attractions**
+**Step 3: Select Desired Attractions**
 
-The user searches TripWise for places such as the Bund and Wukang Road. The system calls the Amap API to retrieve candidate places and geographic locations and displays supplementary information maintained by the platform.
+The user searches TripWise for places such as the Bund, Shanghai Museum, and Wukang Road, and marks Shanghai Museum as a must-visit attraction. The system calls the Amap API to retrieve places and geographic locations and displays supplementary information maintained by the platform.
 
-**Step 4: Create the Itinerary**
+**Step 4: Automatically Generate the Itinerary and Guide**
 
-The user adds interesting places to the daily itinerary, sets estimated times for each activity, and reserves free-time periods.
+The user selects “Generate Plan.” The system distributes the selected attractions across three days, determines visit order from distances, recommended durations, daily start and end times, and the relaxed-travel preference, adds transportation, rest, and free-exploration periods, and generates the corresponding daily guide.
 
-**Step 5: Generate a Guide with AI Assistance**
+**Step 5: Review the Generated Result**
 
-The user selects “Generate Guide.” Based on the relaxed-travel preference, saved places, and three-day itinerary, the system generates a guide draft containing daily themes, attraction descriptions, transportation connection suggestions, and free-exploration tips. The user can ask the AI to add local food content or rewrite only one day of the guide.
+The system displays each day's attraction order, estimated times, transportation connections, free-time periods, and guide content in list and map views. It also flags possible time conflicts, information requiring verification, and attractions that could not be scheduled and were moved to the optional list.
 
-**Step 6: Check the Itinerary and Guide**
+**Step 6: Adjust or Regenerate**
 
-Based on activity times and estimated transportation times from the map service, the system warns the user about possible time conflicts or an overly intensive itinerary.
+The user considers the second day too intensive, locks Shanghai Museum, and asks the system to regenerate that day with the requirements “more relaxed” and “less walking.” The system recalculates the route and updates the relevant guide content. For dynamic information such as opening hours, ticket prices, or reservation requirements, the system asks the user to verify the information through the listed sources.
 
-For dynamic information such as opening hours, ticket prices, or reservation requirements, the system asks the user to verify the information through the listed sources. The user can edit the AI draft directly, and unconfirmed content does not overwrite the original itinerary.
+**Step 7: Confirm and Save**
 
-**Step 7: Adjust and Save**
-
-The user adjusts attraction order and activity times based on the suggestions and then saves the travel plan.
+The user confirms the result and saves it as the official plan. The system retains earlier generated versions for comparison or restoration.
 
 **Step 8: Use During the Trip**
 
@@ -286,7 +287,7 @@ During the trip, the user can view the current day's itinerary, make temporary a
 
 This scenario represents the complete core workflow of TripWise:
 
-**Create trip → Set preferences → Search for attractions → Create itinerary → Generate an AI guide draft → Check and adjust → Save and use.**
+**Create trip → Set preferences → Select attractions → Automatically generate itinerary and guide → Review and adjust → Confirm and save → Use during travel.**
 
 ## 5. Market Context and Differentiation
 
@@ -310,13 +311,13 @@ Free activities, rest, and adjustable activities are treated as formal itinerary
 
 Amap provides geographic information, while TripWise manages supplementary travel content, personal preferences, and travel plans, forming a unified workflow.
 
-**4. User-Controlled Planning**
+**4. From Attraction Input to an Automatically Generated Trip**
 
-The system provides information and suggestions but does not force users to accept automatically generated itineraries, emphasizing user control over travel arrangements.
+Users do not need to assign every daily time and activity order themselves. The system directly transforms their selected attractions into an executable plan containing dates, times, routes, and rest periods.
 
-**5. AI-Assisted Generation of Editable Guides**
+**5. A Balance Between Automatic Generation and User Control**
 
-AI converts user preferences, actual itineraries, and map data into readable personalized guides and supports partial rewriting and manual editing. Its role is to reduce the effort required to organize and express information rather than make travel decisions for the user or present uncertain information as fact.
+The system completes the initial planning and guide generation, while the user defines must-visit attractions, locks fixed activities, adjusts the result, and confirms the final version. This reduces manual planning effort without taking control of the trip away from the user.
 
 ## 6. Preliminary Technical Approach
 
@@ -333,7 +334,7 @@ The project plans to use a frontend-backend separated web application architectu
 **Backend:**
 
 - Python + FastAPI.
-- User management, travel management, itinerary management, and business rules.
+- Business logic for user management, travel management, constraint processing, automatic itinerary generation, conflict detection, and version management.
 
 **Database:**
 
@@ -348,9 +349,9 @@ The project plans to use a frontend-backend separated web application architectu
 
 **AI Services:**
 
-- A replaceable large language model service interface for generating travel guide text.
-- Structured prompts containing user preferences, itineraries, and verified place information.
-- A fixed JSON output structure, with the backend responsible for format validation, sensitive-information filtering, and result version management.
+- A replaceable large language model service interface for understanding natural-language requirements and generating travel guide text.
+- Structured prompts containing user preferences, generated schedules, and verified place information.
+- A fixed JSON output structure, with the backend responsible for format validation, factual constraints, sensitive-information filtering, and result version management.
 
 **Development and Deployment:**
 
@@ -360,7 +361,7 @@ The project plans to use a frontend-backend separated web application architectu
 
 ### 6.2 System Design Approach
 
-The system uses a modular monolithic architecture. User management, travel content management, travel management, itinerary management, AI guide generation, and map service integration are divided into independent business modules.
+The system uses a modular monolithic architecture. User management, travel content management, travel management, itinerary planning, guide generation, version management, and map service integration are divided into independent business modules.
 
 For external service integration, the system defines unified map-service and AI-service interfaces so that business logic does not directly depend on the response format of a particular provider.
 
@@ -380,20 +381,22 @@ The database stores TripWise's user preferences, itinerary arrangements, and ori
 - User accounts and travel preferences.
 - Supplementary travel content and administrator maintenance.
 - Travel plan creation and storage.
-- Daily itinerary editing.
+- Generating daily itineraries from time constraints, attraction priorities, and route data.
+- Daily itinerary adjustment and version management.
 - Fixed, flexible, and free-time activity management.
 - Time conflict detection.
 - Itinerary density and travel-style reminders.
-- Preparing structured context for the AI.
-- Validating, saving, and versioning AI-generated guide drafts.
+- Preparing a validated structured schedule for the AI.
+- Validating and saving AI-generated guide content.
 
 This division reduces duplicate development and highlights the value of TripWise's own business system.
 
 **The AI service is responsible for:**
 
-- Generating guide drafts from structured context supplied by TripWise.
+- Understanding additional natural-language requirements from the user.
+- Generating guide content from the validated schedule supplied by TripWise.
 - Rewriting a specified date or section according to user instructions.
-- Returning structured content without directly modifying official itineraries or third-party place data.
+- Returning structured content without independently calculating routes or directly modifying confirmed itineraries or third-party place data.
 
 ## 7. Team Organization and Project Plan
 
@@ -405,8 +408,8 @@ The project is planned for a two-person team.
 
 - User requirements analysis.
 - Frontend interface and interaction design.
-- Travel preference settings and itinerary editing interfaces.
-- AI guide generation, comparison, and editing interfaces.
+- Travel requirement input, automatically generated results, and itinerary adjustment interfaces.
+- Itinerary and guide version comparison, confirmation, and editing interfaces.
 - Interface testing and user experience improvement.
 
 **Member B:**
@@ -414,8 +417,8 @@ The project is planned for a two-person team.
 - Backend business logic development.
 - Database and API design.
 - Amap service integration.
-- AI service abstraction, prompt templates, and result validation.
-- Itinerary conflict detection and data management.
+- Itinerary generation rules, route data processing, and conflict detection.
+- AI service abstraction, prompt templates, result validation, and data management.
 
 Both members will jointly complete system architecture design, requirements reviews, testing, and project documentation.
 
@@ -445,13 +448,13 @@ Complete requirements elicitation, user scenarios, functional requirements, busi
 
 Implement user registration and sign-in, travel plan management, and travel location search.
 
-**Weeks 5–6: Core Itinerary Management and AI Guide Prototype**
+**Weeks 5–6: Automatic Itinerary Generation and Guide Prototype**
 
-Implement travel style settings, daily itinerary editing, activity classification, and time conflict detection. Complete the structured prompts, guide generation interface, and editable draft prototype.
+Implement travel-style and constraint input, attraction distribution across dates, visit-order generation, activity classification, and time-conflict detection. Complete structured prompts, the guide generation interface, and the first end-to-end generation prototype.
 
 **Weeks 7–8: Map Integration, AI Improvements, and Administration**
 
-Implement Amap integration, route queries, itinerary-map synchronization, and a basic administrator interface. Improve partial rewriting, generation version management, exception handling, and information-verification notices.
+Implement Amap integration, route queries, transportation-time calculations for automatic planning, itinerary-map synchronization, and a basic administrator interface. Improve partial regeneration, plan version management, exception handling, and information-verification notices.
 
 **Weeks 9–10: Testing and System Improvement**
 
@@ -483,7 +486,7 @@ Mitigation: Combine preset travel styles with custom preferences and treat itine
 
 Attraction activities may overlap in time or may not be feasible because the available transportation time is insufficient.
 
-Mitigation: Use business rules to detect activity overlaps and provide warnings based on the estimated time returned by the map route service.
+Mitigation: Use business rules to detect activity overlaps and generate and validate the itinerary with estimated times returned by the map route service. When all constraints cannot be satisfied, explain the reason and provide optional attractions instead of forcing an infeasible schedule.
 
 **(5) Cross-Module Data Consistency**
 
@@ -495,13 +498,13 @@ Mitigation: Use itinerary activity data as the single business data source and u
 
 The large language model may generate nonexistent attractions or incorrect transportation suggestions, or it may present changed opening hours, ticket prices, or reservation requirements as established facts.
 
-Mitigation: Provide the model only with place and itinerary data already available in the system; validate the structure and place names returned; display sources, update times, and verification notices for dynamic information; and treat generated content as a draft that must be confirmed by the user before it is saved.
+Mitigation: Calculate routes and times with business rules and map data rather than allowing the model to decide freely. Provide the model only with place data and validated schedules already available in the system; validate the returned structure and place names; display sources, update times, and verification notices for dynamic information; and require user confirmation before a generated proposal becomes the official version.
 
 **(7) AI Service Cost, Latency, and Availability**
 
 The external model service may involve usage costs, response latency, quota restrictions, or temporary unavailability.
 
-Mitigation: Encapsulate a unified AI service interface, limit the context and output length of each request, track usage, and provide timeout and retry mechanisms. If the AI service is unavailable, the system will retain complete manual itinerary editing and text-based viewing capabilities.
+Mitigation: Encapsulate a unified AI service interface, limit the context and output length of each request, track usage, and provide timeout and retry mechanisms. If the AI service is unavailable, the planning module can still generate a structured schedule from rules and map data, and users can continue to adjust and view existing plans manually.
 
 ### 8.2 Organizational Risks
 
@@ -509,7 +512,7 @@ Mitigation: Encapsulate a unified AI service interface, limit the context and ou
 
 A two-person team must complete requirements analysis, design, development, and testing, resulting in a substantial workload.
 
-Mitigation: Prioritize the core travel planning workflow and limit the AI scope to “generating an editable guide draft from an existing itinerary.” Fully automated planning will not be implemented in the first version, while features such as budgeting and payment will be deferred to future extensions.
+Mitigation: In the first version, automatically arrange only the attractions explicitly selected by the user rather than adding broad attraction discovery, hotel or flight booking, or complex global optimization. Prioritize the core loop of “enter attractions → generate itinerary → generate guide → confirm and adjust,” while deferring budgeting, payment, and other functions.
 
 **(2) Scope Expansion**
 
@@ -527,11 +530,11 @@ Mitigation: Define APIs and core data models in advance and use version control 
 
 This project will help the team practice a complete software system analysis and design process.
 
-In requirements analysis, the team must understand different travel habits and translate user preferences into specific system functions and business rules.
+In requirements analysis, the team must understand different travel habits and translate destinations, candidate attractions, and user preferences into computable time, order, and route constraints.
 
 In system design, the team must establish relationships among users, attractions, travel plans, and itinerary activities and design interfaces and interaction processes between modules.
 
-In software architecture, the team must address external map service integration, data consistency, system maintenance, and extensibility.
+In software architecture, the team must address automatic itinerary generation, external map and AI service integration, data consistency, system maintenance, and extensibility.
 
 In engineering practice, the team will improve its software development and project management abilities through agile development, code version management, collaborative development, system testing, and deployment.
 
@@ -541,12 +544,12 @@ The focus of this project is not to train complex algorithms but to use a real t
 
 TripWise is a personalized travel planning and itinerary management platform for independent travelers.
 
-The system uses Amap for place search, geolocation, and transportation route information, while TripWise itself manages supplementary travel content, personal travel preferences, travel plans, daily itineraries, and AI guide drafts.
+The system uses Amap for place, distance, and transportation route information. TripWise then automatically generates a daily itinerary from the user's destination, dates, must-visit attractions, and preferences, and AI converts the validated schedule into a personalized travel guide.
 
-The project's most important characteristic is its **flexible itinerary planning mechanism centered on the user's travel style**. The system supports relaxed travel, intensive travel, in-depth travel, and balanced travel and allows users to arrange fixed activities, flexible activities, and free-exploration time according to their personal habits.
+The project's most important characteristic is its ability to **automatically generate an executable itinerary and guide from attractions selected by the user**. The system supports relaxed, intensive, in-depth, and balanced travel; automatically schedules attraction dates, visit order, activity times, transportation connections, and free-exploration periods; and allows users to lock, replace, or regenerate selected arrangements.
 
-From a technical perspective, the project will use a frontend-backend separated and modular design. It will focus on travel data management, third-party map and AI service integration, itinerary time-conflict detection, generated-content validation, and cross-module data consistency.
+From a technical perspective, the project will use a frontend-backend separated and modular design. It will focus on constraint-driven itinerary generation, third-party map and AI service integration, time and route conflict detection, generated-content validation, version management, and cross-module data consistency.
 
-Future extensions may include budget management, AI-based automatic itinerary planning, multi-user collaboration, and public travel guide sharing.
+Future extensions may include budget management, system-generated attraction recommendations, more complex global route optimization, multi-user collaboration, and public travel guide sharing.
 
 The ultimate goal is to develop a **user-centered personal travel planning system that is functionally complete, clearly structured, maintainable, and extensible**.
