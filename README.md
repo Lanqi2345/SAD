@@ -5,7 +5,9 @@ TripWise 是一个面向个人自由行游客的智能旅游行程规划与管�
 ## 项目文档
 
 - [中文项目规划](./TripWise.md)
+- [中文精简版项目规划](./TripWise_Simple.md)
 - [English Project Proposal](./TripWise_EN.md)
+- [Concise English Project Proposal](./TripWise_Simple_EN.md)
 
 ## 核心功能
 
