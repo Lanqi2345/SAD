@@ -391,8 +391,68 @@ AI 组件分两个阶段工作。UC-05 中，AI 接收当前旅行的目的地�
 
 ![img](assets/tripwise-ui-5.png) 
 
-## 8. 参考资料
+## 8. References
 
-1. Karl Wiegers and Joy Beatty, [*Software Requirements*, 3rd ed.](https://www.microsoftpressstore.com/store/software-requirements-9780735679665), Microsoft Press, 2013. 评注：本书为需求获取、用例、质量属性和需求验证提供系统方法。本文借鉴其把业务目标转化为可检验要求的思路，并为主要交互编写成功路径与异常路径。具体阈值仍由 TripWise 的课程规模和测试条件确定。
-2. ISO/IEC/IEEE, [*29148:2018 Systems and software engineering — Requirements engineering*](https://standards.ieee.org/ieee/29148/6937/), 2018. 评注：该标准描述需求工程与需求管理的通用框架。本文借鉴其强调清楚、可追踪、可验证要求的原则，为功能和非功能需求编号，并明确验收条件、外部依赖与约束。本文未宣称项目完全符合该标准。
-3. Jakob Nielsen, [“10 Usability Heuristics for User Interface Design”](https://www.nngroup.com/articles/ten-usability-heuristics/), Nielsen Norman Group. 评注：该文提供系统状态可见、错误预防、用户控制等界面评估原则。本文据此规划生成进度、异常提示、草稿保护及重要操作确认；可用性指标则需由目标用户任务测试验证，不能仅凭启发式检查判定达标。
+1. Karl Wiegers and Joy Beatty, [*Software Requirements*, 3rd ed.](https://www.microsoftpressstore.com/store/software-requirements-9780735679665), Microsoft Press, 2013. 
+
+   Annotation : This book provides practical methods for eliciting, documenting, validating, and managing software requirements. TripWise uses its distinction between business, user, functional, and quality requirements. Its guidance also influenced the use-case structure, exception flows, measurable non-functional requirements, and traceability among goals, requirements, diagrams, and acceptance criteria.
+
+2. ISO/IEC/IEEE, [*29148:2018 Systems and software engineering — Life cycle processes — Requirements engineering*](https://standards.ieee.org/ieee/29148/6937/), 2018.  
+
+   Annotation : This standard defines characteristics and lifecycle processes for well-formed system and software requirements. It informed the document’s emphasis on unambiguous statements, identifiable actors, external interfaces, constraints, verification criteria, and consistent terminology. The project uses it as guidance only and does not claim formal compliance or certification.
+
+## 9. Team Member Contributions
+
+| 成员 | 学号 | 主要贡献 |
+| --- | --- | --- |
+| 钮兰淇 | 2451691 | 完成 MVP 路线图设计与修改，撰写用例规格，建立用例图、业务活动图和 AI 辅助规划边界图系。 |
+| 邓佳佳 | 2452867 | 设计登录注册、旅行创建、行程规划、行程查看和景点探索等界面模型，检查界面设计与用例及业务流程的一致性。 |
+| 共同完成 | — | 文档目的、项目背景、产品概述、目标用户及系统范围； SWOT/TOWS 分析、业务目标与对应举措；领域术语；制定性能、安全性、可靠性、可用性、兼容性和可维护性等非功能需求。 |
+
+## 10. AI Tools Reflection
+
+### 10.1 Tool Chain
+
+| 工具 | 具体用途 |
+| --- | --- |
+| OpenAI Codex | 根据课程要求和项目初稿辅助建立 SRS 结构，整理及改写章节内容，检查术语与功能边界的一致性；同时用于生成和修改 SVG 图，以及发现含糊、遗漏或相互冲突的需求表述。 |
+| 豆包 | 查询需求工程、用例和业务流程建模中的专业概念，辅助中英文翻译，并对部分术语和句子的表达方式提供参考。 |
+| Gemini 3.8 Flash | 用于扩充分析思路，提出章节内容、需求场景和说明角度方面的补充建议，并帮助比较不同表述方案。 |
+
+### 10.2 Cost
+
+- **订阅费用：** OpenAI Codex 的订阅费用为 125 元/月；豆包和 Gemini 3.8 Flash 均使用免费版本，因此未产生额外订阅费用。
+- **人工工时：** 钮兰淇约 8 小时，邓佳佳约 8 小时，合计约 16 小时，包括需求讨论、AI 交互、内容修改、图形调整和最终检查。
+
+### 10.3 Pros / Cons
+
+| 工具 | 优点 | 局限 |
+| --- | --- | --- |
+| OpenAI Codex | 能快速重组长文档、统一术语、补充异常流程并同步修改相关章节；也能直接维护 Markdown 和矢量图源文件，缩短反复排版时间。 | 可能自行引入未确认的功能或曲解已有需求；生成的矢量图仍可能出现文字重叠、断线、错误连接或语义表达不准确的问题。 |
+| 豆包 | 中文交互方便，适合快速解释专业概念、翻译术语和调整语句，使部分说明更容易理解。 | 不擅长进行复杂任务。                                         |
+| Gemini 3.8 Flash | 能较快提出不同的分析角度和内容补充方案，有助于发现初稿中未充分说明的场景。 | 扩充内容可能超出 MVP 范围，或把设想当作确定需求；建议仍需结合课程要求、项目周期和开发复杂度进行筛选。 |
+
+### 10.4 Verification
+
+团队没有直接将 AI 输出作为最终需求，而是采用以下方式进行验证：
+
+1. 将生成内容与课程要求、SRS文档要求和原始创意说明比较；如内容不一致，由团队成员进行确认修改。
+2. 对 AI 建议的新功能、范围和系统边界进行小组讨论，仅保留符合 TripWise 定位、MVP 周期和实现能力的内容。
+3. 每次修改后通过人工阅读和全文搜索检查术语、用例编号、参与者、前置条件、业务流程、AI 作用范围及草稿与正式方案规则是否前后一致。
+4. 对 AI 生成或修改的 SVG 图片进行人工预览，检查文字、连线、边界、阅读顺序和业务逻辑；发现重叠、断线或误导性关系后继续修改。
+
+### 10.5 Enhancement
+
+在 AI 生成的文档草稿和建议基础上，团队进行了筛选、纠正和扩展，使项目需求更加明确并符合实际开发范围，包括但不限于：
+
+- 取消账号默认旅行偏好和旅行复制功能；
+- 采用“当前草稿＋唯一正式方案”而非多轮历史版本；
+- 允许用户不预选景点，由 AI 完成地点选择和行程规划；
+- 区分 UC-05 行程生成与 UC-06 攻略生成；
+- 补充结构化输入、程序校验、失败时保留草稿以及最终由游客确认等 AI 使用边界；
+- 人工调整 AI 生成图形的布局、文字和连线，消除重叠、断线及误导性连接，并修改不符合业务逻辑的内容。
+
+### 10.6 Artifacts
+
+Prompts：
+
