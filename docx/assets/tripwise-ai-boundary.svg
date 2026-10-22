@@ -7,11 +7,11 @@
   <g class="head"><text x="235" y="160">Controlled Inputs</text><text x="760" y="160">TripWise Control Layer</text><text x="1235" y="160">AI Service</text><text x="1572" y="160">Human Handoff</text></g>
   <g fill="#edf4fa" stroke="#4e7fa5" stroke-width="2"><rect x="100" y="205" width="270" height="70" rx="12"/><rect x="100" y="305" width="270" height="70" rx="12"/><rect x="100" y="405" width="270" height="70" rx="12"/><rect x="100" y="505" width="270" height="70" rx="12"/><rect x="560" y="200" width="400" height="82" rx="14"/><rect x="560" y="350" width="400" height="82" rx="14"/><rect x="560" y="535" width="400" height="82" rx="14"/><rect x="1145" y="245" width="180" height="105" rx="16"/><rect x="1145" y="465" width="180" height="105" rx="16"/><rect x="1490" y="285" width="165" height="90" rx="14"/><rect x="1490" y="455" width="165" height="90" rx="14"/></g>
   <g class="node">
-    <text x="235" y="238">Dates, time windows<tspan x="235" dy="20">and preferences</tspan></text><text x="235" y="338">Candidate places<tspan x="235" dy="20">and fixed events</tspan></text><text x="235" y="447">Map routes and attraction data</text><text x="235" y="547">Additional user requests</text>
+    <text x="235" y="238">Destination, dates<tspan x="235" dy="20">and preferences</tspan></text><text x="235" y="338">Optional selected places<tspan x="235" dy="20">and fixed events</tspan></text><text x="235" y="438">Candidate places, routes<tspan x="235" dy="20">and attraction data</tspan></text><text x="235" y="547">Additional user requests</text>
     <text x="760" y="236">Filter and minimize inputs</text><text x="760" y="262" class="note">Send only data needed for this trip</text>
     <text x="760" y="386">Validate candidate itinerary</text><text x="760" y="412" class="note">Structure, time windows and fixed events</text>
     <text x="760" y="571">Validate guide output</text><text x="760" y="597" class="note">Schedule consistency, citations and notices</text>
-    <text x="1235" y="280">UC-05</text><text x="1235" y="305">Itinerary planning<tspan x="1235" dy="20">and conflict analysis</tspan></text>
+    <text x="1235" y="276">UC-05</text><text x="1235" y="301">Place selection<tspan x="1235" dy="20">and itinerary planning</tspan><tspan x="1235" dy="20">with conflict analysis</tspan></text>
     <text x="1235" y="500">UC-06</text><text x="1235" y="525">Draft guide<tspan x="1235" dy="20">generation</tspan></text>
     <text x="1572" y="322">Traveler review</text><text x="1572" y="348" class="note">Adjust or retry</text>
     <text x="1572" y="480">Traveler<tspan x="1572" dy="20">confirmation</tspan></text><text x="1572" y="520" class="note">Create or replace<tspan x="1572" dy="16">the final plan</tspan></text>
