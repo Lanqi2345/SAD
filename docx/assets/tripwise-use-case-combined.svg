@@ -1,0 +1,575 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="2100"
+   height="1350"
+   viewBox="0 0 2100 1350"
+   role="img"
+   aria-labelledby="title desc"
+   version="1.1"
+   id="svg64"
+   sodipodi:docname="tripwise-use-case-combined.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs64" />
+  <sodipodi:namedview
+     id="namedview64"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showguides="true"
+     inkscape:zoom="0.33836369"
+     inkscape:cx="808.30186"
+     inkscape:cy="514.23958"
+     inkscape:window-width="1440"
+     inkscape:window-height="890"
+     inkscape:window-x="-6"
+     inkscape:window-y="-6"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="g31">
+    <inkscape:page
+       x="0"
+       y="0"
+       width="2100"
+       height="1350"
+       id="page2"
+       margin="0"
+       bleed="0" />
+  </sodipodi:namedview>
+  <title
+     id="title">TripWise Combined Use Case Diagram</title>
+  <desc
+     id="desc">Combined use case diagram showing traveler, administrator, external map service, and AI service interactions with TripWise.</desc>
+  <style
+     id="style1">
+    .title{font:600 34px &quot;Segoe UI&quot;,Arial,sans-serif;fill:#173650}.system{font:600 21px &quot;Segoe UI&quot;,Arial,sans-serif;fill:#173650}.group{font:600 18px &quot;Segoe UI&quot;,Arial,sans-serif;fill:#58758d}.actor{font:500 20px &quot;Segoe UI&quot;,Arial,sans-serif;fill:#173650;text-anchor:middle}.small{font:400 13px &quot;Segoe UI&quot;,Arial,sans-serif;fill:#58758d;text-anchor:middle}.uc{font:500 17px &quot;Segoe UI&quot;,Arial,sans-serif;fill:#173650;text-anchor:middle}.traveler{fill:none;stroke:#7891a5;stroke-width:2}.admin{fill:none;stroke:#7891a5;stroke-width:2}.mapline{fill:none;stroke:#4e7fa5;stroke-width:2;stroke-dasharray:8 6}.ailine{fill:none;stroke:#c47a35;stroke-width:2;stroke-dasharray:3 6}
+  </style>
+  <rect
+     width="2100"
+     height="1350"
+     fill="#f7f9fc"
+     id="rect1"
+     x="0"
+     y="0" />
+  <text
+     x="55"
+     y="62"
+     class="title"
+     id="text1"
+     style="font-style:normal;font-variant:normal;font-weight:600;font-stretch:normal;font-size:34px;line-height:normal;font-family:'Segoe UI', Arial, sans-serif">TripWise Use Case Diagram</text>
+  <rect
+     x="330"
+     y="100"
+     width="1440"
+     height="1175"
+     rx="16"
+     fill="#ffffff"
+     stroke="#9bb0c1"
+     stroke-width="2"
+     id="rect2" />
+  <text
+     x="360"
+     y="140"
+     class="system"
+     id="text2"
+     style="font-style:normal;font-variant:normal;font-weight:600;font-stretch:normal;font-size:21px;line-height:normal;font-family:'Segoe UI', Arial, sans-serif">TripWise System</text>
+  <g
+     stroke="#285d89"
+     stroke-width="5"
+     fill="none"
+     id="g5">
+    <circle
+       cx="145"
+       cy="405"
+       r="28"
+       id="circle2" />
+    <line
+       x1="145"
+       y1="433"
+       x2="145"
+       y2="515"
+       id="line2" />
+    <line
+       x1="98"
+       y1="464"
+       x2="192"
+       y2="464"
+       id="line3" />
+    <line
+       x1="145"
+       y1="515"
+       x2="105"
+       y2="579"
+       id="line4" />
+    <line
+       x1="145"
+       y1="515"
+       x2="185"
+       y2="579"
+       id="line5" />
+  </g>
+  <text
+     x="145"
+     y="618"
+     class="actor"
+     id="text5"
+     style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:20px;line-height:normal;font-family:'Segoe UI', Arial, sans-serif">Traveler</text>
+  <g
+     stroke="#285d89"
+     stroke-width="5"
+     fill="none"
+     id="g9">
+    <circle
+       cx="145"
+       cy="940"
+       r="28"
+       id="circle5" />
+    <line
+       x1="145"
+       y1="968"
+       x2="145"
+       y2="1050"
+       id="line6" />
+    <line
+       x1="98"
+       y1="999"
+       x2="192"
+       y2="999"
+       id="line7" />
+    <line
+       x1="145"
+       y1="1050"
+       x2="105"
+       y2="1114"
+       id="line8" />
+    <line
+       x1="145"
+       y1="1050"
+       x2="185"
+       y2="1114"
+       id="line9" />
+  </g>
+  <text
+     x="145"
+     y="1153"
+     class="actor"
+     id="text9"
+     style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:20px;line-height:normal;font-family:'Segoe UI', Arial, sans-serif">Administrator</text>
+  <rect
+     x="1840"
+     y="205"
+     width="220"
+     height="94"
+     rx="13"
+     fill="#eef4f8"
+     stroke="#4e7fa5"
+     stroke-width="2"
+     id="rect9" />
+  <text
+     x="1950"
+     y="243"
+     class="actor"
+     id="text10"
+     style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:20px;line-height:normal;font-family:'Segoe UI', Arial, sans-serif">External Map Service</text>
+  <text
+     x="1950"
+     y="272"
+     class="small"
+     id="text11"
+     style="font-style:normal;font-variant:normal;font-weight:400;font-stretch:normal;font-size:13px;line-height:normal;font-family:'Segoe UI', Arial, sans-serif">Location and route data</text>
+  <rect
+     x="1840"
+     y="610"
+     width="220"
+     height="94"
+     rx="13"
+     fill="#fff3e8"
+     stroke="#c47a35"
+     stroke-width="2"
+     id="rect11" />
+  <text
+     x="1950"
+     y="648"
+     class="actor"
+     id="text12"
+     style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:20px;line-height:normal;font-family:'Segoe UI', Arial, sans-serif">AI Service</text>
+  <text
+     x="1950"
+     y="677"
+     class="small"
+     id="text13"
+     style="font-style:normal;font-variant:normal;font-weight:400;font-stretch:normal;font-size:13px;line-height:normal;font-family:'Segoe UI', Arial, sans-serif">Planning and guide generation</text>
+  <g
+     fill="#f4f7fa"
+     id="g15">
+    <rect
+       x="430"
+       y="165"
+       width="550"
+       height="500"
+       rx="14"
+       id="rect13" />
+    <rect
+       x="1010"
+       y="165"
+       width="680"
+       height="645"
+       rx="14"
+       id="rect14" />
+    <rect
+       x="970"
+       y="165"
+       width="50"
+       height="500"
+       id="rect14-bridge" />
+    <rect
+       x="430"
+       y="855"
+       width="1260"
+       height="330"
+       rx="14"
+       id="rect15" />
+  </g>
+  <text
+     x="465"
+     y="200"
+     class="group"
+     id="text15"
+     style="font-style:normal;font-variant:normal;font-weight:600;font-stretch:normal;font-size:18px;line-height:normal;font-family:'Segoe UI', Arial, sans-serif">Account, Trip &amp; Confirmation</text>
+  <text
+     x="1045"
+     y="200"
+     class="group"
+     id="text16"
+     style="font-style:normal;font-variant:normal;font-weight:600;font-stretch:normal;font-size:18px;line-height:normal;font-family:'Segoe UI', Arial, sans-serif">Planning, Guide &amp; Review</text>
+  <text
+     x="465"
+     y="890"
+     class="group"
+     id="text17"
+     style="font-style:normal;font-variant:normal;font-weight:600;font-stretch:normal;font-size:18px;line-height:normal;font-family:'Segoe UI', Arial, sans-serif">Administration</text>
+  <g
+     class="traveler"
+     id="g27">
+    <line
+       x1="192"
+       y1="464"
+       x2="300"
+       y2="464"
+       id="line17" />
+    <line
+       x1="300"
+       y1="255"
+       x2="300"
+       y2="735"
+       id="line18" />
+    <line
+       x1="300"
+       y1="255"
+       x2="500"
+       y2="255"
+       id="line19" />
+    <line
+       x1="300"
+       y1="375"
+       x2="500"
+       y2="375"
+       id="line20" />
+    <line
+       x1="300"
+       y1="495"
+       x2="500"
+       y2="495"
+       id="line21" />
+    <line
+       x1="300"
+       y1="615"
+       x2="500"
+       y2="615"
+       id="line22" />
+    <line
+       x1="1000"
+       y1="255"
+       x2="1080"
+       y2="255"
+       id="line23"
+       style="stroke-width:2" />
+    <line
+       x1="1000"
+       y1="375"
+       x2="1080"
+       y2="375"
+       id="line24"
+       style="stroke-width:2" />
+    <line
+       x1="1000"
+       y1="495"
+       x2="1080"
+       y2="495"
+       id="line25"
+       style="stroke-width:2" />
+    <line
+       x1="1000"
+       y1="615"
+       x2="1080"
+       y2="615"
+       id="line26"
+       style="stroke-width:2" />
+    <line
+       x1="1000"
+       y1="255"
+       x2="1000"
+       y2="735"
+       id="line26b"
+       style="stroke-width:2" />
+    <line
+       x1="300"
+       y1="735"
+       x2="1080"
+       y2="735"
+       id="line27" />
+  </g>
+  <g
+     class="admin"
+     id="g31">
+    <line
+       x1="192"
+       y1="999"
+       x2="300"
+       y2="999"
+       id="line28" />
+    <line
+       x1="300"
+       y1="955"
+       x2="300"
+       y2="1085"
+       id="line29" />
+    <line
+       x1="300"
+       y1="955"
+       x2="535"
+       y2="955"
+       id="line30" />
+    <line
+       x1="300"
+       y1="1085"
+       x2="1070"
+       y2="1085"
+       id="line31" />
+  </g>
+  <g
+     class="mapline"
+     id="g37">
+    <line
+       x1="1840"
+       y1="252"
+       x2="1795"
+       y2="252"
+       id="line32" />
+    <line
+       x1="1795"
+       y1="255"
+       x2="1795"
+       y2="735"
+       id="line33" />
+    <line
+       x1="1620"
+       y1="255"
+       x2="1795"
+       y2="255"
+       id="line34" />
+    <line
+       x1="1620"
+       y1="375"
+       x2="1795"
+       y2="375"
+       id="line35" />
+    <line
+       x1="1620"
+       y1="615"
+       x2="1795"
+       y2="615"
+       id="line36" />
+    <line
+       x1="1620"
+       y1="735"
+       x2="1795"
+       y2="735"
+       id="line37" />
+  </g>
+  <g
+     class="ailine"
+     id="g42">
+    <line
+       x1="1840"
+       y1="657"
+       x2="1740"
+       y2="657"
+       id="line38" />
+    <line
+       x1="1740"
+       y1="375"
+       x2="1740"
+       y2="735"
+       id="line39" />
+    <line
+       x1="1620"
+       y1="375"
+       x2="1740"
+       y2="375"
+       id="line40" />
+    <line
+       x1="1620"
+       y1="495"
+       x2="1740"
+       y2="495"
+       id="line41" />
+    <line
+       x1="1620"
+       y1="735"
+       x2="1740"
+       y2="735"
+       id="line42" />
+  </g>
+  <g
+     fill="#edf4fa"
+     stroke="#4e7fa5"
+     stroke-width="2"
+     id="g52">
+    <ellipse
+       cx="740"
+       cy="255"
+       rx="240"
+       ry="39"
+       id="ellipse42" />
+    <ellipse
+       cx="740"
+       cy="375"
+       rx="240"
+       ry="39"
+       id="ellipse43" />
+    <ellipse
+       cx="740"
+       cy="495"
+       rx="240"
+       ry="39"
+       id="ellipse44" />
+    <ellipse
+       cx="740"
+       cy="615"
+       rx="240"
+       ry="39"
+       id="ellipse45" />
+    <ellipse
+       cx="1350"
+       cy="255"
+       rx="270"
+       ry="39"
+       id="ellipse46" />
+    <ellipse
+       cx="1350"
+       cy="375"
+       rx="270"
+       ry="39"
+       id="ellipse47" />
+    <ellipse
+       cx="1350"
+       cy="495"
+       rx="270"
+       ry="39"
+       id="ellipse48" />
+    <ellipse
+       cx="1350"
+       cy="615"
+       rx="270"
+       ry="39"
+       id="ellipse49" />
+    <ellipse
+       cx="1350"
+       cy="735"
+       rx="270"
+       ry="39"
+       id="ellipse50" />
+    <ellipse
+       cx="780"
+       cy="955"
+       rx="245"
+       ry="39"
+       id="ellipse51" />
+    <ellipse
+       cx="1320"
+       cy="1085"
+       rx="250"
+       ry="39"
+       id="ellipse52" />
+  </g>
+  <g
+     class="uc"
+     id="g62"
+     style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:17px;line-height:normal;font-family:'Segoe UI', Arial, sans-serif">
+    <text
+       x="740"
+       y="261"
+       id="text52">UC-01 Register and Sign In</text>
+    <text
+       x="740"
+       y="381"
+       id="text53">UC-02 Manage Basic Profile</text>
+    <text
+       x="740"
+       y="501"
+       id="text54">UC-03 Create and Manage Trip</text>
+    <text
+       x="740"
+       y="621"
+       id="text55">UC-09 Confirm and Save Final Plan</text>
+    <text
+       x="1350"
+       y="261"
+       id="text56">UC-04 Search, Browse, Save and Select Places</text>
+    <text
+       x="1350"
+       y="381"
+       id="text57">UC-05 Generate Itinerary</text>
+    <text
+       x="1350"
+       y="501"
+       id="text58">UC-06 Generate Travel Guide</text>
+    <text
+       x="1350"
+       y="621"
+       id="text59">UC-07 View Map and Routes</text>
+    <text
+       x="1350"
+       y="741"
+       id="text60">UC-08 Adjust and Regenerate</text>
+    <text
+       x="780"
+       y="961"
+       id="text61">UC-10 Maintain Attraction Data</text>
+    <text
+       x="1320"
+       y="1091"
+       id="text62">UC-11 Manage Accounts, Feedback and Operations</text>
+  </g>
+  <g
+     class="small"
+     id="g64"
+     style="font-style:normal;font-variant:normal;font-weight:400;font-stretch:normal;font-size:13px;line-height:normal;font-family:'Segoe UI', Arial, sans-serif">
+    <text
+       x="1810"
+       y="190"
+       id="text63">Map support</text>
+    <text
+       x="1720"
+       y="590"
+       id="text64">AI support</text>
+  </g>
+</svg>

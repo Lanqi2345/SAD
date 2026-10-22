@@ -3,27 +3,27 @@
   <desc id="desc">Swimlane activity diagram separating AI itinerary planning from guide generation and showing system validation and human confirmation.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#58758d"/></marker>
-    <style>.title{font:600 34px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#173650}.lane{font:600 20px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#173650;text-anchor:middle}.node{font:500 18px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#173650;text-anchor:middle}.note{font:400 15px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#58758d;text-anchor:middle}.flow{fill:none;stroke:#58758d;stroke-width:2.5;marker-end:url(#a)}</style>
+    <style>.title{font:600 34px "Segoe UI",Arial,sans-serif;fill:#173650}.lane{font:600 20px "Segoe UI",Arial,sans-serif;fill:#173650;text-anchor:middle}.node{font:500 16px "Segoe UI",Arial,sans-serif;fill:#173650;text-anchor:middle}.note{font:400 13px "Segoe UI",Arial,sans-serif;fill:#58758d;text-anchor:middle}.flow{fill:none;stroke:#58758d;stroke-width:2.5;marker-end:url(#a)}</style>
   </defs>
   <rect width="1800" height="1240" fill="#f7f9fc"/><text x="55" y="60" class="title">TripWise Primary Planning Process</text>
   <rect x="45" y="95" width="1710" height="1075" rx="14" fill="#fff" stroke="#a9bac8" stroke-width="2"/><rect x="45" y="95" width="1710" height="74" rx="14" fill="#e9f1f7"/>
   <line x1="430" y1="95" x2="430" y2="1170" stroke="#b8c7d3"/><line x1="910" y1="95" x2="910" y2="1170" stroke="#b8c7d3"/><line x1="1340" y1="95" x2="1340" y2="1170" stroke="#b8c7d3"/>
-  <text x="237" y="140" class="lane">游客</text><text x="670" y="140" class="lane">TripWise</text><text x="1125" y="140" class="lane">外部地图服务</text><text x="1548" y="140" class="lane">AI 服务</text>
+  <text x="237" y="140" class="lane">Traveler</text><text x="670" y="140" class="lane">TripWise</text><text x="1125" y="140" class="lane">External Map Service</text><text x="1548" y="140" class="lane">AI Service</text>
   <g class="flow"><path d="M237 216V245"/><path d="M380 290H550"/><path d="M790 290H1010"/><path d="M1125 335V430H790"/><path d="M790 475H1445"/><path d="M1548 520V625H790"/><path d="M790 625H1375V755H1445"/><path d="M1548 800V875H790"/><path d="M550 920H355"/><path d="M237 965V1040H550"/></g>
   <path d="M355 920H470V475H550" class="flow"/>
   <circle cx="237" cy="200" r="16" fill="#285d89"/>
   <g fill="#edf4fa" stroke="#4e7fa5" stroke-width="2"><rect x="95" y="245" width="285" height="90" rx="15"/><rect x="550" y="245" width="240" height="90" rx="15"/><rect x="1010" y="245" width="230" height="90" rx="15"/><rect x="550" y="430" width="240" height="90" rx="15"/><rect x="1445" y="430" width="205" height="90" rx="15"/><rect x="550" y="580" width="240" height="90" rx="15"/><rect x="1445" y="710" width="205" height="90" rx="15"/><rect x="550" y="830" width="240" height="90" rx="15"/><rect x="95" y="875" width="260" height="90" rx="15"/><rect x="550" y="1040" width="240" height="90" rx="15"/></g>
   <g class="node">
-    <text x="237" y="284">输入日期、景点与偏好</text><text x="237" y="311" class="note">含固定活动与时间约束</text>
-    <text x="670" y="284">校验需求</text><text x="670" y="311" class="note">冲突则返回修改</text>
-    <text x="1125" y="284">提供地点与路线数据</text><text x="1125" y="311" class="note">失败则提示并保留输入</text>
-    <text x="670" y="469">组织结构化规划输入</text><text x="670" y="496" class="note">约束、景点与地图结果</text>
-    <text x="1548" y="469">UC-05 编排行程</text><text x="1548" y="496" class="note">输出冲突与未安排地点</text>
-    <text x="670" y="619">校验候选日程</text><text x="670" y="646" class="note">复核结构与关键约束</text>
-    <text x="1548" y="749">UC-06 生成攻略</text><text x="1548" y="776" class="note">仅基于已校验日程</text>
-    <text x="670" y="869">校验并统一展示</text><text x="670" y="896" class="note">攻略失败仍保留日程</text>
-    <text x="225" y="914">调整或确认</text><text x="225" y="941" class="note">调整返回受影响环节</text>
-    <text x="670" y="1079">保存正式方案</text><text x="670" y="1106" class="note">由用户确认后替换</text>
+    <text x="237" y="277">Enter dates, places<tspan x="237" dy="21">and preferences</tspan></text><text x="237" y="320" class="note">Fixed events and time limits</text>
+    <text x="670" y="284">Validate requirements</text><text x="670" y="311" class="note">Return conflicts for revision</text>
+    <text x="1125" y="277">Provide location<tspan x="1125" dy="21">and route data</tspan></text><text x="1125" y="320" class="note">Retain inputs on failure</text>
+    <text x="670" y="462">Prepare structured<tspan x="670" dy="21">planning input</tspan></text><text x="670" y="505" class="note">Constraints, places and routes</text>
+    <text x="1548" y="463">UC-05 Plan itinerary</text><text x="1548" y="487" class="note">Report conflicts and<tspan x="1548" dy="17">unscheduled places</tspan></text>
+    <text x="670" y="619">Validate candidate itinerary</text><text x="670" y="646" class="note">Check structure and key constraints</text>
+    <text x="1548" y="749">UC-06 Generate guide</text><text x="1548" y="776" class="note">Use only the validated itinerary</text>
+    <text x="670" y="869">Validate and present results</text><text x="670" y="896" class="note">Keep itinerary if guide fails</text>
+    <text x="225" y="914">Adjust or confirm</text><text x="225" y="941" class="note">Return to affected stages</text>
+    <text x="670" y="1079">Save final plan</text><text x="670" y="1106" class="note">Replace after user confirmation</text>
   </g>
   <circle cx="670" cy="1150" r="18" fill="#fff" stroke="#285d89" stroke-width="4"/><circle cx="670" cy="1150" r="10" fill="#285d89"/>
 </svg>
