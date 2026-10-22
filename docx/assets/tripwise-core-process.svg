@@ -1,29 +1,377 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1240" viewBox="0 0 1800 1240" role="img" aria-labelledby="title desc">
-  <title id="title">TripWise Primary Planning Process</title>
-  <desc id="desc">Swimlane activity diagram separating AI itinerary planning from guide generation and showing system validation and human confirmation.</desc>
-  <defs>
-    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#58758d"/></marker>
-    <style>.title{font:600 34px "Segoe UI",Arial,sans-serif;fill:#173650}.lane{font:600 20px "Segoe UI",Arial,sans-serif;fill:#173650;text-anchor:middle}.node{font:500 16px "Segoe UI",Arial,sans-serif;fill:#173650;text-anchor:middle}.note{font:400 13px "Segoe UI",Arial,sans-serif;fill:#58758d;text-anchor:middle}.flow{fill:none;stroke:#58758d;stroke-width:2.5;marker-end:url(#a)}</style>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1800"
+   height="1240"
+   viewBox="0 0 1800 1240"
+   role="img"
+   aria-labelledby="title desc"
+   version="1.1"
+   id="svg47"
+   sodipodi:docname="tripwise-core-process.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview47"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showguides="true"
+     inkscape:zoom="0.36837982"
+     inkscape:cx="905.3156"
+     inkscape:cy="629.78476"
+     inkscape:window-width="1440"
+     inkscape:window-height="890"
+     inkscape:window-x="-6"
+     inkscape:window-y="-6"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg47" />
+  <title
+     id="title">TripWise Primary Planning Process</title>
+  <desc
+     id="desc">Swimlane activity diagram separating AI itinerary planning from guide generation and showing system validation and human confirmation.</desc>
+  <defs
+     id="defs1">
+    <rect
+       x="1549.352"
+       y="442.47809"
+       width="2.0359421"
+       height="14.251595"
+       id="rect47" />
+    <marker
+       id="a"
+       viewBox="0 0 10 10"
+       refX="9"
+       refY="5"
+       markerWidth="8"
+       markerHeight="8"
+       orient="auto">
+      <path
+         d="M0 0L10 5L0 10Z"
+         fill="#58758d"
+         id="path1" />
+    </marker>
+    <style
+       id="style1">.title{font:600 34px &quot;Segoe UI&quot;,Arial,sans-serif;fill:#173650}.lane{font:600 20px &quot;Segoe UI&quot;,Arial,sans-serif;fill:#173650;text-anchor:middle}.node{font:500 16px &quot;Segoe UI&quot;,Arial,sans-serif;fill:#173650;text-anchor:middle}.note{font:400 13px &quot;Segoe UI&quot;,Arial,sans-serif;fill:#58758d;text-anchor:middle}.flow{fill:none;stroke:#58758d;stroke-width:2.5;marker-end:url(#a)}</style>
   </defs>
-  <rect width="1800" height="1240" fill="#f7f9fc"/><text x="55" y="60" class="title">TripWise Primary Planning Process</text>
-  <rect x="45" y="95" width="1710" height="1075" rx="14" fill="#fff" stroke="#a9bac8" stroke-width="2"/><rect x="45" y="95" width="1710" height="74" rx="14" fill="#e9f1f7"/>
-  <line x1="430" y1="95" x2="430" y2="1170" stroke="#b8c7d3"/><line x1="910" y1="95" x2="910" y2="1170" stroke="#b8c7d3"/><line x1="1340" y1="95" x2="1340" y2="1170" stroke="#b8c7d3"/>
-  <text x="237" y="140" class="lane">Traveler</text><text x="670" y="140" class="lane">TripWise</text><text x="1125" y="140" class="lane">External Map Service</text><text x="1548" y="140" class="lane">AI Service</text>
-  <g class="flow"><path d="M237 216V245"/><path d="M380 290H550"/><path d="M790 290H1010"/><path d="M1125 335V430H790"/><path d="M790 475H1445"/><path d="M1548 520V625H790"/><path d="M790 625H1375V755H1445"/><path d="M1548 800V875H790"/><path d="M550 920H355"/><path d="M237 965V1040H550"/></g>
-  <path d="M355 920H470V475H550" class="flow"/>
-  <circle cx="237" cy="200" r="16" fill="#285d89"/>
-  <g fill="#edf4fa" stroke="#4e7fa5" stroke-width="2"><rect x="95" y="245" width="285" height="90" rx="15"/><rect x="550" y="245" width="240" height="90" rx="15"/><rect x="1010" y="245" width="230" height="90" rx="15"/><rect x="550" y="430" width="240" height="90" rx="15"/><rect x="1445" y="430" width="205" height="90" rx="15"/><rect x="550" y="580" width="240" height="90" rx="15"/><rect x="1445" y="710" width="205" height="90" rx="15"/><rect x="550" y="830" width="240" height="90" rx="15"/><rect x="95" y="875" width="260" height="90" rx="15"/><rect x="550" y="1040" width="240" height="90" rx="15"/></g>
-  <g class="node">
-    <text x="237" y="277">Enter trip details<tspan x="237" dy="21">and preferences</tspan></text><text x="237" y="320" class="note">Selected places are optional</text>
-    <text x="670" y="284">Validate requirements</text><text x="670" y="311" class="note">Return conflicts for revision</text>
-    <text x="1125" y="277">Provide candidates<tspan x="1125" dy="21">and route data</tspan></text><text x="1125" y="320" class="note">Retain inputs on failure</text>
-    <text x="670" y="462">Prepare structured<tspan x="670" dy="21">planning input</tspan></text><text x="670" y="505" class="note">Preferences, optional picks and routes</text>
-    <text x="1548" y="456">UC-05 Select places<tspan x="1548" dy="21">and plan itinerary</tspan></text><text x="1548" y="500" class="note">Report conflicts &amp; omitted requests</text>
-    <text x="670" y="619">Validate candidate itinerary</text><text x="670" y="646" class="note">Check structure and key constraints</text>
-    <text x="1548" y="749">UC-06 Generate guide</text><text x="1548" y="776" class="note">Use only the validated itinerary</text>
-    <text x="670" y="869">Validate and present results</text><text x="670" y="896" class="note">Keep itinerary if guide fails</text>
-    <text x="225" y="914">Adjust or confirm</text><text x="225" y="941" class="note">Return to affected stages</text>
-    <text x="670" y="1079">Save final plan</text><text x="670" y="1106" class="note">Replace after user confirmation</text>
+  <rect
+     width="1800"
+     height="1240"
+     fill="#f7f9fc"
+     id="rect1" />
+  <text
+     x="55"
+     y="60"
+     class="title"
+     id="text1">TripWise Primary Planning Process</text>
+  <rect
+     x="45"
+     y="95"
+     width="1710"
+     height="1075"
+     rx="14"
+     fill="#fff"
+     stroke="#a9bac8"
+     stroke-width="2"
+     id="rect2" />
+  <rect
+     x="45"
+     y="95"
+     width="1710"
+     height="74"
+     rx="14"
+     fill="#e9f1f7"
+     id="rect3" />
+  <line
+     x1="430"
+     y1="95"
+     x2="430"
+     y2="1170"
+     stroke="#b8c7d3"
+     id="line3" />
+  <line
+     x1="910"
+     y1="95"
+     x2="910"
+     y2="1170"
+     stroke="#b8c7d3"
+     id="line4" />
+  <line
+     x1="1340"
+     y1="95"
+     x2="1340"
+     y2="1170"
+     stroke="#b8c7d3"
+     id="line5" />
+  <text
+     x="237"
+     y="140"
+     class="lane"
+     id="text5">Traveler</text>
+  <text
+     x="670"
+     y="140"
+     class="lane"
+     id="text6">TripWise</text>
+  <text
+     x="1125"
+     y="140"
+     class="lane"
+     id="text7">External Map Service</text>
+  <text
+     x="1548"
+     y="140"
+     class="lane"
+     id="text8">AI Service</text>
+  <g
+     class="flow"
+     id="g17">
+    <path
+       d="M237 216V245"
+       id="path8" />
+    <path
+       d="M380 290H550"
+       id="path9" />
+    <path
+       d="M790 290H1010"
+       id="path10" />
+    <path
+       d="m 1125,335 v 116.11455 l -335,1.91951"
+       id="path11"
+       sodipodi:nodetypes="ccc" />
+    <path
+       d="M 784.24149,500 H 1446.9195"
+       id="path12"
+       sodipodi:nodetypes="cc" />
+    <path
+       d="M1548 520V625H790"
+       id="path13" />
+    <path
+       d="M 676.74923,672.98762 676.3003,760 c 256.23549,-1.29764 512.4588,0 768.6997,0"
+       id="path14"
+       sodipodi:nodetypes="ccc" />
+    <path
+       d="M1548 800V875H790"
+       id="path15" />
+    <path
+       d="M 550,875 H 450 v 45 h -95"
+       id="path16"
+       sodipodi:nodetypes="cccc" />
+    <path
+       d="M 228,963.0805 V 1088 h 323.9195"
+       id="path17"
+       sodipodi:nodetypes="ccc" />
   </g>
-  <circle cx="670" cy="1150" r="18" fill="#fff" stroke="#285d89" stroke-width="4"/><circle cx="670" cy="1150" r="10" fill="#285d89"/>
+  <path
+     d="M 355,920 228,916.16099 V 694.86068 476.9195 L 550,475"
+     class="flow"
+     id="path18"
+     sodipodi:nodetypes="ccccc" />
+  <circle
+     cx="237"
+     cy="200"
+     r="16"
+     fill="#285d89"
+     id="circle18" />
+  <g
+     fill="#edf4fa"
+     stroke="#4e7fa5"
+     stroke-width="2"
+     id="g27">
+    <rect
+       x="95"
+       y="245"
+       width="285"
+       height="90"
+       rx="15"
+       id="rect18" />
+    <rect
+       x="550"
+       y="245"
+       width="240"
+       height="90"
+       rx="15"
+       id="rect19" />
+    <rect
+       x="1010"
+       y="245"
+       width="230"
+       height="90"
+       rx="15"
+       id="rect20" />
+    <rect
+       x="550"
+       y="430"
+       width="240"
+       height="90"
+       rx="15"
+       id="rect21" />
+    <rect
+       x="1445"
+       y="430"
+       width="205"
+       height="90"
+       rx="15"
+       id="rect22" />
+    <rect
+       x="550"
+       y="580"
+       width="240"
+       height="90"
+       rx="15"
+       id="rect23" />
+    <rect
+       x="1445"
+       y="710"
+       width="205"
+       height="90"
+       rx="15"
+       id="rect24" />
+    <rect
+       x="550"
+       y="830"
+       width="240"
+       height="90"
+       rx="15"
+       id="rect25" />
+    <rect
+       x="95"
+       y="875"
+       width="260"
+       height="90"
+       rx="15"
+       id="rect26" />
+    <rect
+       x="550"
+       y="1040"
+       width="240"
+       height="90"
+       rx="15"
+       id="rect27" />
+  </g>
+  <g
+     class="node"
+     id="g46">
+    <text
+       x="237"
+       y="277"
+       id="text27">Enter trip details<tspan
+   x="237"
+   dy="21"
+   id="tspan27">and preferences</tspan></text>
+    <text
+       x="237"
+       y="320"
+       class="note"
+       id="text28">Selected places are optional</text>
+    <text
+       x="670"
+       y="284"
+       id="text29">Validate requirements</text>
+    <text
+       x="670"
+       y="311"
+       class="note"
+       id="text30">Return conflicts for revision</text>
+    <text
+       x="1125"
+       y="277"
+       id="text31">Provide candidates<tspan
+   x="1125"
+   dy="21"
+   id="tspan30">and route data</tspan></text>
+    <text
+       x="1125"
+       y="320"
+       class="note"
+       id="text32">Retain inputs on failure</text>
+    <text
+       x="670"
+       y="462"
+       id="text33">Prepare structured<tspan
+   x="670"
+   dy="21"
+   id="tspan32">planning input</tspan></text>
+    <text
+       x="670"
+       y="505"
+       class="note"
+       id="text34">Preferences, optional picks and routes</text>
+    <text
+       x="1548"
+       y="465.59753"
+       id="text35">Select places<tspan
+   x="1548"
+   dy="21"
+   id="tspan34">and plan itinerary</tspan></text>
+    <text
+       x="670"
+       y="619"
+       id="text37">Validate candidate itinerary</text>
+    <text
+       x="670"
+       y="646"
+       class="note"
+       id="text38">Check structure and key constraints</text>
+    <text
+       x="1548"
+       y="749"
+       id="text39">Generate guide</text>
+    <text
+       x="1548"
+       y="776"
+       class="note"
+       id="text40">Use only the validated itinerary</text>
+    <text
+       x="670"
+       y="869"
+       id="text41">Validate and present results</text>
+    <text
+       x="670"
+       y="896"
+       class="note"
+       id="text42">Keep itinerary if guide fails</text>
+    <text
+       x="225"
+       y="914"
+       id="text43">Adjust or confirm</text>
+    <text
+       x="225"
+       y="941"
+       class="note"
+       id="text44">Return to affected stages</text>
+    <text
+       x="670"
+       y="1079"
+       id="text45">Save final plan</text>
+    <text
+       x="670"
+       y="1106"
+       class="note"
+       id="text46">Replace after user confirmation</text>
+  </g>
+  <circle
+     cx="670"
+     cy="1150"
+     r="18"
+     fill="#fff"
+     stroke="#285d89"
+     stroke-width="4"
+     id="circle46" />
+  <circle
+     cx="670"
+     cy="1150"
+     r="10"
+     fill="#285d89"
+     id="circle47" />
+  <text
+     xml:space="preserve"
+     id="text47"
+     style="fill:#000000;text-orientation:auto;writing-mode:lr-tb;direction:ltr;white-space:pre;shape-inside:url(#rect47)" />
 </svg>

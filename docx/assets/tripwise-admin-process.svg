@@ -1,15 +1,235 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="610" viewBox="0 0 1700 610" role="img" aria-labelledby="title desc">
-  <title id="title">TripWise Administrative Information Process</title>
-  <desc id="desc">Activity diagram for maintaining public attraction information, sources, and feedback.</desc>
-  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#58758d"/></marker>
-    <style>.title{font:600 34px "Segoe UI",Arial,sans-serif;fill:#173650}.lane{font:600 20px "Segoe UI",Arial,sans-serif;fill:#173650;text-anchor:middle}.node{font:500 16px "Segoe UI",Arial,sans-serif;fill:#173650;text-anchor:middle}.note{font:400 13px "Segoe UI",Arial,sans-serif;fill:#58758d;text-anchor:middle}.flow{fill:none;stroke:#58758d;stroke-width:2.5;marker-end:url(#a)}</style>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1700"
+   height="610"
+   viewBox="0 0 1700 610"
+   role="img"
+   aria-labelledby="title desc"
+   version="1.1"
+   id="svg23"
+   sodipodi:docname="tripwise-admin-process.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview23"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="0.55819841"
+     inkscape:cx="925.29823"
+     inkscape:cy="340.38076"
+     inkscape:window-width="1440"
+     inkscape:window-height="890"
+     inkscape:window-x="-6"
+     inkscape:window-y="-6"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg23" />
+  <title
+     id="title">TripWise Administrative Information Process</title>
+  <desc
+     id="desc">Activity diagram for maintaining public attraction information, sources, and feedback.</desc>
+  <defs
+     id="defs1">
+    <marker
+       id="a"
+       viewBox="0 0 10 10"
+       refX="9"
+       refY="5"
+       markerWidth="8"
+       markerHeight="8"
+       orient="auto">
+      <path
+         d="M0 0L10 5L0 10Z"
+         fill="#58758d"
+         id="path1" />
+    </marker>
+    <style
+       id="style1">.title{font:600 34px &quot;Segoe UI&quot;,Arial,sans-serif;fill:#173650}.lane{font:600 20px &quot;Segoe UI&quot;,Arial,sans-serif;fill:#173650;text-anchor:middle}.node{font:500 16px &quot;Segoe UI&quot;,Arial,sans-serif;fill:#173650;text-anchor:middle}.note{font:400 13px &quot;Segoe UI&quot;,Arial,sans-serif;fill:#58758d;text-anchor:middle}.flow{fill:none;stroke:#58758d;stroke-width:2.5;marker-end:url(#a)}</style>
   </defs>
-  <rect width="1700" height="610" fill="#f7f9fc"/><text x="55" y="60" class="title">TripWise Administrative Information Process</text>
-  <rect x="45" y="95" width="1610" height="450" rx="14" fill="#fff" stroke="#a9bac8" stroke-width="2"/><rect x="45" y="95" width="1610" height="70" rx="14" fill="#e9f1f7"/>
-  <line x1="360" y1="95" x2="360" y2="545" stroke="#b8c7d3"/><text x="202" y="138" class="lane">Administrator</text><text x="1007" y="138" class="lane">TripWise</text>
-  <g class="flow"><path d="M210 250H480"/><path d="M730 250H845"/><path d="M1085 250H1220"/><path d="M1340 305V370H965V395"/><path d="M1460 250H1520V515H330V440"/><path d="M1085 440H1160"/></g>
-  <circle cx="210" cy="250" r="16" fill="#285d89"/>
-  <g fill="#edf4fa" stroke="#4e7fa5" stroke-width="2"><rect x="480" y="205" width="250" height="90" rx="15"/><rect x="845" y="205" width="240" height="90" rx="15"/><polygon points="1340,195 1460,250 1340,305 1220,250"/><rect x="845" y="395" width="240" height="90" rx="15"/><rect x="80" y="395" width="250" height="90" rx="15"/></g>
-  <g class="node"><text x="605" y="244">Enter or update public data</text><text x="605" y="270" class="note">Triggered by new data or feedback</text><text x="965" y="244">Validate fields and sources</text><text x="965" y="270" class="note">Record the update time</text><text x="1340" y="244">Ready to publish?</text><text x="965" y="434">Publish or update data</text><text x="965" y="460" class="note">Keep source and verification status</text><text x="205" y="434">Correct and resubmit</text><text x="205" y="460" class="note">No access to private itineraries</text></g>
-  <text x="1365" y="372" class="note">Yes</text><text x="1490" y="238" class="note">No</text><circle cx="1180" cy="440" r="18" fill="#fff" stroke="#285d89" stroke-width="4"/><circle cx="1180" cy="440" r="10" fill="#285d89"/>
+  <rect
+     width="1700"
+     height="610"
+     fill="#f7f9fc"
+     id="rect1" />
+  <text
+     x="55"
+     y="60"
+     class="title"
+     id="text1">TripWise Administrative Information Process</text>
+  <rect
+     x="45"
+     y="95"
+     width="1610"
+     height="450"
+     rx="14"
+     fill="#fff"
+     stroke="#a9bac8"
+     stroke-width="2"
+     id="rect2" />
+  <rect
+     x="45"
+     y="95"
+     width="1610"
+     height="70"
+     rx="14"
+     fill="#e9f1f7"
+     id="rect3" />
+  <line
+     x1="360"
+     y1="95"
+     x2="360"
+     y2="545"
+     stroke="#b8c7d3"
+     id="line3" />
+  <text
+     x="202"
+     y="138"
+     class="lane"
+     id="text3">Administrator</text>
+  <text
+     x="1007"
+     y="138"
+     class="lane"
+     id="text4">TripWise</text>
+  <g
+     class="flow"
+     id="g9">
+    <path
+       d="M210 250H480"
+       id="path4" />
+    <path
+       d="M730 250H845"
+       id="path5" />
+    <path
+       d="M1085 250H1220"
+       id="path6" />
+    <path
+       d="M1340 305V370H965V395"
+       id="path7" />
+    <path
+       d="m 1460,250 h 60 V 515 H 400 v -75 h -70"
+       id="path8"
+       sodipodi:nodetypes="cccccc" />
+    <path
+       d="M1085 440H1160"
+       id="path9" />
+  </g>
+  <circle
+     cx="210"
+     cy="250"
+     r="16"
+     fill="#285d89"
+     id="circle9" />
+  <g
+     fill="#edf4fa"
+     stroke="#4e7fa5"
+     stroke-width="2"
+     id="g12">
+    <rect
+       x="480"
+       y="205"
+       width="250"
+       height="90"
+       rx="15"
+       id="rect9" />
+    <rect
+       x="845"
+       y="205"
+       width="240"
+       height="90"
+       rx="15"
+       id="rect10" />
+    <polygon
+       points="1340,195 1460,250 1340,305 1220,250"
+       id="polygon10" />
+    <rect
+       x="845"
+       y="395"
+       width="240"
+       height="90"
+       rx="15"
+       id="rect11" />
+    <rect
+       x="80"
+       y="395"
+       width="250"
+       height="90"
+       rx="15"
+       id="rect12" />
+  </g>
+  <g
+     class="node"
+     id="g20">
+    <text
+       x="605"
+       y="244"
+       id="text12">Enter or update public data</text>
+    <text
+       x="605"
+       y="270"
+       class="note"
+       id="text13">Triggered by new data or feedback</text>
+    <text
+       x="965"
+       y="244"
+       id="text14">Validate fields and sources</text>
+    <text
+       x="965"
+       y="270"
+       class="note"
+       id="text15">Record the update time</text>
+    <text
+       x="1340"
+       y="244"
+       id="text16">Ready to publish?</text>
+    <text
+       x="965"
+       y="434"
+       id="text17">Publish or update data</text>
+    <text
+       x="965"
+       y="460"
+       class="note"
+       id="text18">Keep source and verification status</text>
+    <text
+       x="205"
+       y="434"
+       id="text19">Correct and resubmit</text>
+    <text
+       x="205"
+       y="460"
+       class="note"
+       id="text20">No access to private itineraries</text>
+  </g>
+  <text
+     x="1365"
+     y="372"
+     class="note"
+     id="text21">Yes</text>
+  <text
+     x="1490"
+     y="238"
+     class="note"
+     id="text22">No</text>
+  <circle
+     cx="1180"
+     cy="440"
+     r="18"
+     fill="#fff"
+     stroke="#285d89"
+     stroke-width="4"
+     id="circle22" />
+  <circle
+     cx="1180"
+     cy="440"
+     r="10"
+     fill="#285d89"
+     id="circle23" />
 </svg>
