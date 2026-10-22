@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1750" height="790" viewBox="0 0 1750 790" role="img" aria-labelledby="title desc">
+  <title id="title">TripWise AI Scope and Human Handoff</title>
+  <desc id="desc">Diagram showing controlled inputs, separate AI itinerary and guide stages, system validation, and handoff to the traveler.</desc>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#58758d"/></marker><style>.title{font:600 34px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#173650}.head{font:600 21px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#173650;text-anchor:middle}.node{font:500 17px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#173650;text-anchor:middle}.note{font:400 15px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#58758d;text-anchor:middle}.flow{fill:none;stroke:#58758d;stroke-width:2.5;marker-end:url(#a)}</style></defs>
+  <rect width="1750" height="790" fill="#f7f9fc"/><text x="55" y="60" class="title">AI Scope and Human Handoff</text>
+  <g fill="#fff" stroke="#a9bac8" stroke-width="2"><rect x="55" y="115" width="360" height="595" rx="16"/><rect x="500" y="115" width="520" height="595" rx="16"/><rect x="1105" y="115" width="260" height="595" rx="16"/><rect x="1450" y="115" width="245" height="595" rx="16"/></g>
+  <g class="head"><text x="235" y="160">受控输入</text><text x="760" y="160">TripWise 控制层</text><text x="1235" y="160">AI 服务</text><text x="1572" y="160">人工接管</text></g>
+  <g fill="#edf4fa" stroke="#4e7fa5" stroke-width="2"><rect x="100" y="205" width="270" height="70" rx="12"/><rect x="100" y="305" width="270" height="70" rx="12"/><rect x="100" y="405" width="270" height="70" rx="12"/><rect x="100" y="505" width="270" height="70" rx="12"/><rect x="560" y="200" width="400" height="82" rx="14"/><rect x="560" y="350" width="400" height="82" rx="14"/><rect x="560" y="535" width="400" height="82" rx="14"/><rect x="1145" y="245" width="180" height="105" rx="16"/><rect x="1145" y="465" width="180" height="105" rx="16"/><rect x="1490" y="285" width="165" height="90" rx="14"/><rect x="1490" y="455" width="165" height="90" rx="14"/></g>
+  <g class="node">
+    <text x="235" y="247">日期、时间窗与偏好</text><text x="235" y="347">候选景点与固定活动</text><text x="235" y="447">地图路线与景点资料</text><text x="235" y="547">用户补充要求</text>
+    <text x="760" y="236">输入筛选与最小化</text><text x="760" y="262" class="note">仅发送当前旅行必要数据</text>
+    <text x="760" y="386">候选日程校验</text><text x="760" y="412" class="note">结构、时间窗、固定活动</text>
+    <text x="760" y="571">攻略输出校验</text><text x="760" y="597" class="note">日程一致性、引用与提示</text>
+    <text x="1235" y="286">UC-05</text><text x="1235" y="313">行程与冲突分析</text>
+    <text x="1235" y="506">UC-06</text><text x="1235" y="533">攻略草稿生成</text>
+    <text x="1572" y="322">游客审阅</text><text x="1572" y="348" class="note">调整或要求重试</text>
+    <text x="1572" y="492">游客确认</text><text x="1572" y="518" class="note">创建或替换正式方案</text>
+  </g>
+  <g class="flow"><path d="M415 390H520V241H560"/><path d="M960 241H1055V297H1145"/><path d="M1145 325H1055V391H960"/><path d="M960 391H1060V517H1145"/><path d="M1145 545H1060V576H960"/><path d="M960 576H1410V330H1490"/><path d="M1572 375V455"/></g>
+  <text x="1235" y="675" class="note">无数据库写入权 · 无地图密钥 · 无其他用户数据访问权</text>
+</svg>

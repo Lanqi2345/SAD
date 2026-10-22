@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="820" viewBox="0 0 1600 820" role="img" aria-labelledby="title desc">
+  <title id="title">TripWise MVP Roadmap</title>
+  <desc id="desc">A Gantt-style roadmap spanning teaching weeks 6 through 15, with five two-week sprints and five milestones.</desc>
+  <defs>
+    <filter id="shadow" x="-20%" y="-50%" width="140%" height="200%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#173b5c" flood-opacity="0.14"/>
+    </filter>
+    <style>
+      .title { font: 600 34px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #173650; }
+      .week { font: 600 17px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #36566f; }
+      .row-title { font: 600 18px Arial, sans-serif; fill: #173650; }
+      .bar-label { font: 600 17px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #ffffff; }
+      .milestone-label { font: 600 15px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #285d89; }
+      .legend { font: 400 16px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #61798c; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="820" fill="#f7f9fc"/>
+  <text x="60" y="68" class="title">TripWise MVP Roadmap</text>
+
+  <rect x="40" y="138" width="1510" height="560" rx="12" fill="#ffffff" stroke="#cfdae5"/>
+  <rect x="40" y="138" width="280" height="560" rx="12" fill="#f0f5fa"/>
+  <line x1="320" y1="138" x2="320" y2="698" stroke="#bfcddb" stroke-width="2"/>
+  <rect x="320" y="138" width="1230" height="72" fill="#e8f0f7"/>
+
+  <g>
+    <line x1="320" y1="138" x2="320" y2="698" stroke="#cbd7e2"/>
+    <line x1="443" y1="138" x2="443" y2="698" stroke="#dce4eb"/>
+    <line x1="566" y1="138" x2="566" y2="698" stroke="#cbd7e2" stroke-width="2"/>
+    <line x1="689" y1="138" x2="689" y2="698" stroke="#dce4eb"/>
+    <line x1="812" y1="138" x2="812" y2="698" stroke="#cbd7e2" stroke-width="2"/>
+    <line x1="935" y1="138" x2="935" y2="698" stroke="#dce4eb"/>
+    <line x1="1058" y1="138" x2="1058" y2="698" stroke="#cbd7e2" stroke-width="2"/>
+    <line x1="1181" y1="138" x2="1181" y2="698" stroke="#dce4eb"/>
+    <line x1="1304" y1="138" x2="1304" y2="698" stroke="#cbd7e2" stroke-width="2"/>
+    <line x1="1427" y1="138" x2="1427" y2="698" stroke="#dce4eb"/>
+    <line x1="1550" y1="138" x2="1550" y2="698" stroke="#cbd7e2"/>
+  </g>
+
+  <g text-anchor="middle">
+    <text x="381.5" y="181" class="week">Week 6</text>
+    <text x="504.5" y="181" class="week">Week 7</text>
+    <text x="627.5" y="181" class="week">Week 8</text>
+    <text x="750.5" y="181" class="week">Week 9</text>
+    <text x="873.5" y="181" class="week">Week 10</text>
+    <text x="996.5" y="181" class="week">Week 11</text>
+    <text x="1119.5" y="181" class="week">Week 12</text>
+    <text x="1242.5" y="181" class="week">Week 13</text>
+    <text x="1365.5" y="181" class="week">Week 14</text>
+    <text x="1488.5" y="181" class="week">Week 15</text>
+  </g>
+
+  <g>
+    <line x1="40" y1="210" x2="1550" y2="210" stroke="#cbd7e2"/>
+    <line x1="40" y1="307" x2="1550" y2="307" stroke="#e1e7ed"/>
+    <line x1="40" y1="404" x2="1550" y2="404" stroke="#e1e7ed"/>
+    <line x1="40" y1="501" x2="1550" y2="501" stroke="#e1e7ed"/>
+    <line x1="40" y1="598" x2="1550" y2="598" stroke="#e1e7ed"/>
+    <line x1="40" y1="698" x2="1550" y2="698" stroke="#cbd7e2"/>
+  </g>
+
+  <g>
+    <text x="65" y="264" class="row-title">Sprint 1 · Requirements</text>
+    <text x="65" y="361" class="row-title">Sprint 2 · Foundation</text>
+    <text x="65" y="458" class="row-title">Sprint 3 · Generation</text>
+    <text x="65" y="555" class="row-title">Sprint 4 · Adjustment</text>
+    <text x="65" y="652" class="row-title">Sprint 5 · Delivery</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="334" y="234" width="218" height="48" rx="9" fill="#2f70a8"/>
+    <rect x="580" y="331" width="218" height="48" rx="9" fill="#2f70a8"/>
+    <rect x="826" y="428" width="218" height="48" rx="9" fill="#2f70a8"/>
+    <rect x="1072" y="525" width="218" height="48" rx="9" fill="#2f70a8"/>
+    <rect x="1318" y="622" width="218" height="48" rx="9" fill="#2f70a8"/>
+  </g>
+
+  <g text-anchor="middle">
+    <text x="443" y="264" class="bar-label">W6–7</text>
+    <text x="689" y="361" class="bar-label">W8–9</text>
+    <text x="935" y="458" class="bar-label">W10–11</text>
+    <text x="1181" y="555" class="bar-label">W12–13</text>
+    <text x="1427" y="652" class="bar-label">W14–15</text>
+  </g>
+
+  <g>
+    <polygon points="566,244 580,258 566,272 552,258" fill="#f2a93b" stroke="#c77b12"/>
+    <text x="584" y="227" class="milestone-label">M1</text>
+    <polygon points="812,341 826,355 812,369 798,355" fill="#f2a93b" stroke="#c77b12"/>
+    <text x="830" y="324" class="milestone-label">M2</text>
+    <polygon points="1058,438 1072,452 1058,466 1044,452" fill="#f2a93b" stroke="#c77b12"/>
+    <text x="1076" y="421" class="milestone-label">M3</text>
+    <polygon points="1304,535 1318,549 1304,563 1290,549" fill="#f2a93b" stroke="#c77b12"/>
+    <text x="1322" y="518" class="milestone-label">M4</text>
+    <polygon points="1540,632 1554,646 1540,660 1526,646" fill="#f2a93b" stroke="#c77b12"/>
+    <text x="1518" y="615" text-anchor="end" class="milestone-label">M5</text>
+  </g>
+
+  <g transform="translate(60,760)">
+    <rect x="0" y="-18" width="58" height="18" rx="5" fill="#2f70a8"/>
+    <text x="72" y="-3" class="legend">Sprint duration</text>
+    <polygon points="254,-20 268,-6 254,8 240,-6" fill="#f2a93b" stroke="#c77b12"/>
+    <text x="284" y="-3" class="legend">Milestone</text>
+  </g>
+</svg>

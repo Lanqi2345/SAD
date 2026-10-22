@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="610" viewBox="0 0 1700 610" role="img" aria-labelledby="title desc">
+  <title id="title">TripWise Administrative Information Process</title>
+  <desc id="desc">Activity diagram for maintaining public attraction information, sources, and feedback.</desc>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#58758d"/></marker>
+    <style>.title{font:600 34px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#173650}.lane{font:600 20px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#173650;text-anchor:middle}.node{font:500 18px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#173650;text-anchor:middle}.note{font:400 15px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#58758d;text-anchor:middle}.flow{fill:none;stroke:#58758d;stroke-width:2.5;marker-end:url(#a)}</style>
+  </defs>
+  <rect width="1700" height="610" fill="#f7f9fc"/><text x="55" y="60" class="title">TripWise Administrative Information Process</text>
+  <rect x="45" y="95" width="1610" height="450" rx="14" fill="#fff" stroke="#a9bac8" stroke-width="2"/><rect x="45" y="95" width="1610" height="70" rx="14" fill="#e9f1f7"/>
+  <line x1="360" y1="95" x2="360" y2="545" stroke="#b8c7d3"/><text x="202" y="138" class="lane">管理员</text><text x="1007" y="138" class="lane">TripWise</text>
+  <g class="flow"><path d="M210 250H480"/><path d="M730 250H845"/><path d="M1085 250H1220"/><path d="M1340 305V370H965V395"/><path d="M1460 250H1520V515H330V440"/><path d="M1085 440H1160"/></g>
+  <circle cx="210" cy="250" r="16" fill="#285d89"/>
+  <g fill="#edf4fa" stroke="#4e7fa5" stroke-width="2"><rect x="480" y="205" width="250" height="90" rx="15"/><rect x="845" y="205" width="240" height="90" rx="15"/><polygon points="1340,195 1460,250 1340,305 1220,250"/><rect x="845" y="395" width="240" height="90" rx="15"/><rect x="80" y="395" width="250" height="90" rx="15"/></g>
+  <g class="node"><text x="605" y="244">录入或更新公共资料</text><text x="605" y="270" class="note">可由错误反馈触发</text><text x="965" y="244">校验字段与来源</text><text x="965" y="270" class="note">记录更新时间</text><text x="1340" y="244">符合发布要求？</text><text x="965" y="434">发布或更新资料</text><text x="965" y="460" class="note">保留来源与核实状态</text><text x="205" y="434">修正后重新提交</text><text x="205" y="460" class="note">不访问私人行程</text></g>
+  <text x="1365" y="372" class="note">是</text><text x="1490" y="238" class="note">否</text><circle cx="1180" cy="440" r="18" fill="#fff" stroke="#285d89" stroke-width="4"/><circle cx="1180" cy="440" r="10" fill="#285d89"/>
+</svg>
