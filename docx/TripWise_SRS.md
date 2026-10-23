@@ -395,11 +395,18 @@ AI 组件分两个阶段工作。UC-05 中，AI 接收当前旅行的目的地�
 
 1. Karl Wiegers and Joy Beatty, [*Software Requirements*, 3rd ed.](https://www.microsoftpressstore.com/store/software-requirements-9780735679665), Microsoft Press, 2013. 
 
-   Annotation : This book provides practical methods for eliciting, documenting, validating, and managing software requirements. TripWise uses its distinction between business, user, functional, and quality requirements. Its guidance also influenced the use-case structure, exception flows, measurable non-functional requirements, and traceability among goals, requirements, diagrams, and acceptance criteria.
+   **Annotation:** This book provides practical guidance on eliciting, documenting, validating, and managing software requirements. It serves as a reference for structuring TripWise's business, user, functional, and quality requirements. Its methods also inform the development of use-case descriptions, exception flows, measurable non-functional requirements, and connections between project goals, requirements, diagrams, and acceptance criteria.
 
-2. ISO/IEC/IEEE, [*29148:2018 Systems and software engineering — Life cycle processes — Requirements engineering*](https://standards.ieee.org/ieee/29148/6937/), 2018.  
+3. José Ruiz-Meza and Jairo R. Montoya-Torres, [*A Systematic Literature Review for the Tourist Trip Design Problem: Extensions, Solution Techniques and Future Research Lines*](https://doi.org/10.1016/j.orp.2022.100228), *Operations Research Perspectives*, vol. 9, 2022.
 
-   Annotation : This standard defines characteristics and lifecycle processes for well-formed system and software requirements. It informed the document’s emphasis on unambiguous statements, identifiable actors, external interfaces, constraints, verification criteria, and consistent terminology. The project uses it as guidance only and does not claim formal compliance or certification.
+   **Annotation:** This paper reviews tourist trip planning models, constraints, and optimization techniques. It provides a theoretical foundation for TripWise's personalized itinerary planning, particularly the consideration of tourist preferences, attraction opening hours, travel times, and multi-day scheduling. Its findings support the design of feasible itineraries that balance user interests with practical travel constraints.
+
+3. Kwan Hui Lim, Jeffrey Chan, Christopher Leckie, and Shanika Karunasekera, [*Personalized Trip Recommendation for Tourists Based on User Interests, Points of Interest Visit Durations and Visit Recency*](https://doi.org/10.1007/s10115-017-1056-y), *Knowledge and Information Systems*, vol. 54, no. 2, pp. 375–406, 2018.
+
+   **Annotation:** This paper proposes PersTour, a personalized trip recommendation approach that considers user interests, attraction popularity, visit durations, and travel time constraints. It provides a research basis for TripWise's preference-based attraction selection and itinerary planning. Its findings also support considering individual travel preferences and estimated visit durations when generating personalized itineraries.
+
+   
+
 
 ## 9. Team Member Contributions
 
@@ -454,5 +461,29 @@ AI 组件分两个阶段工作。UC-05 中，AI 接收当前旅行的目的地�
 
 ### 10.6 Artifacts
 
-Prompts：
+本项目主要通过提示词与 AI 工具交互，辅助完成需求分析、文档修改和模型绘制。以下选取部分具有代表性的提示词，反映实际工作中对具体问题的分析和修改过程。提示词经过适当整理，并非完整对话记录。
+
+**Prompts**
+
+1. 系统功能范围与需求合理性检查
+
+“检查 TripWise 当前的功能设计是否合理，重点考虑课程项目的开发周期和实际实现难度。不要单纯增加功能数量，而是判断已有功能能否形成完整的业务流程，并指出不必要或超出 MVP 范围的功能。”
+
+2. 行程生成与攻略生成的职责划分
+
+“检查 UC-05 行程生成与 UC-06 攻略生成是否存在功能重叠。明确哪些任务由系统程序处理，哪些任务由 AI 完成，以及生成结果如何校验。特别注意 AI 生成的文字攻略不能直接改变已经确认的行程时间和景点顺序。”
+
+3. 草稿与正式方案的状态规则
+
+“目前系统采用‘当前草稿＋唯一正式方案’，不需要保存多轮历史版本。请检查相关需求描述、用例和业务流程是否一致，明确用户调整、保存草稿和确认正式方案时的状态变化，避免出现相互矛盾的规则。”
+
+4. 业务流程图的逻辑与图形修改
+
+“检查行程规划业务活动图中‘用户调整行程’与‘用户确认行程’之间的逻辑关系。确认操作应直接进入保存流程，而调整操作需要返回相应步骤。修改 SVG 图中的判断节点和连接线，同时检查文字重叠、断线和错误连接等问题。”
+
+5. UI 页面布局与功能完整性检查
+
+“对于 TripWise 的创建行程页面，计划包含基础信息、旅行风格、兴趣偏好、每日节奏以及交通与休息设置。请检查这些内容的分组是否合理，是否存在遗漏或重复，并对页面布局、表单控件和操作按钮的位置提出建议。”
+
+所有 AI 辅助生成或修改的内容均由团队成员检查，并根据实际需求进行调整后纳入最终提交材料。
 
