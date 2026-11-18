@@ -13,11 +13,6 @@
   <g id="background">
     <rect width="1750" height="1270" fill="#ffffff" x="0" y="0" />
   </g>
-  <!-- heading -->
-  <g id="heading">
-    <rect x="60" y="44" width="7" height="56" rx="3" fill="#147d70" />
-    <text x="86.848862" y="88.793556" text-anchor="start" font-size="48px" font-weight="700" fill="#173b47" transform="scale(0.98702201,1.0131486)" style="stroke-width:1.57699">技术架构</text>
-  </g>
   <!-- system-boundary -->
   <g id="system-boundary">
     <rect x="80" y="365" width="1160" height="790" rx="16" fill="#f5faf9" stroke="#8caea4" stroke-width="2" stroke-dasharray="10 7" />

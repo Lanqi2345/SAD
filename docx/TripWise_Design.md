@@ -42,7 +42,7 @@ C4 的 Container 是可运行应用或数据存储，不等同于 Docker 容器�
 
 **图 2-1：逻辑架构图（C4 Component）。**
 
-![TripWise 逻辑架构：组件职责与调用关系](./assets/tripwise-c4-component.png)
+![TripWise 逻辑架构：组件职责与调用关系](./assets/tripwise-c4-logical.svg)
 
 逻辑图聚焦同一后端容器内部的组件调用：业务入口执行鉴权和分派，规划编排器读取旅行与候选输入，分别调用地图适配、模型适配及确定性校验，通过校验后交由方案服务保存，再触发攻略生成。用户编辑与确认通过方案服务执行，不经过模型直接写库。返回值和重复数据访问省略，JobService、Repository 的职责在第 3.2 节说明。
 
@@ -72,7 +72,7 @@ C4 的 Container 是可运行应用或数据存储，不等同于 Docker 容器�
 
 **图 2-2：技术架构图（C4 Container）。**
 
-![TripWise 技术架构：应用容器、技术栈与通信协议](./assets/tripwise-c4-container.png)
+![TripWise 技术架构：应用容器、技术栈与通信协议](./assets/tripwise-c4-container.svg)
 
 技术图展示 React/TypeScript 前端、Python/FastAPI 后端及 PostgreSQL 数据库的应用边界。地图 JavaScript API 用于浏览器展示，地点和路线由服务端适配器调用；AI 通过受控模型 API 接入，具体供应商与型号待 PoC 确定。HTTPS/JSON、地图接口和 SQL 事务分别标注在关系上。业务模块保持在一个后端应用内，未引入独立规划服务或任务集群。
 

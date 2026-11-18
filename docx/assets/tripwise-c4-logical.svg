@@ -5,8 +5,6 @@
 <style>text{font-family:'Microsoft YaHei','Noto Sans CJK SC',sans-serif}.edge{fill:none;stroke:#647d8a;stroke-width:2.3;stroke-linejoin:round;marker-end:url(#arrow)}</style>
 <rect width="2300" height="1450" fill="#fff"/>
 
-<rect x="70" y="52" width="7" height="56" rx="3" fill="#147d70"/>
-<text x="100" y="86" text-anchor="start" font-size="34" font-weight="700" fill="#193e48">逻辑架构</text>
 <rect x="730" y="170" width="460" height="100" rx="12" fill="#294c60"/>
 <text x="960" y="213" text-anchor="middle" font-size="27" font-weight="700" fill="white">Web 交互入口</text>
 <text x="960" y="245" text-anchor="middle" font-size="21" font-weight="600" fill="#f0f6fa">游客端 / 管理端</text>
