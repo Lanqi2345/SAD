@@ -1,0 +1,162 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1740" height="1300" viewBox="0 0 1740 1300" role="img" aria-labelledby="title desc">
+<title id="title">TripWise Conceptual Domain Model</title><desc id="desc">Fifteen business concepts, essential attributes and nineteen named UML associations with multiplicities.</desc>
+<style>text{font-family:'Microsoft YaHei',sans-serif;fill:#252532}.attr{font-family:Consolas,'Microsoft YaHei',monospace}.relation{fill:none;stroke:#383846;stroke-width:1.6;stroke-linejoin:round}</style><rect width="1740" height="1300" fill="white" />
+
+<path class="relation" d="M300 110 H450"><title>User — Creates — Trip</title></path>
+<text x="375" y="94" text-anchor="middle" font-size="18" font-weight="400">Creates</text>
+<text x="318" y="138" text-anchor="start" font-size="16" font-weight="400">1</text>
+<text x="432" y="138" text-anchor="end" font-size="16" font-weight="400">0..*</text>
+<path class="relation" d="M710 110 H850"><title>Trip — Has — TripPreference</title></path>
+<text x="780" y="94" text-anchor="middle" font-size="18" font-weight="400">Has</text>
+<text x="728" y="138" text-anchor="start" font-size="16" font-weight="400">1</text>
+<text x="832" y="138" text-anchor="end" font-size="16" font-weight="400">1</text>
+<path class="relation" d="M580 60 V25 H1370 V60"><title>Trip — Specifies — SelectedPlace</title></path>
+<text x="980" y="49" text-anchor="middle" font-size="18" font-weight="400">Specifies</text>
+<text x="598" y="49" text-anchor="start" font-size="16" font-weight="400">1</text>
+<text x="1388" y="49" text-anchor="start" font-size="16" font-weight="400">0..*</text>
+<path class="relation" d="M580 190 V360"><title>Trip — Has — Plan</title></path>
+<text x="629" y="278" text-anchor="middle" font-size="18" font-weight="400">Has</text>
+<text x="563" y="220" text-anchor="end" font-size="16" font-weight="400">1</text>
+<text x="563" y="342" text-anchor="end" font-size="16" font-weight="400">0..2</text>
+<path class="relation" d="M1370 190 V360"><title>SelectedPlace — Selects — Place</title></path>
+<text x="1419" y="278" text-anchor="middle" font-size="18" font-weight="400">Selects</text>
+<text x="1353" y="220" text-anchor="end" font-size="16" font-weight="400">0..*</text>
+<text x="1353" y="342" text-anchor="end" font-size="16" font-weight="400">1</text>
+<path class="relation" d="M450 410 H330"><title>Plan — Has — ValidationResult</title></path>
+<text x="390" y="394" text-anchor="middle" font-size="18" font-weight="400">Has</text>
+<text x="431" y="438" text-anchor="end" font-size="16" font-weight="400">1</text>
+<text x="346" y="438" text-anchor="start" font-size="16" font-weight="400">0..1</text>
+<path class="relation" d="M580 490 V670"><title>Plan — Contains — DayPlan</title></path>
+<text x="629" y="584" text-anchor="middle" font-size="18" font-weight="400">Contains</text>
+<text x="563" y="521" text-anchor="end" font-size="16" font-weight="400">1</text>
+<text x="563" y="652" text-anchor="end" font-size="16" font-weight="400">1..*</text>
+<path class="relation" d="M710 730 H850"><title>DayPlan — Contains — Activity</title></path>
+<text x="780" y="714" text-anchor="middle" font-size="18" font-weight="400">Contains</text>
+<text x="728" y="758" text-anchor="start" font-size="16" font-weight="400">1</text>
+<text x="832" y="758" text-anchor="end" font-size="16" font-weight="400">0..*</text>
+<path class="relation" d="M1110 730 H1170 V425 H1240"><title>Activity — Visits — Place</title></path>
+<text x="1208" y="582" text-anchor="middle" font-size="18" font-weight="400">Visits</text>
+<text x="1124" y="758" text-anchor="start" font-size="16" font-weight="400">0..*</text>
+<text x="1225" y="410" text-anchor="end" font-size="16" font-weight="400">0..1</text>
+<path class="relation" d="M1370 490 V670"><title>Place — Has — OpeningWindow</title></path>
+<text x="1419" y="584" text-anchor="middle" font-size="18" font-weight="400">Has</text>
+<text x="1353" y="521" text-anchor="end" font-size="16" font-weight="400">1</text>
+<text x="1353" y="652" text-anchor="end" font-size="16" font-weight="400">0..*</text>
+<path class="relation" d="M580 800 V1010"><title>DayPlan — Contains — TravelLeg</title></path>
+<text x="629" y="911" text-anchor="middle" font-size="18" font-weight="400">Contains</text>
+<text x="563" y="831" text-anchor="end" font-size="16" font-weight="400">1</text>
+<text x="563" y="992" text-anchor="end" font-size="16" font-weight="400">0..*</text>
+<path class="relation" d="M450 450 H390 V730 H330"><title>Plan — Has — TravelGuide</title></path>
+<text x="354" y="582" text-anchor="middle" font-size="18" font-weight="400">Has</text>
+<text x="431" y="477" text-anchor="end" font-size="16" font-weight="400">1</text>
+<text x="346" y="758" text-anchor="start" font-size="16" font-weight="400">0..*</text>
+<path class="relation" d="M200 800 V1010"><title>TravelGuide — Has — Citation</title></path>
+<text x="249" y="911" text-anchor="middle" font-size="18" font-weight="400">Has</text>
+<text x="183" y="831" text-anchor="end" font-size="16" font-weight="400">1</text>
+<text x="183" y="992" text-anchor="end" font-size="16" font-weight="400">0..*</text>
+<path class="relation" d="M200 1140 V1210 H980 V1140"><title>Citation — Refers to — KnowledgeFragment</title></path>
+<text x="580" y="1194" text-anchor="middle" font-size="18" font-weight="400">Refers to</text>
+<text x="217" y="1170" text-anchor="start" font-size="16" font-weight="400">0..*</text>
+<text x="995" y="1170" text-anchor="start" font-size="16" font-weight="400">1</text>
+<path class="relation" d="M1240 1070 H1110"><title>KnowledgeFragment — Comes from — Source</title></path>
+<text x="1175" y="1054" text-anchor="middle" font-size="18" font-weight="400">Comes from</text>
+<text x="1223" y="1098" text-anchor="end" font-size="16" font-weight="400">0..*</text>
+<text x="1127" y="1098" text-anchor="start" font-size="16" font-weight="400">1</text>
+<path class="relation" d="M1370 1010 V800"><title>OpeningWindow — Based on — Source</title></path>
+<text x="1419" y="911" text-anchor="middle" font-size="18" font-weight="400">Based on</text>
+<text x="1353" y="992" text-anchor="end" font-size="16" font-weight="400">0..*</text>
+<text x="1353" y="831" text-anchor="end" font-size="16" font-weight="400">1</text>
+<path class="relation" d="M1030 1140 V1240 H1600 V425 H1500"><title>KnowledgeFragment — Describes — Place</title></path>
+<text x="1660" y="790" text-anchor="middle" font-size="18" font-weight="400">Describes</text>
+<text x="1046" y="1170" text-anchor="start" font-size="16" font-weight="400">0..*</text>
+<text x="1515" y="452" text-anchor="start" font-size="16" font-weight="400">0..1</text>
+<path class="relation" d="M710 1070 H750 V860 H900 V800"><title>TravelLeg — Starts at — Activity</title></path>
+<text x="825" y="844" text-anchor="middle" font-size="18" font-weight="400">Starts at</text>
+<text x="717" y="1097" text-anchor="start" font-size="16" font-weight="400">0..*</text>
+<text x="885" y="831" text-anchor="end" font-size="16" font-weight="400">1</text>
+<path class="relation" d="M710 1110 H780 V900 H1050 V800"><title>TravelLeg — Ends at — Activity</title></path>
+<text x="930" y="928" text-anchor="middle" font-size="18" font-weight="400">Ends at</text>
+<text x="717" y="1138" text-anchor="start" font-size="16" font-weight="400">0..*</text>
+<text x="1065" y="831" text-anchor="start" font-size="16" font-weight="400">1</text>
+<rect x="70" y="60" width="230" height="130" fill="#f2f1fa" stroke="#77728f" stroke-width="1.5" />
+<line x1="70" y1="98" x2="300" y2="98" stroke="#77728f" stroke-width="1.3" />
+<text x="185.0" y="87" text-anchor="middle" font-size="20" font-weight="600">User</text>
+<text x="86.0" y="126.0" text-anchor="start" font-size="16" font-weight="400" class="attr">username</text>
+<rect x="450" y="60" width="260" height="130" fill="#f2f1fa" stroke="#77728f" stroke-width="1.5" />
+<line x1="450" y1="98" x2="710" y2="98" stroke="#77728f" stroke-width="1.3" />
+<text x="580.0" y="87" text-anchor="middle" font-size="20" font-weight="600">Trip</text>
+<text x="466.0" y="126.0" text-anchor="start" font-size="16" font-weight="400" class="attr">destination</text>
+<text x="466.0" y="151.0" text-anchor="start" font-size="16" font-weight="400" class="attr">startDate</text>
+<text x="466.0" y="176.0" text-anchor="start" font-size="16" font-weight="400" class="attr">endDate</text>
+<rect x="850" y="60" width="260" height="130" fill="#f2f1fa" stroke="#77728f" stroke-width="1.5" />
+<line x1="850" y1="98" x2="1110" y2="98" stroke="#77728f" stroke-width="1.3" />
+<text x="980.0" y="87" text-anchor="middle" font-size="20" font-weight="600">TripPreference</text>
+<text x="866.0" y="126.0" text-anchor="start" font-size="16" font-weight="400" class="attr">interests / travelStyle</text>
+<text x="866.0" y="151.0" text-anchor="start" font-size="16" font-weight="400" class="attr">dailyTimeWindow</text>
+<text x="866.0" y="176.0" text-anchor="start" font-size="16" font-weight="400" class="attr">transport / restPreference</text>
+<rect x="1240" y="60" width="260" height="130" fill="#f2f1fa" stroke="#77728f" stroke-width="1.5" />
+<line x1="1240" y1="98" x2="1500" y2="98" stroke="#77728f" stroke-width="1.3" />
+<text x="1370.0" y="87" text-anchor="middle" font-size="20" font-weight="600">SelectedPlace</text>
+<text x="1256.0" y="126.0" text-anchor="start" font-size="16" font-weight="400" class="attr">priority: must / optional</text>
+<text x="1256.0" y="151.0" text-anchor="start" font-size="16" font-weight="400" class="attr">fixedTimeWindow</text>
+<rect x="70" y="360" width="260" height="130" fill="#f2f1fa" stroke="#77728f" stroke-width="1.5" />
+<line x1="70" y1="398" x2="330" y2="398" stroke="#77728f" stroke-width="1.3" />
+<text x="200.0" y="387" text-anchor="middle" font-size="20" font-weight="600">ValidationResult</text>
+<text x="86.0" y="426.0" text-anchor="start" font-size="16" font-weight="400" class="attr">status</text>
+<text x="86.0" y="451.0" text-anchor="start" font-size="16" font-weight="400" class="attr">conflicts / evidenceGaps</text>
+<rect x="450" y="360" width="260" height="130" fill="#f2f1fa" stroke="#77728f" stroke-width="1.5" />
+<line x1="450" y1="398" x2="710" y2="398" stroke="#77728f" stroke-width="1.3" />
+<text x="580.0" y="387" text-anchor="middle" font-size="20" font-weight="600">Plan</text>
+<text x="466.0" y="426.0" text-anchor="start" font-size="16" font-weight="400" class="attr">type: draft / official</text>
+<text x="466.0" y="451.0" text-anchor="start" font-size="16" font-weight="400" class="attr">confirmationStatus</text>
+<rect x="1240" y="360" width="260" height="130" fill="#f2f1fa" stroke="#77728f" stroke-width="1.5" />
+<line x1="1240" y1="398" x2="1500" y2="398" stroke="#77728f" stroke-width="1.3" />
+<text x="1370.0" y="387" text-anchor="middle" font-size="20" font-weight="600">Place</text>
+<text x="1256.0" y="426.0" text-anchor="start" font-size="16" font-weight="400" class="attr">name</text>
+<text x="1256.0" y="451.0" text-anchor="start" font-size="16" font-weight="400" class="attr">location</text>
+<text x="1256.0" y="476.0" text-anchor="start" font-size="16" font-weight="400" class="attr">suggestedVisitDuration</text>
+<rect x="1240" y="670" width="260" height="130" fill="#f2f1fa" stroke="#77728f" stroke-width="1.5" />
+<line x1="1240" y1="708" x2="1500" y2="708" stroke="#77728f" stroke-width="1.3" />
+<text x="1370.0" y="697" text-anchor="middle" font-size="20" font-weight="600">OpeningWindow</text>
+<text x="1256.0" y="736.0" text-anchor="start" font-size="16" font-weight="400" class="attr">applicableDates</text>
+<text x="1256.0" y="761.0" text-anchor="start" font-size="16" font-weight="400" class="attr">opensAt / closesAt</text>
+<text x="1256.0" y="786.0" text-anchor="start" font-size="16" font-weight="400" class="attr">lastAdmissionTime</text>
+<rect x="70" y="670" width="260" height="130" fill="#f2f1fa" stroke="#77728f" stroke-width="1.5" />
+<line x1="70" y1="708" x2="330" y2="708" stroke="#77728f" stroke-width="1.3" />
+<text x="200.0" y="697" text-anchor="middle" font-size="20" font-weight="600">TravelGuide</text>
+<text x="86.0" y="736.0" text-anchor="start" font-size="16" font-weight="400" class="attr">content</text>
+<text x="86.0" y="761.0" text-anchor="start" font-size="16" font-weight="400" class="attr">applicableItinerary</text>
+<rect x="450" y="670" width="260" height="130" fill="#f2f1fa" stroke="#77728f" stroke-width="1.5" />
+<line x1="450" y1="708" x2="710" y2="708" stroke="#77728f" stroke-width="1.3" />
+<text x="580.0" y="697" text-anchor="middle" font-size="20" font-weight="600">DayPlan</text>
+<text x="466.0" y="736.0" text-anchor="start" font-size="16" font-weight="400" class="attr">date</text>
+<rect x="850" y="670" width="260" height="130" fill="#f2f1fa" stroke="#77728f" stroke-width="1.5" />
+<line x1="850" y1="708" x2="1110" y2="708" stroke="#77728f" stroke-width="1.3" />
+<text x="980.0" y="697" text-anchor="middle" font-size="20" font-weight="600">Activity</text>
+<text x="866.0" y="736.0" text-anchor="start" font-size="16" font-weight="400" class="attr">activityType</text>
+<text x="866.0" y="761.0" text-anchor="start" font-size="16" font-weight="400" class="attr">startTime / endTime</text>
+<text x="866.0" y="786.0" text-anchor="start" font-size="16" font-weight="400" class="attr">locked</text>
+<rect x="850" y="1010" width="260" height="130" fill="#f2f1fa" stroke="#77728f" stroke-width="1.5" />
+<line x1="850" y1="1048" x2="1110" y2="1048" stroke="#77728f" stroke-width="1.3" />
+<text x="980.0" y="1037" text-anchor="middle" font-size="20" font-weight="600">KnowledgeFragment</text>
+<text x="866.0" y="1076.0" text-anchor="start" font-size="16" font-weight="400" class="attr">content</text>
+<text x="866.0" y="1101.0" text-anchor="start" font-size="16" font-weight="400" class="attr">applicableDates</text>
+<text x="866.0" y="1126.0" text-anchor="start" font-size="16" font-weight="400" class="attr">verificationStatus</text>
+<rect x="1240" y="1010" width="260" height="130" fill="#f2f1fa" stroke="#77728f" stroke-width="1.5" />
+<line x1="1240" y1="1048" x2="1500" y2="1048" stroke="#77728f" stroke-width="1.3" />
+<text x="1370.0" y="1037" text-anchor="middle" font-size="20" font-weight="600">Source</text>
+<text x="1256.0" y="1076.0" text-anchor="start" font-size="16" font-weight="400" class="attr">type: local / web</text>
+<text x="1256.0" y="1101.0" text-anchor="start" font-size="16" font-weight="400" class="attr">reference</text>
+<text x="1256.0" y="1126.0" text-anchor="start" font-size="16" font-weight="400" class="attr">updatedAt</text>
+<rect x="450" y="1010" width="260" height="130" fill="#f2f1fa" stroke="#77728f" stroke-width="1.5" />
+<line x1="450" y1="1048" x2="710" y2="1048" stroke="#77728f" stroke-width="1.3" />
+<text x="580.0" y="1037" text-anchor="middle" font-size="20" font-weight="600">TravelLeg</text>
+<text x="466.0" y="1076.0" text-anchor="start" font-size="16" font-weight="400" class="attr">transportMode</text>
+<text x="466.0" y="1101.0" text-anchor="start" font-size="16" font-weight="400" class="attr">estimatedDuration</text>
+<text x="466.0" y="1126.0" text-anchor="start" font-size="16" font-weight="400" class="attr">plannedDeparture</text>
+<rect x="70" y="1010" width="260" height="130" fill="#f2f1fa" stroke="#77728f" stroke-width="1.5" />
+<line x1="70" y1="1048" x2="330" y2="1048" stroke="#77728f" stroke-width="1.3" />
+<text x="200.0" y="1037" text-anchor="middle" font-size="20" font-weight="600">Citation</text>
+<text x="86.0" y="1076.0" text-anchor="start" font-size="16" font-weight="400" class="attr">supportedClaim</text>
+</svg>

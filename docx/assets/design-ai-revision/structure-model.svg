@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1740" height="1210" viewBox="0 0 1740 1210" role="img" aria-labelledby="title desc">
+<title id="title">TripWise UML Component Structure</title>
+<desc id="desc">Composite application components and their principal dependencies. Fifteen backend services are retained. Independent validation and controlled tools are separate from model generation. Embedding runs locally; generative, map and web adapters access external services. Application services share the repository. Dashed dependencies point from clients to suppliers.</desc>
+<defs><marker id="dependency-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#383846" stroke-width="1.5"/></marker></defs>
+ <style>text{font-family:'Microsoft YaHei',sans-serif;fill:#252532}.detail{font-family:Consolas,'Microsoft YaHei',monospace;font-size:15px}.dependency{fill:none;stroke:#383846;stroke-width:1.6;stroke-dasharray:7 5;stroke-linejoin:round;marker-end:url(#dependency-arrow)}.box{fill:#f2f1fa;stroke:#77728f;stroke-width:1.5}.child{fill:white;stroke:#aaa5bd;stroke-width:1.1}</style>
+ <rect width="1740" height="1210" fill="white"/>
+ <rect x="20" y="20" width="1700" height="1165" fill="white" stroke="#77728f" stroke-width="1.4"/>
+ <text x="40" y="49" font-size="20" font-weight="600">TripWise Backend · FastAPI</text>
+ <rect x="50" y="75" width="1220" height="825" fill="white" stroke="#77728f" stroke-width="1.4"/>
+ <text x="70" y="101" font-size="17">«component» Application Services</text>
+<g transform="translate(1238 84) scale(0.75)"><rect x="5" y="0" width="17" height="23" fill="white" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="white" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="white" stroke="#77728f"/></g>
+<path class="dependency" d="M920 190 H860 V135 H430 V430 H380"><title>BusinessAPI depends on TravelServices</title></path>
+<path class="dependency" d="M920 230 H870 V340 H740 V400"><title>BusinessAPI depends on PlanningService</title></path>
+<path class="dependency" d="M1070 260 V400"><title>BusinessAPI depends on PlanService</title></path>
+<path class="dependency" d="M500 480 H380"><title>PlanningService depends on TravelServices</title></path>
+<path class="dependency" d="M655 400 V260"><title>PlanningService depends on ConstraintValidator</title></path>
+<path d="M500 430 H450 V210 H440 C440 198 420 198 420 210 H380" fill="none" stroke="white" stroke-width="7"/>
+<path class="dependency" d="M500 430 H450 V210 H440 C440 198 420 198 420 210 H380"><title>PlanningService depends on GuideService</title></path>
+<path class="dependency" d="M810 450 H920"><title>PlanningService depends on PlanService</title></path>
+<path class="dependency" d="M560 540 V640 H260 V720"><title>PlanningService depends on KnowledgeService</title></path>
+<path class="dependency" d="M655 540 V720"><title>PlanningService depends on ToolExecutor</title></path>
+<path class="dependency" d="M740 540 V590 H1340 V450 H1400"><title>PlanningService depends on AIProvider</title></path>
+<path d="M810 510 H870 V580 C882 580 882 600 870 600 V630 H1355 V740 H1400" fill="none" stroke="white" stroke-width="7"/>
+<path class="dependency" d="M810 510 H870 V580 C882 580 882 600 870 600 V630 H1355 V740 H1400"><title>PlanningService depends on MapProvider</title></path>
+<path class="dependency" d="M190 570 V720"><title>TravelServices depends on KnowledgeService</title></path>
+<path class="dependency" d="M90 530 H65 V1090 H90"><title>TravelServices depends on EmbeddingProvider</title></path>
+<path class="dependency" d="M235 820 V1040"><title>KnowledgeService depends on EmbeddingProvider</title></path>
+<path class="dependency" d="M380 790 H420 V850 H1330 V1090 H1400"><title>KnowledgeService depends on WebSourceProvider</title></path>
+<path class="dependency" d="M500 770 H380"><title>ToolExecutor depends on KnowledgeService</title></path>
+<path class="dependency" d="M810 770 H1400"><title>ToolExecutor depends on MapProvider</title></path>
+<path class="dependency" d="M235 160 V115 H1365 V420 H1400"><title>GuideService depends on AIProvider</title></path>
+<path d="M920 425 H900 V300 H880 C880 288 860 288 860 300 H790 V260" fill="none" stroke="white" stroke-width="7"/>
+<path class="dependency" d="M920 425 H900 V300 H880 C880 288 860 288 860 300 H790 V260"><title>PlanService depends on ConstraintValidator</title></path>
+<path class="dependency" d="M1100 900 V1040"><title>Application Services depends on Repository</title></path>
+<g id="BusinessAPI"><rect class="box" x="920" y="160" width="300" height="100"/>
+<g transform="translate(1193 172) scale(0.75)"><rect x="5" y="0" width="17" height="23" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/></g>
+<text x="1070.0" y="198" text-anchor="middle" font-size="20" font-weight="600">BusinessAPI</text>
+<text x="1070.0" y="232" text-anchor="middle" class="detail">Authentication / dispatch</text>
+</g>
+<g id="TravelServices"><rect class="box" x="90" y="400" width="290" height="170"/>
+<g transform="translate(353 412) scale(0.75)"><rect x="5" y="0" width="17" height="23" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/></g>
+<text x="235.0" y="438" text-anchor="middle" font-size="20" font-weight="600">TravelServices</text>
+<line x1="90" y1="454" x2="380" y2="454" stroke="#aaa5bd"/>
+<rect class="child" x="108" y="466" width="254" height="25"/>
+<g transform="translate(116 470) scale(0.55)"><rect x="5" y="0" width="17" height="23" fill="white" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="white" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="white" stroke="#77728f"/></g>
+<text x="242.0" y="484" text-anchor="middle" class="detail">TripService</text>
+<rect class="child" x="108" y="496" width="254" height="25"/>
+<g transform="translate(116 500) scale(0.55)"><rect x="5" y="0" width="17" height="23" fill="white" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="white" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="white" stroke="#77728f"/></g>
+<text x="242.0" y="514" text-anchor="middle" class="detail">CandidateService</text>
+<rect class="child" x="108" y="526" width="254" height="25"/>
+<g transform="translate(116 530) scale(0.55)"><rect x="5" y="0" width="17" height="23" fill="white" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="white" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="white" stroke="#77728f"/></g>
+<text x="242.0" y="544" text-anchor="middle" class="detail">SemanticMatcher</text>
+</g>
+<g id="PlanningService"><rect class="box" x="500" y="400" width="310" height="140"/>
+<g transform="translate(783 412) scale(0.75)"><rect x="5" y="0" width="17" height="23" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/></g>
+<text x="655.0" y="438" text-anchor="middle" font-size="20" font-weight="600">PlanningService</text>
+<line x1="500" y1="454" x2="810" y2="454" stroke="#aaa5bd"/>
+<rect class="child" x="518" y="466" width="274" height="25"/>
+<g transform="translate(526 470) scale(0.55)"><rect x="5" y="0" width="17" height="23" fill="white" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="white" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="white" stroke="#77728f"/></g>
+<text x="662.0" y="484" text-anchor="middle" class="detail">JobService</text>
+<text x="655.0" y="520" text-anchor="middle" class="detail">Generate / validate / repair</text>
+</g>
+<g id="ConstraintValidator"><rect class="box" x="500" y="160" width="310" height="100"/>
+<g transform="translate(783 172) scale(0.75)"><rect x="5" y="0" width="17" height="23" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/></g>
+<text x="655.0" y="198" text-anchor="middle" font-size="20" font-weight="600">ConstraintValidator</text>
+<text x="655.0" y="232" text-anchor="middle" class="detail">Deterministic rules / evidence</text>
+</g>
+<g id="GuideService"><rect class="box" x="90" y="160" width="290" height="100"/>
+<g transform="translate(353 172) scale(0.75)"><rect x="5" y="0" width="17" height="23" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/></g>
+<text x="235.0" y="198" text-anchor="middle" font-size="20" font-weight="600">GuideService</text>
+<text x="235.0" y="232" text-anchor="middle" class="detail">Citations / itinerary consistency</text>
+</g>
+<g id="PlanService"><rect class="box" x="920" y="400" width="300" height="100"/>
+<g transform="translate(1193 412) scale(0.75)"><rect x="5" y="0" width="17" height="23" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/></g>
+<text x="1070.0" y="438" text-anchor="middle" font-size="20" font-weight="600">PlanService</text>
+<text x="1070.0" y="472" text-anchor="middle" class="detail">Draft / official / revisions</text>
+</g>
+<g id="KnowledgeService"><rect class="box" x="90" y="720" width="290" height="100"/>
+<g transform="translate(353 732) scale(0.75)"><rect x="5" y="0" width="17" height="23" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/></g>
+<text x="235.0" y="758" text-anchor="middle" font-size="20" font-weight="600">KnowledgeService</text>
+<text x="235.0" y="792" text-anchor="middle" class="detail">Local + web RAG / provenance</text>
+</g>
+<g id="ToolExecutor"><rect class="box" x="500" y="720" width="310" height="100"/>
+<g transform="translate(783 732) scale(0.75)"><rect x="5" y="0" width="17" height="23" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/></g>
+<text x="655.0" y="758" text-anchor="middle" font-size="20" font-weight="600">ToolExecutor</text>
+<text x="655.0" y="792" text-anchor="middle" class="detail">Authorize read-only queries</text>
+</g>
+<g id="EmbeddingProvider"><rect class="box" x="90" y="1040" width="290" height="100"/>
+<g transform="translate(353 1052) scale(0.75)"><rect x="5" y="0" width="17" height="23" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/></g>
+<text x="235.0" y="1078" text-anchor="middle" font-size="20" font-weight="600">EmbeddingProvider</text>
+<text x="235.0" y="1112" text-anchor="middle" class="detail">Local vector model</text>
+</g>
+<g id="Repository"><rect class="box" x="920" y="1040" width="300" height="100"/>
+<g transform="translate(1193 1052) scale(0.75)"><rect x="5" y="0" width="17" height="23" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/></g>
+<text x="1070.0" y="1078" text-anchor="middle" font-size="20" font-weight="600">Repository</text>
+<text x="1070.0" y="1112" text-anchor="middle" class="detail">PostgreSQL + pgvector</text>
+</g>
+<g id="AIProvider"><rect class="box" x="1400" y="400" width="300" height="100"/>
+<g transform="translate(1673 412) scale(0.75)"><rect x="5" y="0" width="17" height="23" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/></g>
+<text x="1550.0" y="438" text-anchor="middle" font-size="20" font-weight="600">AIProvider</text>
+<text x="1550.0" y="472" text-anchor="middle" class="detail">External LLM API</text>
+</g>
+<g id="MapProvider"><rect class="box" x="1400" y="720" width="300" height="100"/>
+<g transform="translate(1673 732) scale(0.75)"><rect x="5" y="0" width="17" height="23" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/></g>
+<text x="1550.0" y="758" text-anchor="middle" font-size="20" font-weight="600">MapProvider</text>
+<text x="1550.0" y="792" text-anchor="middle" class="detail">External map API</text>
+</g>
+<g id="WebSourceProvider"><rect class="box" x="1400" y="1040" width="300" height="100"/>
+<g transform="translate(1673 1052) scale(0.75)"><rect x="5" y="0" width="17" height="23" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="4" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/><rect x="0" y="14" width="10" height="5" fill="#f2f1fa" stroke="#77728f"/></g>
+<text x="1550.0" y="1078" text-anchor="middle" font-size="20" font-weight="600">WebSourceProvider</text>
+<text x="1550.0" y="1112" text-anchor="middle" class="detail">External web sources</text>
+</g>
+<path class="dependency" d="M480 1120 H560"/><text x="580" y="1126" font-size="15">Client → supplier</text>
+</svg>
