@@ -1,0 +1,109 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1330" viewBox="0 0 1800 1330" role="img" aria-labelledby="title desc">
+  <title id="title">TripWise 技术架构图 </title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M1 1 L11 6 L1 11 Z" fill="#60778a" />
+    </marker>
+  </defs>
+  <style>
+    text { font-family: 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif; }
+    .edge { fill: none; stroke: #60778a; stroke-width: 2.4; stroke-linejoin: round; marker-end: url(#arrow); }
+  </style>
+  
+  <g id="background">
+    <rect width="1800" height="1330" fill="#ffffff" x="0" y="0" />
+  </g>
+  
+  <g id="system-boundary">
+    <rect x="80" y="365" width="1000" height="790" rx="16" fill="#f5faf9" stroke="#8caea4" stroke-width="2" stroke-dasharray="10 7" />
+    <text x="104" y="412.97656" text-anchor="start" font-size="26.66666667px" font-weight="400" fill="#71877f">[Software System Boundary]</text>
+    <text x="1445" y="369.11765" text-anchor="start" font-size="29.3333px" font-weight="400" fill="#718096">外部依赖</text>
+  </g>
+  
+  <g id="relationships">
+    <path class="edge" d="M565 265 V400 H750 V440" />
+    <path class="edge" d="M1065 265 V400 H950 V440" />
+    <path class="edge" d="M850 650 V820" />
+    <path class="edge" d="M650 950 H480" />
+    <path class="edge" d="M1050 550 H1340" />
+    <path class="edge" d="M1050 870 H1175 V625 H1340" />
+    <path class="edge" d="M1050 975 H1340" />
+  </g>
+  
+  <g id="relationship-labels">
+    <text x="605.29413" y="341.70587" text-anchor="middle" font-size="20" font-weight="600" fill="#475e70">访问</text>
+    <text x="1100.2941" y="341.70587" text-anchor="middle" font-size="20" font-weight="600" fill="#475e70">访问</text>
+    <text x="720" y="725" text-anchor="middle" font-size="20" font-weight="600" fill="#475e70">业务 API / 任务查询</text>
+    <text x="720" y="751" text-anchor="middle" font-size="20" font-weight="600" fill="#475e70">HTTPS / JSON</text>
+    <text x="565" y="887.96875" text-anchor="middle" font-size="20" font-weight="600" fill="#475e70">读写业务与向量</text>
+    <text x="565" y="917.96875" text-anchor="middle" font-size="20" font-weight="600" fill="#475e70">SQL / 事务</text>
+    <text x="1195" y="507.67706" text-anchor="middle" font-size="20" font-weight="600" fill="#475e70">地图展示</text>
+    <text x="1195" y="536" text-anchor="middle" font-size="20" font-weight="600" fill="#475e70">HTTPS / JS API</text>
+    <text x="1280" y="687.86456" text-anchor="middle" font-size="20" font-weight="600" fill="#475e70">地点与路线</text>
+    <text x="1280" y="717.05206" text-anchor="middle" font-size="20" font-weight="600" fill="#475e70">HTTPS / Web API</text>
+    <text x="1195" y="927.80206" text-anchor="middle" font-size="20" font-weight="600" fill="#475e70">候选日程 / 攻略</text>
+    <text x="1195" y="956" text-anchor="middle" font-size="20" font-weight="600" fill="#475e70">HTTPS / JSON</text>
+  </g>
+  
+  <g id="tourist">
+    <rect x="400" y="155" width="330" height="110" rx="12" fill="#243f54" />
+    <circle cx="447" cy="197" r="14" fill="white" />
+    <path d="M424 237 V229 Q424 214 447 214 Q470 214 470 229 V237 Z" fill="white" />
+    <text x="495" y="222" text-anchor="start" font-size="25" font-weight="700" fill="white">游客</text>
+  </g>
+  
+  <g id="administrator">
+    <rect x="900" y="155" width="330" height="110" rx="12" fill="#243f54" />
+    <circle cx="947" cy="197" r="14" fill="white" />
+    <path d="M924 237 V229 Q924 214 947 214 Q970 214 970 229 V237 Z" fill="white" />
+    <text x="995" y="222" text-anchor="start" font-size="25" font-weight="700" fill="white">管理员</text>
+  </g>
+  
+  <g id="web-application">
+    <rect x="650" y="440" width="400" height="210" rx="12" fill="#147d70" />
+    <text x="850.0" y="510" text-anchor="middle" font-size="25" font-weight="700" fill="white">Web 前端</text>
+    <text x="850.0" y="553" text-anchor="middle" font-size="20" font-weight="600" fill="white">React + TypeScript</text>
+    <text x="850.0" y="594" text-anchor="middle" font-size="19" font-weight="400" fill="#f3f8f7">Ant Design / 地图 JavaScript API</text>
+  </g>
+  
+  <g id="backend-application">
+    <rect x="650" y="820" width="400" height="240" rx="12" fill="#147d70" />
+    <text x="850.0" y="900" text-anchor="middle" font-size="25" font-weight="700" fill="white">应用后端</text>
+    <text x="850.0" y="945" text-anchor="middle" font-size="20" font-weight="600" fill="white">Python + FastAPI</text>
+    <text x="850.0" y="990" text-anchor="middle" font-size="19" font-weight="400" fill="#f3f8f7">本地向量 / RAG / 工具 / 修复</text>
+  </g>
+  
+  <g id="map-service">
+    <rect x="1340" y="440" width="340" height="220" rx="12" fill="#687582" />
+    <text x="1510.0" y="536" text-anchor="middle" font-size="25" font-weight="700" fill="white">地图服务</text>
+    <text x="1510.0" y="580" text-anchor="middle" font-size="20" font-weight="600" fill="white">高德地图 API</text>
+  </g>
+  
+  <g id="ai-service">
+    <rect x="1340" y="840" width="340" height="220" rx="12" fill="#687582" />
+    <text x="1510.0" y="920" text-anchor="middle" font-size="25" font-weight="700" fill="white">大模型服务</text>
+    <text x="1510.0" y="963" text-anchor="middle" font-size="20" font-weight="600" fill="white">外部生成模型 API</text>
+  </g>
+  
+  <g id="database">
+    <path d="M150 875 C150 825 480 825 480 875 V1015 C480 1065 150 1065 150 1015 Z" fill="#126759" />
+    <ellipse cx="315" cy="875" rx="165" ry="30" fill="#248573" stroke="#8ac1b5" stroke-width="1.5" />
+    <text x="315" y="944" text-anchor="middle" font-size="26" font-weight="700" fill="white">业务与本地知识库</text>
+    <text x="315" y="991" text-anchor="middle" font-size="20" font-weight="700" fill="white">PostgreSQL + pgvector</text>
+  </g>
+  
+  <g id="legend">
+    <line x1="60" y1="1184" x2="1740" y2="1184" stroke="#e1e8eb" />
+    <rect x="85" y="1210" width="20" height="20" rx="4" fill="#243f54" />
+    <text x="116" y="1227" text-anchor="start" font-size="17" font-weight="400" fill="#536a79">用户角色</text>
+    <rect x="345" y="1210" width="20" height="20" rx="4" fill="#147d70" />
+    <text x="376" y="1227" text-anchor="start" font-size="17" font-weight="400" fill="#536a79">应用 / 数据存储</text>
+    <rect x="695" y="1210" width="20" height="20" rx="4" fill="#687582" />
+    <text x="726" y="1227" text-anchor="start" font-size="17" font-weight="400" fill="#536a79">外部系统</text>
+  </g>
+  
+  <g id="model-selection-note">
+    <text x="1510" y="1002" text-anchor="middle" font-size="17" fill="#e2efec">生成模型型号待验证</text>
+  </g>
+<rect x="1340" y="1090" width="340" height="80" rx="12" fill="#687582" /><text x="1510" y="1138" text-anchor="middle" font-size="25" fill="white" font-weight="700">网络搜索 / 网页读取</text><path class="edge" d="M1050 1030 H1110 V1130 H1340" /><text x="1230" y="1100" text-anchor="middle" font-size="20" fill="#475e70" font-weight="600">HTTPS / 受控请求</text><text x="850" y="1030" text-anchor="middle" font-size="17" fill="white">Pydantic · SQLAlchemy · Alembic</text><rect x="150" y="440" width="330" height="210" rx="12" fill="#147d70" /><text x="315" y="495" text-anchor="middle" font-size="25" fill="white" font-weight="700">本地向量模型</text><text x="315" y="535" text-anchor="middle" font-size="20" fill="white" font-weight="600">本地推理 / 语义编码</text><text x="315" y="580" text-anchor="middle" font-size="17" fill="#f3f8f7" font-weight="400">后端内部模块 / 本地权重</text><text x="315" y="610" text-anchor="middle" font-size="17" fill="#f3f8f7" font-weight="400">查询与资料使用同一模型</text><path class="edge" d="M650 850 H540 V570 H480" /><text x="560" y="790" text-anchor="start" font-size="20" fill="#475e70" font-weight="600">本地函数调用</text></svg>
