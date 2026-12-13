@@ -1,0 +1,62 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: tripwise
+      POSTGRES_DB: tripwise
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请在 .env 设置 POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tripwise -d tripwise"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  api:
+    build:
+      context: ./backend
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请在 .env 设置 POSTGRES_PASSWORD}
+      TRIPWISE_DB_HOST: db
+      MODEL_CACHE: /models
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      AMAP_JS_KEY: ${AMAP_JS_KEY:-}
+      AMAP_JS_SECURITY_CODE: ${AMAP_JS_SECURITY_CODE:-}
+      AMAP_WEB_SERVICE_KEY: ${AMAP_WEB_SERVICE_KEY:-}
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+      DASHSCOPE_BASE_URL: ${DASHSCOPE_BASE_URL:-}
+      DASHSCOPE_MODEL: ${DASHSCOPE_MODEL:-}
+      DASHSCOPE_MAX_TASK_COST: ${DASHSCOPE_MAX_TASK_COST:-}
+      DASHSCOPE_INPUT_PER_MILLION: ${DASHSCOPE_INPUT_PER_MILLION:-}
+      DASHSCOPE_OUTPUT_PER_MILLION: ${DASHSCOPE_OUTPUT_PER_MILLION:-}
+      BRAVE_SEARCH_API_KEY: ${BRAVE_SEARCH_API_KEY:-}
+      TRIPWISE_WEB_HOSTS: ${TRIPWISE_WEB_HOSTS:-}
+    volumes:
+      - type: bind
+        source: ${MODEL_CACHE:-./.model-cache}
+        target: /models
+        read_only: true
+      - ./scripts:/service/scripts:ro
+      - ./data:/service/data:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+

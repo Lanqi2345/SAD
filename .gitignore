@@ -1,1 +1,17 @@
 output/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+
+node_modules/
+dist/
+.venv/
+.venv-validation/
+.vendor/
+__pycache__/
+.pytest_cache/
+.model-cache/
+backups/
+deploy/certs/

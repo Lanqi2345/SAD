@@ -1,0 +1,6 @@
+{
+    "python.analysis.extraPaths": [
+        "./backend",
+        "./.venv-validation/Lib/site-packages"
+    ]
+}

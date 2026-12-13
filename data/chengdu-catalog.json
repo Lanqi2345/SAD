@@ -1,0 +1,229 @@
+[
+  {
+    "place": {
+      "id": "cd-panda",
+      "city": "成都",
+      "name": "成都大熊猫繁育研究基地",
+      "map_poi": "B001C7WE5S",
+      "category": "自然风光",
+      "minimum_stay": 70,
+      "suggested_stay": 150,
+      "aliases": [
+        "成都熊猫基地",
+        "大熊猫繁育研究基地"
+      ]
+    },
+    "documents": [
+      {
+        "title": "成都大熊猫繁育研究基地 · 游览参考",
+        "content": "把时间留给熊猫观察和科普展览。园区步行较多，先挑最感兴趣的参观区域，再按当日入园须知调整路线。",
+        "source": "https://www.csair.com/h5/cn/guonei/chengdu2/1bh1p8kd2qeqh.shtml",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "自然风光"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "place": {
+      "id": "cd-kuanzhai",
+      "city": "成都",
+      "name": "宽窄巷子",
+      "map_poi": "B001C7YCM4",
+      "category": "城市漫步",
+      "minimum_stay": 30,
+      "suggested_stay": 70,
+      "aliases": []
+    },
+    "documents": [
+      {
+        "title": "宽窄巷子 · 游览参考",
+        "content": "沿宽巷子、窄巷子和井巷子串走，留意青砖院墙和不同巷道的空间变化。想慢逛可以在有兴趣的院落附近多停一会儿。",
+        "source": "https://cd3000y.cccic.org.cn/views/3DMuseum/OldStreet.aspx",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "城市漫步"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "place": {
+      "id": "cd-people-park",
+      "city": "成都",
+      "name": "人民公园",
+      "map_poi": "B001C7X8QA",
+      "category": "茶与美食",
+      "minimum_stay": 35,
+      "suggested_stay": 75,
+      "aliases": [
+        "成都市人民公园",
+        "成都人民公园"
+      ]
+    },
+    "documents": [
+      {
+        "title": "人民公园 · 游览参考",
+        "content": "可留一段较长的休息时间体验盖碗茶，再在公园里走走。从宽窄巷子一带逛过来时，适合把这里安排成节奏较慢的一站。",
+        "source": "https://sc.cnr.cn/scpd/hygc/20240816/t20240816_526855046.shtml",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "茶与美食"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "place": {
+      "id": "cd-wuhou",
+      "city": "成都",
+      "name": "武侯祠",
+      "map_poi": "B001C07VJ2",
+      "category": "历史文化",
+      "minimum_stay": 55,
+      "suggested_stay": 100,
+      "aliases": [
+        "成都武侯祠博物馆",
+        "武侯祠博物馆"
+      ]
+    },
+    "documents": [
+      {
+        "title": "武侯祠 · 游览参考",
+        "content": "以三国历史遗迹区为主，边走边结合现场介绍认识刘备与诸葛亮的故事。想延伸到民俗街区，可以把锦里单独安排在下一站。",
+        "source": "https://cd3000y.cccic.org.cn/views/3DMuseum/OldStreet.aspx",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "历史文化"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "place": {
+      "id": "cd-jinli",
+      "city": "成都",
+      "name": "锦里",
+      "map_poi": "B0FFFD3P2C",
+      "category": "茶与美食",
+      "minimum_stay": 30,
+      "suggested_stay": 60,
+      "aliases": [
+        "锦里古街",
+        "锦里民俗区"
+      ]
+    },
+    "documents": [
+      {
+        "title": "锦里 · 游览参考",
+        "content": "适合边走边看川西风格街景、民俗工艺和小吃。时间有限时可以挑几种感兴趣的小吃，再挑一段街巷慢慢走。",
+        "source": "https://cd3000y.cccic.org.cn/views/3DMuseum/OldStreet.aspx",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "茶与美食"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "place": {
+      "id": "cd-dufu",
+      "city": "成都",
+      "name": "杜甫草堂",
+      "map_poi": "B001C06EMZ",
+      "category": "历史文化",
+      "minimum_stay": 50,
+      "suggested_stay": 95,
+      "aliases": [
+        "成都杜甫草堂博物馆",
+        "杜甫草堂博物馆"
+      ]
+    },
+    "documents": [
+      {
+        "title": "杜甫草堂 · 游览参考",
+        "content": "围绕杜甫在成都的生活与诗歌逛园，优先看与诗人经历相关的展陈，再留一段时间在园林中慢走。",
+        "source": "https://sc.cnr.cn/scpd/hygc/20240816/t20240816_526855046.shtml",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "历史文化"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "place": {
+      "id": "cd-wen-shu",
+      "city": "成都",
+      "name": "文殊坊",
+      "map_poi": "B001C8SBEJ",
+      "category": "城市漫步",
+      "minimum_stay": 30,
+      "suggested_stay": 60,
+      "aliases": [
+        "文殊坊历史文化街区"
+      ]
+    },
+    "documents": [
+      {
+        "title": "文殊坊 · 游览参考",
+        "content": "适合安排街巷散步，顺路关注传统手艺和川味小吃。街区里的展演和店铺另有各自安排，有专程想看的内容可以提前查当天信息。",
+        "source": "https://you.ctrip.com/sight/chengdu104/1469084.html",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "城市漫步"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "place": {
+      "id": "cd-qingyang",
+      "city": "成都",
+      "name": "青羊宫",
+      "map_poi": "B001C04CFE",
+      "category": "历史文化",
+      "minimum_stay": 35,
+      "suggested_stay": 65,
+      "aliases": [
+        "成都青羊宫"
+      ]
+    },
+    "documents": [
+      {
+        "title": "青羊宫 · 游览参考",
+        "content": "选择一段从入口到主要殿宇的步行路线，留意道观建筑和现场介绍。参观时可预留安静观察和停留的时间。",
+        "source": "https://sc.cnr.cn/scpd/hygc/20240816/t20240816_526855046.shtml",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "历史文化"
+          ]
+        }
+      }
+    ]
+  }
+]

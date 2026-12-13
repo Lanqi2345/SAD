@@ -1,0 +1,239 @@
+[
+  {
+    "place": {
+      "id": "sh-bund",
+      "city": "上海",
+      "name": "外滩",
+      "map_poi": "B00155FXB3",
+      "category": "城市漫步",
+      "minimum_stay": 30,
+      "suggested_stay": 75,
+      "aliases": []
+    },
+    "documents": [
+      {
+        "title": "外滩 · 原型参考条目",
+        "content": "外滩。上海。黄浦。城市漫步。可沿江步行观赏历史建筑群。",
+        "source": "prototype/shared/planner.js",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "城市漫步"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "place": {
+      "id": "sh-yuyuan",
+      "city": "上海",
+      "name": "豫园",
+      "map_poi": "B00155MF55",
+      "category": "历史文化",
+      "minimum_stay": 30,
+      "suggested_stay": 85,
+      "aliases": []
+    },
+    "documents": [
+      {
+        "title": "豫园 · 原型参考条目",
+        "content": "豫园。上海。黄浦。历史文化。建议为园林游览留出充足时间，出行前核对预约。",
+        "source": "prototype/shared/planner.js",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "历史文化"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "place": {
+      "id": "sh-museum",
+      "city": "上海",
+      "name": "上海博物馆",
+      "map_poi": "B001535BBC",
+      "category": "历史文化",
+      "minimum_stay": 30,
+      "suggested_stay": 105,
+      "aliases": [
+        "上海博物馆(人民广场馆)",
+        "上海博物馆(人民广场)"
+      ]
+    },
+    "documents": [
+      {
+        "title": "上海博物馆 · 原型参考条目",
+        "content": "上海博物馆。上海。人民广场。历史文化。此处指人民广场馆，请核对开放展厅和预约。",
+        "source": "prototype/shared/planner.js",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "历史文化"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "place": {
+      "id": "sh-eastpearl",
+      "city": "上海",
+      "name": "东方明珠",
+      "map_poi": "B00150F6D6",
+      "category": "城市漫步",
+      "minimum_stay": 30,
+      "suggested_stay": 100,
+      "aliases": []
+    },
+    "documents": [
+      {
+        "title": "东方明珠 · 原型参考条目",
+        "content": "东方明珠。上海。陆家嘴。城市漫步。可以安排登塔或在陆家嘴步行，票务以现场或官网为准。",
+        "source": "prototype/shared/planner.js",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "城市漫步"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "place": {
+      "id": "sh-xintiandi",
+      "city": "上海",
+      "name": "上海新天地",
+      "map_poi": "B00155KUM0",
+      "category": "茶与美食",
+      "minimum_stay": 30,
+      "suggested_stay": 70,
+      "aliases": []
+    },
+    "documents": [
+      {
+        "title": "上海新天地 · 原型参考条目",
+        "content": "上海新天地。上海。黄浦。茶与美食。可在石库门街区安排休息和用餐。",
+        "source": "prototype/shared/planner.js",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "茶与美食"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "place": {
+      "id": "sh-wukang",
+      "city": "上海",
+      "name": "武康大楼",
+      "map_poi": "B00155ITJ1",
+      "category": "城市漫步",
+      "minimum_stay": 30,
+      "suggested_stay": 50,
+      "aliases": []
+    },
+    "documents": [
+      {
+        "title": "武康大楼 · 原型参考条目",
+        "content": "武康大楼。上海。徐汇。城市漫步。适合从街面观赏建筑，拍照时留意交通。",
+        "source": "prototype/shared/planner.js",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "城市漫步"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "place": {
+      "id": "sh-jingan",
+      "city": "上海",
+      "name": "静安寺",
+      "map_poi": "B00154BDE9",
+      "category": "历史文化",
+      "minimum_stay": 30,
+      "suggested_stay": 55,
+      "aliases": []
+    },
+    "documents": [
+      {
+        "title": "静安寺 · 原型参考条目",
+        "content": "静安寺。上海。静安。历史文化。出行前查询当日开放和购票信息。",
+        "source": "prototype/shared/planner.js",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "历史文化"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "place": {
+      "id": "sh-century",
+      "city": "上海",
+      "name": "世纪公园",
+      "map_poi": "B00154DUI6",
+      "category": "自然风光",
+      "minimum_stay": 30,
+      "suggested_stay": 95,
+      "aliases": []
+    },
+    "documents": [
+      {
+        "title": "世纪公园 · 原型参考条目",
+        "content": "世纪公园。上海。浦东。自然风光。园区范围较大，可预留散步和休息时间。",
+        "source": "prototype/shared/planner.js",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "自然风光"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "place": {
+      "id": "sh-fuxing",
+      "city": "上海",
+      "name": "复兴公园",
+      "map_poi": "B00155KTVH",
+      "category": "自然风光",
+      "minimum_stay": 30,
+      "suggested_stay": 60,
+      "aliases": []
+    },
+    "documents": [
+      {
+        "title": "复兴公园 · 原型参考条目",
+        "content": "复兴公园。上海。黄浦。自然风光。适合安排一段轻松散步。",
+        "source": "prototype/shared/planner.js",
+        "version": 1,
+        "verified": false,
+        "facts": {
+          "tags": [
+            "自然风光"
+          ]
+        }
+      }
+    ]
+  }
+]
