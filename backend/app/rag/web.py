@@ -1,6 +1,8 @@
+import asyncio
 import hashlib
 import ipaddress
 import os
+import re
 from urllib.parse import urlsplit
 
 import httpx
@@ -44,35 +46,85 @@ async def page(client, url, hosts):
     return main.get_text(" ", strip=True)[:3000] if main else None
 
 
+def visit_advice(text):
+    """Use only explicitly labelled visitor advice, never opening or ticket-sale hours."""
+    result = {}
+    duration = re.search(r"(?:建议(?:游玩|游览|停留)(?:时长|时间)?|推荐游览时长|游玩时长|游览用时|游玩时间|建议用时|建议游玩时间|建议时长)[：:\s*]*(?:约)?(半天|一天|全天|(?:\d+(?:\.\d+)?)(?:\s*[-~～至到—]\s*\d+(?:\.\d+)?)?\s*(?:小时|分钟))", text)
+    if duration:
+        value = duration[1]
+        if value in ("半天", "一天", "全天"):
+            low = high = 240 if value == "半天" else 420
+        else:
+            numbers = [float(number) for number in re.findall(r"\d+(?:\.\d+)?", value)]
+            factor = 60 if "小时" in value else 1
+            low, high = round(numbers[0] * factor), round(numbers[-1] * factor)
+        if 10 <= low <= high <= 720:
+            result.update(minimum_stay=low, suggested_stay=(low + high) // 2,
+                          duration_quote=duration[0])
+    timing = re.search(r"(?:最佳|推荐|建议)(?:参观|游玩|游览|到访)(?:时段|时间)?[：:\s*]*(上午|下午|清晨|傍晚|晚上|夜间|\d{1,2}[:：]\d{2}\s*[-~～至到—]\s*\d{1,2}[:：]\d{2})", text)
+    if timing:
+        periods = {"上午": (480, 720), "下午": (720, 1020), "清晨": (360, 540),
+                   "傍晚": (960, 1140), "晚上": (1080, 1320), "夜间": (1080, 1320)}
+        window = periods.get(timing[1])
+        if window is None:
+            clocks = re.findall(r"(\d{1,2})[:：](\d{2})", timing[1])
+            if all(int(m) < 60 for h, m in clocks):
+                window = tuple(int(h) * 60 + int(m) for h, m in clocks)
+        if window and 0 <= window[0] < window[1] <= 1440:
+            result.update(start_window=window, time_quote=timing[0])
+    return result
+
+
 async def search(client, city, places):
-    key = os.getenv("BRAVE_SEARCH_API_KEY", "").strip()
+    key = os.getenv("TAVILY_API_KEY", "").strip()
     hosts = {host.strip().lower() for host in os.getenv("TRIPWISE_WEB_HOSTS", "").split(",") if host.strip()}
     if not key or not hosts:
         return [], "网络检索未配置"
-    records = []
-    seen = set()
-    failed = False
-    for place in places[:3]:
+    async def search_place(place):
         try:
-            response = await client.get("https://api.search.brave.com/res/v1/web/search", timeout=4,
-                headers={"X-Subscription-Token": key}, params={
-                    "q": f'{city} {place["name"]} 开放时间 临时闭馆 预约 ' +
-                         "(" + " OR ".join(f"site:{host}" for host in sorted(hosts)[:5]) + ")",
-                    "count": 4})
-            response.raise_for_status()
-            for hit in response.json().get("web", {}).get("results", [])[:4]:
-                url = hit.get("url", "")
-                if url in seen:
-                    continue
-                seen.add(url)
-                text = await page(client, url, hosts)
-                if text and any(name in text for name in (place["name"], *place["aliases"])):
-                    records.append(dict(id="web-" + hashlib.sha256(url.encode()).hexdigest()[:24],
-                        place_id=place["id"], text=text, source=url, retrieved_at=now().isoformat(),
-                        valid_from=None, valid_to=None, verified=False, score=None))
-                    break
-        except (httpx.HTTPError, ValueError, TypeError, AttributeError):
-            failed = True
+            async with asyncio.timeout(8):
+                response = await client.post("https://api.tavily.com/search", timeout=6,
+                    headers={"Authorization": f"Bearer {key}"}, json={
+                        "query": f'{city} {place["name"]} 建议游玩时长 推荐游览时段 开放时间 预约',
+                        "search_depth": "basic",
+                        "max_results": 4,
+                        "include_domains": sorted(hosts),
+                        "include_raw_content": "markdown",
+                        "include_answer": False,
+                        "auto_parameters": False,
+                    })
+                response.raise_for_status()
+                records = []
+                for hit in response.json().get("results", [])[:4]:
+                    url = hit.get("url", "")
+                    if not permitted(url, hosts):
+                        continue
+                    raw = hit.get("raw_content")
+                    text = raw.strip() if isinstance(raw, str) and raw.strip() else await page(client, url, hosts)
+                    if text and any(name in text for name in (place["name"], *place["aliases"])):
+                        reference = f'{place["id"]}/{url}'
+                        names = [name for name in (place["name"], *place["aliases"]) if name]
+                        # Treat a matching page title as a dedicated page. On listings use only
+                        # the passage starting at this attraction and ending at its paragraph.
+                        passage = text[:3000] if any(n in (hit.get("title") or "") for n in names) else ""
+                        if not passage:
+                            passage = next((line[line.index(n):][:240] for line in text.splitlines()
+                                            for n in names if n in line), "")
+                        # An article comparing several candidates cannot establish whose advice this is.
+                        if any(other["id"] != place["id"] and other["name"] in passage for other in places):
+                            passage = ""
+                        advice = visit_advice(passage)
+                        records.append(dict(visit_advice=advice, id="web-" + hashlib.sha256(reference.encode()).hexdigest()[:24],
+                            place_id=place["id"], text=text[:3000], source=url, retrieved_at=now().isoformat(),
+                            valid_from=None, valid_to=None, verified=False, score=None))
+                return records, False
+        except (TimeoutError, httpx.HTTPError, ValueError, TypeError, AttributeError):
+            return None, True
+        return None, False
+
+    results = await asyncio.gather(*(search_place(place) for place in places))
+    records = [record for batch, _ in results for record in (batch or [])]
+    failed = any(failed for _, failed in results)
     return records, "部分网络资料获取失败" if failed else (None if records else "未获取适用的网络资料")
 
 

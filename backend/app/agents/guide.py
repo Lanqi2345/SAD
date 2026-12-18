@@ -43,7 +43,10 @@ class Guide(Input):
 async def generate_guide(ai, days, report, sources, *, places=None, preferences=None):
     itinerary = encode(days)
     fingerprint = digest(itinerary)
-    bounded = [{**item, "text": item["text"][:850]} for item in sources]
+    bounded = []
+    for key in dict.fromkeys(item.id for day in days for item in day.activities if item.kind == "visit"):
+        related = [source for source in sources if source["place_id"] == key][:2]
+        bounded.extend({**source, "text": source["text"][:600]} for source in related)
     valid = {source["id"]: source for source in bounded}
     route_stats = {key: {field: route[field] for field in ("minutes", "distance") if field in route}
                    for key, route in report["routes"].items()}
@@ -51,8 +54,9 @@ async def generate_guide(ai, days, report, sources, *, places=None, preferences=
         days=itinerary, itinerary_digest=fingerprint, routes=route_stats,
         warnings=report["issues"], sources=bounded, place_names=places or {},
         preferences=preferences or {})))
-    if result.itinerary_digest != fingerprint or len(result.days) != len(days):
+    if len(result.days) != len(days):
         raise ProviderError("攻略与当前日程修订不一致")
+    result.itinerary_digest = fingerprint
     cited = set()
     for day, guide in zip(days, result.days):
         if guide.date != day.date or [item.id for item in guide.visits] != [item.id for item in day.activities if item.kind == "visit"]:
@@ -66,7 +70,7 @@ async def generate_guide(ai, days, report, sources, *, places=None, preferences=
 
             if any(reference not in valid or not matches(valid[reference]) for reference in visit.citations):
                 raise ProviderError("攻略引用与景点不匹配")
-            if not visit.citations and any(matches(source) for source in sources):
+            if not visit.citations and any(matches(source) for source in bounded):
                 raise ProviderError("攻略遗漏可核查的景点引用")
             if set(visit.quotes) != set(visit.citations) or any(
                     re.sub(r"\s+", "", quote) not in re.sub(r"\s+", "", valid[reference]["text"])

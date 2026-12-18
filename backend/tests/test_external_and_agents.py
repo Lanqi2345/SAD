@@ -10,7 +10,7 @@ from app.agents.guide import generate_guide
 from app.agents.planning import tool_results
 from app.integrations.providers import Amap, Bailian, ProviderError
 from app.rag.local import chunks
-from app.rag.web import merge, page, permitted
+from app.rag.web import merge, page, permitted, search
 from app.schemas import Day
 from app.services.constraints import digest, encode
 
@@ -106,6 +106,36 @@ def test_web_page_body_allowlist_and_deduplication():
     asyncio.run(check())
     item = dict(place_id="a", text="正文", verified=False)
     assert merge([item], [{**item, "verified": True}]) == [{**item, "verified": True}]
+
+
+def test_tavily_search_checks_domains_and_keeps_place_specific_sources(monkeypatch):
+    monkeypatch.setenv("TAVILY_API_KEY", "test-key")
+    monkeypatch.setenv("TRIPWISE_WEB_HOSTS", "example.test")
+
+    def respond(request):
+        assert request.method == "POST"
+        assert str(request.url) == "https://api.tavily.com/search"
+        assert request.headers["Authorization"] == "Bearer test-key"
+        payload = json.loads(request.content)
+        assert payload["include_domains"] == ["example.test"]
+        assert payload["search_depth"] == "basic"
+        if "失败景点" in payload["query"]:
+            return httpx.Response(429)
+        return httpx.Response(200, json={"results": [
+            {"url": "https://other.test/article", "raw_content": "甲馆 乙馆"},
+            {"url": "https://example.test/article", "raw_content": "甲馆、乙馆游览参考"},
+        ]})
+
+    async def check():
+        candidates = [{"id": key, "name": name, "aliases": []}
+                      for key, name in (("a", "甲馆"), ("b", "乙馆"), ("c", "失败景点"))]
+        async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+            records, notice = await search(client, "上海", candidates)
+        assert len(records) == 2
+        assert len({record["id"] for record in records}) == 2
+        assert all(record["source"] == "https://example.test/article" and not record["verified"] for record in records)
+        assert notice == "部分网络资料获取失败"
+    asyncio.run(check())
 
 
 def test_agent_rejects_tools_outside_candidate_pool():

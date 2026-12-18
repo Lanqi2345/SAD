@@ -176,7 +176,7 @@ class Bailian:
         if purpose == "guide":
             days = payload.get("days", [])
             visits = sum(item.get("kind") == "visit" for day in days for item in day["activities"])
-            output_limit = max(output_limit, 128 + 160 * len(days) + 240 * visits)
+            output_limit = max(output_limit, 128 + 160 * len(days) + 420 * visits)
 
         key = os.getenv("DASHSCOPE_API_KEY", "").strip()
         base = os.getenv("DASHSCOPE_BASE_URL", "").strip() or "https://dashscope.aliyuncs.com/compatible-mode/v1"
@@ -209,6 +209,8 @@ class Bailian:
             response.raise_for_status()
             data = response.json()
             answer = data["choices"][0]
+            if answer["finish_reason"] == "length":
+                raise ProviderError("攻略或行程输出超过长度限制，请重试")
             if answer["finish_reason"] != "stop":
                 raise ValueError
             usage = data.get("usage") or {}

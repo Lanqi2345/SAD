@@ -25,11 +25,13 @@ notepad .env
 | `AMAP_WEB_SERVICE_KEY` | 高德「Web 服务」Key | 搜索景点、定位、查询交通路线 |
 | `DASHSCOPE_API_KEY` | 阿里云百炼 API Key | AI 推荐、行程规划和攻略 |
 | `DASHSCOPE_MODEL`、`DASHSCOPE_BASE_URL` | 百炼账号可用的模型名与兼容接口地址 | 项目默认使用中国内地兼容接口和 `qwen4-35b-a3b`。如果你的账号或地域配置不同，按百炼控制台填写 |
-| `BRAVE_SEARCH_API_KEY`、`TRIPWISE_WEB_HOSTS` | Brave Search Key 和用英文逗号分隔的允许访问的站点主机名 | 选填，用于补充网页资料 |
+| `TAVILY_API_KEY`、`TRIPWISE_WEB_HOSTS` | Tavily API Key 和用英文逗号分隔的允许访问的站点主机名 | 选填，用于补充网页资料 |
 
 只看本地景点和管理旅行时，可以先填数据库密码。要完整体验地图和 AI 规划，再补齐高德和百炼配置。其他项目保留模板值即可。本地用 HTTP，`COOKIE_SECURE` 保持 `false`。把自己的密钥留在本机 `.env`。
 
 申请说明见 [高德 JS API](https://lbs.amap.com/api/javascript-api-v2/prerequisites)、[高德 Web 服务](https://lbs.amap.com/api/webservice/summary) 和 [阿里云百炼 API Key](https://help.aliyun.com/zh/model-studio/get-api-key/)。
+
+启用网络资料检索时，从 [Tavily 控制台](https://app.tavily.com/) 获取自己的 API Key，填入 `TAVILY_API_KEY`。模板中的 `TRIPWISE_WEB_HOSTS` 已提供一组参考站点，可按需要补充其他景点官网的主机名。系统在行程规划和攻略生成时自动检索网页资料，并与本地知识库结果合并。网页资料保留来源和检索时间，开放与预约信息仍需要核实。
 
 ## 3. 首次启动并导入景点
 

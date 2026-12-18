@@ -35,8 +35,17 @@ const selectedPlaces = computed(() => (trip.value?.choice_order ?? []).flatMap(i
   const place = places.value.find(item => item.id === id)
   return place ? [place] : []
 }))
+const popularIds: Record<string,string[]> = {
+  '成都': ['cd-panda','cd-kuanzhai','cd-wuhou','cd-jinli','cd-dufu','cd-people-park'],
+  '上海': ['sh-bund','sh-yuyuan','sh-museum','sh-eastpearl','sh-wukang','sh-xintiandi'],
+}
+function move(index: number, delta: number) {
+  const order = trip.value?.choice_order
+  if (!order || index + delta < 0 || index + delta >= order.length) return
+  order.splice(index + delta, 0, ...order.splice(index, 1))
+}
 const recommendedPlaces = computed(() => places.value.filter(place =>
-  (filterFavorites.value ? favorites.value.includes(place.id) : place.category !== '高德地点')
+  (filterFavorites.value ? favorites.value.includes(place.id) : (keyword.value.trim() ? place.category !== '高德地点' : popularIds[trip.value?.city ?? '']?.includes(place.id)))
   && !trip.value?.choices[place.id]
   && (place.name + place.category).includes(keyword.value.trim())))
 const pins = computed(() => {
@@ -57,10 +66,12 @@ watch(account, async user => {
     const [catalog, savedFavorites]=await Promise.all([
       api<Place[]>('/places'+query({city:result.city})), api<string[]>('/favorites'),
     ])
+    const originalChoices=choiceState(result)
+    for (const id of result.choice_order) result.choices[id]="preferred"
     trip.value=result
     places.value=catalog
     favorites.value=savedFavorites
-    savedChoices.value=choiceState(result)
+    savedChoices.value=originalChoices
     const params = new URLSearchParams({city:result.city})
     for (const id of result.choice_order) params.append('ids', id)
     if (hasPreferences.value) void loadSuggestions()
@@ -147,7 +158,7 @@ onBeforeRouteLeave(() => {
   return new Promise<boolean>(resolve => {
     Modal.confirm({
       title:'稍后继续选择景点？',
-      content:'先保存已选景点和必游、可选设置，下次可以接着安排。',
+      content:'先保存已选景点和意愿顺序，下次可以接着安排。',
       okText:'保存并稍后继续',
       cancelText:'留在此页',
       async onOk() {
@@ -191,14 +202,16 @@ async function generate() {
           <a-checkbox v-model:checked="filterFavorites">仅看收藏</a-checkbox>
 
           <section v-if="selectedPlaces.length" class="place-group" aria-label="已选景点">
-            <h3>已选景点 <span>{{ selectedPlaces.length }}</span></h3>
+            <h3>已选景点（按意愿排序） <span>{{ selectedPlaces.length }}</span></h3>
             <div class="place-list">
-              <div v-for="place in selectedPlaces" :key="place.id" class="place-row">
-                <div><button class="place-map-link" :disabled="!locations[place.id]" @click="focus=place.id">{{ place.name }}</button>
+              <div v-for="(place,index) in selectedPlaces" :key="place.id" class="place-row">
+                <div><button class="place-map-link" :disabled="!locations[place.id]" @click="focus=place.id">{{ index + 1 }}. {{ place.name }}</button>
                   <span v-if="favorites.includes(place.id)" class="place-favorite-tag">★ 已收藏</span></div>
-                <a-select :disabled="busy || importing" size="small" :value="trip.choices[place.id]" :aria-label="place.name+'游览优先级'"
-                  @change="(value: unknown)=>choice(place.id,value as Choice|'')"
-                  :options="[{value:'preferred',label:'可选'},{value:'required',label:'必游'},{value:'',label:'移除'}]"/>
+                <a-space size="small">
+                  <a-button size="small" :disabled="busy || importing || index===0" @click="move(index,-1)">上移</a-button>
+                  <a-button size="small" :disabled="busy || importing || index===selectedPlaces.length-1" @click="move(index,1)">下移</a-button>
+                  <a-button size="small" :disabled="busy || importing" @click="choice(place.id,'')">移除</a-button>
+                </a-space>
               </div>
             </div>
           </section>
@@ -229,7 +242,7 @@ async function generate() {
           </section>
 
           <section class="place-group">
-            <h3>{{ filterFavorites ? '收藏景点' : keyword.trim() ? '目录匹配' : showSuggestions ? '目的地景点' : '推荐景点' }}</h3>
+            <h3>{{ filterFavorites ? '收藏景点' : keyword.trim() ? '目录匹配' : '热门景点推荐' }}</h3>
             <div v-if="recommendedPlaces.length" class="place-list">
               <div v-for="place in recommendedPlaces" :key="place.id" class="place-row">
                 <div><button class="place-map-link" :disabled="!locations[place.id]" @click="focus=place.id">{{ place.name }}</button>

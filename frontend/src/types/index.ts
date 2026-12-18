@@ -12,7 +12,7 @@ export interface TripInput extends Preferences {
   fixed: (Activity & {date: string})[]
 }
 export interface Place { id: string; name: string; city: string; category: string; suggested_stay: number; minimum_stay: number; aliases: string[]; map_poi: string | null; intro?: string | null }
-export interface POI { poi_id: string; name: string; address: string; coordinates: [number, number]; freshness: 'cache' | 'online' }
+export interface POI { visit_advice?: { suggested_stay?: number; duration_quote?: string; duration_source?: string; time_quote?: string; time_source?: string }; poi_id: string; name: string; address: string; coordinates: [number, number]; freshness: 'cache' | 'online' }
 export interface Route { mode?: Mode; minutes: number; distance: number | null; lines: [number, number][][]; freshness: 'cache' | 'online' }
 export interface Issue { key: string; code: string; severity: string; message: string; date: string | null; place_id: string | null; evidence?: unknown }
 export interface ManualOpening { date: string; place_id: string; start: number; end: number; source: string }

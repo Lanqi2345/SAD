@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 
 from app.schemas import Activity, Day
-from app.services.visit_profile import dining_conflict, visit_profile
+from app.services.visit_profile import dining_conflict, late_day_visit, visit_profile
 
 LONG_TRANSFER_MINUTES = 120
 
@@ -78,6 +78,9 @@ def validate(trip, days, places, opening, routes, locations, base=(), scope=(), 
                 prev = None
                 continue
             profile = visit_profile(place, locations.get(item.id))
+            if (generation and not mutable_ids and (not scope or day.date in scope)
+                    and (day.date, item.id) not in protected and late_day_visit(profile, trip, item.start)):
+                add("day_visit", "error", "入场时间超出建议游览时段，请调整时间或另选一天", day.date, item.id)
             minimum = profile["minimum_stay"]
             if item.start < trip.start or item.end > trip.end or item.end - item.start < minimum:
                 add("stay", "error", f"请在每日时间窗内安排，并至少留出 {minimum} 分钟", day.date, item.id)
@@ -137,6 +140,10 @@ def validate(trip, days, places, opening, routes, locations, base=(), scope=(), 
     if mutable_ids:
         for place in sorted(set(mutable_ids).difference(seen)):
             add("activity_scope", "error", "重排遗漏了选定活动", place=place)
+    if generation and not scope and not mutable_ids:
+        for day in days:
+            if not any(item.kind == "visit" for item in day.activities):
+                add("empty_day", "error", "当天没有可行景点，请补充候选地点或调整每日时间窗后重新生成", day.date)
     if not seen:
         add("empty", "error", "至少安排一项活动")
     for place, kind in trip.choices.items():

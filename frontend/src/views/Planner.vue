@@ -6,7 +6,7 @@ import { api, errorMessage, query } from '../api'
 import ReferenceGuide from '../components/ReferenceGuide.vue'
 import RouteMap from '../components/RouteMap.vue'
 import { account, accountReady } from '../stores/account'
-import { clock, minutes, type Activity, type Day, type Issue, type Job, type ManualOpening, type Place, type POI, type Snapshot, type Trip } from '../types'
+import { clock, minutes, type Activity, type Day, type Issue, type Job, type ManualOpening, type Place, type POI, type Report, type Snapshot, type Trip } from '../types'
 
 const route = useRoute()
 const router = useRouter()
@@ -38,10 +38,8 @@ const searching = ref(false)
 const checked = ref<string[]>([])
 const confirmOpen = ref(false)
 const manualOpen = ref(false)
-const manualRows = ref<(ManualOpening & { checked: boolean })[]>([])
-const checkedOpeningCount = computed(() => manualRows.value.filter(item => item.checked).length)
-const allOpeningsChecked = computed(() => manualRows.value.length > 0 && checkedOpeningCount.value === manualRows.value.length)
-const reviewedTrip = ref(false)
+const manualRows = ref<ManualOpening[]>([])
+const manualNote = ref('')
 let disposed = false
 onUnmounted(() => { disposed = true })
 const snapshot = computed(() => tab.value === 'formal' ? trip.value?.formal : trip.value?.draft)
@@ -104,13 +102,20 @@ const todayIssues = computed(() => tab.value==='draft' && dirty.value ? [] :
   snapshot.value?.report.issues.filter(issue=>!issue.date || issue.date===selected.value) ?? [])
 const warnings = computed(() => snapshot.value?.report.issues.filter(issue=>issue.severity==='warning') ?? [])
 const options = computed(() => places.value.map(place=>({value:place.id,label:place.name})))
-const name = (key: string) => key.startsWith('rest-') ? '休息' : places.value.find(place=>place.id===key)?.name ?? snapshot.value?.report.locations[key]?.name ?? preview.value?.report.locations[key]?.name ?? key
-function visitDuration(item: Activity) {
+const name = (key: string) => key.startsWith('rest-lunch-') ? '午餐' : key.startsWith('rest-dinner-') ? '晚餐' : key.startsWith('rest-') ? '休息' : places.value.find(place=>place.id===key)?.name ?? snapshot.value?.report.locations[key]?.name ?? preview.value?.report.locations[key]?.name ?? key
+function visitDuration(item: Activity, report?: Report) {
+  const advice = report?.locations[item.id]?.visit_advice
+  if (advice?.duration_quote) return `计划停留 ${item.end-item.start} 分钟 · 景点资料：${advice.duration_quote}`
   const duration=item.end-item.start
   const place=places.value.find(place=>place.id===item.id)
   if (!place) return `计划停留 ${duration} 分钟`
   if (duration<place.minimum_stay) return `计划停留 ${duration} 分钟 · 建议至少 ${place.minimum_stay} 分钟`
-  return `计划停留 ${duration} 分钟 · 游览参考 ${place.suggested_stay} 分钟`
+  return `计划停留 ${duration} 分钟 · 估算游览约 ${place.suggested_stay >= 120 ? +(place.suggested_stay / 60).toFixed(1) + " 小时" : place.suggested_stay + " 分钟"}`
+}
+function mealNote(item: Activity) {
+  if (item.kind==='rest') return ''
+  return [[720,'午餐'],[1080,'晚餐']].filter(([at])=>item.start<=Number(at)+30 &&
+    item.end>=Math.max(item.start,Number(at))+40).map(([,label])=>label+'可在此站安排，预留约 40 分钟').join(' · ')
 }
 function warningLabel(issue: Partial<Issue> & {message:string}) {
   if (issue.code && ['route_alternative','long_transfer','travel','route_unknown'].includes(issue.code) && issue.evidence && typeof issue.evidence==='object') {
@@ -267,7 +272,7 @@ function needsGuide(draft?: Snapshot | null) {
     && (!draft.guide || !!draft.guide.stale_dates?.length)
 }
 async function ensureGuide(retry = false) {
-  if (disposed || preview.value || tab.value!=='draft' || dirty.value) return
+  if (disposed || preview.value || dirty.value) return
   if (!needsGuide(trip.value?.draft)) { guideProblem.value=false; return }
   guideProblem.value=false
   try {
@@ -352,13 +357,17 @@ async function reviewDraft(draft: Snapshot) {
   if (issues.length) {
     manualRows.value=draft.days.flatMap(day=>day.activities
       .filter(item=>issues.some(issue=>issue.date===day.date && issue.place_id===item.id))
-      .map(item=>({date:day.date,place_id:item.id,start:item.start,end:item.end,source:'',checked:false})))
+      .map(item=>({date:day.date,place_id:item.id,start:item.start,end:item.end,source:''})))
+    manualNote.value=''
     manualOpen.value=true
     return
   }
   await ensureGuide()
   if (disposed) return
-  reviewedTrip.value=false
+  if (!warnings.value.length) {
+    await confirm()
+    return
+  }
   confirmOpen.value=true
 }
 async function beginConfirmation() {
@@ -366,9 +375,9 @@ async function beginConfirmation() {
   await execute(async () => reviewDraft(await persistDays()))
 }
 async function saveManualOpening() {
-  if (!allOpeningsChecked.value) return
+  if (!manualRows.value.length) return
   await execute(async()=>{
-    const reviews=manualRows.value.map(({date,place_id,start,end,source})=>({date,place_id,start,end,source:source.trim()}))
+    const reviews=manualRows.value.map(row=>({...row,source:manualNote.value.trim()}))
     const saved=await persistDays([...(trip.value?.draft?.report.manual_opening ?? []), ...reviews])
     manualOpen.value=false
     await reviewDraft(saved)
@@ -377,7 +386,7 @@ async function saveManualOpening() {
 async function confirm() {
   await execute(async () => {
     const draft=trip.value?.draft
-    if (!reviewedTrip.value || !draft || dirty.value) throw new Error('请先保存最新草稿')
+    if (!draft || dirty.value) throw new Error('请先保存最新草稿')
     await api(path+'/confirm','POST',{...version(),key:crypto.randomUUID(),report_digest:draft.report.digest,
       acknowledged:checked.value,replace:!!trip.value?.formal})
     confirmOpen.value=false
@@ -417,7 +426,7 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
             </div>
             <RouteMap :key="trip.city" :city="trip.city" :day="preview ? previewDay : dirty&&tab==='draft'?undefined:day" :report="preview?.report ?? snapshot?.report"/>
           </div>
-          <p v-if="preview" class="planner-preview-note">已安排建议时段。标为「开放待核实」的景点请在确认行程时逐项核实。</p>
+          <p v-if="preview" class="planner-preview-note">已安排建议时段。标为「开放待核实」的景点请在确认行程时统一核实。</p>
           <a-alert v-if="job && ['failed','interrupted'].includes(job.status) && !guideProblem" closable @close="job=undefined" :message="statusLabels[job.status]" type="warning">
             <template #description>
               <p v-if="job.result.message">{{ job.result.message }}</p>
@@ -434,7 +443,12 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
             <article v-for="item in previewDay?.activities" :key="item.id" class="day-activity-card preview-activity">
               <div class="day-activity-summary">
               <span><span v-if="previewNumbers.has(item.id)" class="map-stop-number">{{ previewNumbers.get(item.id) }}</span> {{ clock(item.start) }}–{{ clock(item.end) }} · {{ name(item.id) }}</span>
-              <small v-if="item.kind!=='rest'" class="activity-time muted">{{ visitDuration(item) }}</small>
+              <small v-if="item.kind!=='rest'" class="activity-time muted">{{ visitDuration(item, preview.report) }}</small>
+              <small v-if="mealNote(item)">{{ mealNote(item) }}</small>
+              <small v-if="preview.report?.locations[item.id]?.visit_advice" class="muted">
+                <a v-if="preview.report?.locations[item.id]?.visit_advice?.duration_source" :href="preview.report?.locations[item.id]?.visit_advice?.duration_source" target="_blank" rel="noopener noreferrer">游览时长出处</a>
+                <a v-if="preview.report?.locations[item.id]?.visit_advice?.time_source" :href="preview.report?.locations[item.id]?.visit_advice?.time_source" target="_blank" rel="noopener noreferrer">{{ preview.report?.locations[item.id]?.visit_advice?.time_quote }}</a>
+              </small>
               <a-tag v-if="previewUnknown.has(item.id)" color="orange">开放待核实</a-tag>
               </div>
               <ReferenceGuide v-if="item.kind!=='rest'" :day="previewDay" :report="preview.report" :name="name" :activity-id="item.id"/>
@@ -448,9 +462,9 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
           <a-alert v-if="editingPreview" message="当前显示建议时段，保存草稿时会重新校验。" type="info"/>
           <a-empty v-if="tab==='formal' && !snapshot" description="尚未确认正式方案"/>
           <template v-else>
-            <div v-if="tab==='draft' && !dirty && guideProblem && needsGuide(snapshot)" class="day-toolbar">
-              <small class="muted">攻略暂未生成，行程已保留。</small>
-              <a-button :disabled="busy" @click="execute(() => ensureGuide(true))">重试攻略</a-button>
+            <div v-if="!dirty && needsGuide(trip?.draft) && (tab==='draft' || snapshot?.revision===trip?.draft?.revision)" class="day-toolbar">
+              <small class="muted">{{ guideProblem ? 'AI 攻略尚未生成成功，可以重试。' : '正在等待生成当前行程的 AI 攻略。' }}</small>
+              <a-button :disabled="busy" @click="execute(() => ensureGuide(true))">生成 AI 攻略</a-button>
             </div>
             <a-radio-group v-model:value="selected" :disabled="busy">
               <a-radio-button v-for="item in (tab==='draft'?days:snapshot?.days)" :key="item.date" :value="item.date">{{ item.date }}</a-radio-button>
@@ -498,7 +512,12 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
                 </a-space>
               </div>
               <div v-if="editing!==item" class="activity-card-details">
-              <small v-if="item.kind!=='rest'" class="muted">{{ visitDuration(item) }}</small>
+              <small v-if="item.kind!=='rest'" class="muted">{{ visitDuration(item, snapshot?.report) }}</small>
+              <small v-if="mealNote(item)">{{ mealNote(item) }}</small>
+              <small v-if="snapshot?.report?.locations[item.id]?.visit_advice" class="muted">
+                <a v-if="snapshot?.report?.locations[item.id]?.visit_advice?.duration_source" :href="snapshot?.report?.locations[item.id]?.visit_advice?.duration_source" target="_blank" rel="noopener noreferrer">游览时长出处</a>
+                <a v-if="snapshot?.report?.locations[item.id]?.visit_advice?.time_source" :href="snapshot?.report?.locations[item.id]?.visit_advice?.time_source" target="_blank" rel="noopener noreferrer">{{ snapshot?.report?.locations[item.id]?.visit_advice?.time_quote }}</a>
+              </small>
               <a-tag v-if="todayIssues.some(issue=>issue.place_id===item.id && issue.code==='opening_unknown')" color="orange">开放待核实</a-tag>
               <a-tag v-if="snapshot?.report.manual_opening?.some(check=>check.date===selected && check.place_id===item.id && check.start===item.start && check.end===item.end)" color="green">已人工核实</a-tag>
               <p v-for="issue in todayIssues.filter(issue=>issue.place_id===item.id && issue.code!=='opening_unknown')" :key="issue.key" class="activity-issue">{{ issue.code==='location' ? '高德定位待重试' : issue.message }}</p>
@@ -562,27 +581,22 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
         <a-button @click="cancel">取消生成</a-button>
       </a-modal>
       <a-modal v-model:open="manualOpen" title="核实景点开放时间" :confirm-loading="busy"
-        ok-text="保存核实结果并继续" cancel-text="取消" :ok-button-props="{disabled:!allOpeningsChecked}" @ok="saveManualOpening">
-        <p>请通过景点官网、公告或电话查看下列时段。确认可以游览后逐项勾选。修改景点或时段后需重新核实。</p>
-        <div class="manual-opening-list fields">
-          <div v-for="item in manualRows" :key="item.date+'/'+item.place_id" class="fields">
-            <a-checkbox v-model:checked="item.checked">
-              <strong>{{ item.date }} · {{ name(item.place_id) }} · {{ clock(item.start) }}–{{ clock(item.end) }}</strong>
-              <span>　已核实可游览</span>
-            </a-checkbox>
-            <a-input v-if="item.checked" v-model:value="item.source" :maxlength="300" aria-label="核实备注（选填）" placeholder="核实备注（选填）"/>
-          </div>
+        ok-text="全部已核实，保存并继续" cancel-text="取消" @ok="saveManualOpening">
+        <p>请核对以下 {{ manualRows.length }} 个开放时段，全部可以游览后统一确认。</p>
+        <div class="manual-opening-list">
+          <p v-for="item in manualRows" :key="item.date+'/'+item.place_id">
+            {{ item.date }} · {{ name(item.place_id) }} · {{ clock(item.start) }}–{{ clock(item.end) }}
+          </p>
         </div>
-        <p role="status">已核实 {{ checkedOpeningCount }} / {{ manualRows.length }} 项</p>
+        <a-textarea v-model:value="manualNote" :maxlength="300" aria-label="统一核实备注（选填）" placeholder="统一核实备注（选填）"/>
       </a-modal>
       <a-modal v-model:open="confirmOpen" :title="trip.formal?'替换正式方案':'保存正式方案'" :confirm-loading="busy"
         ok-text="确认保存" cancel-text="返回检查"
-        :ok-button-props="{disabled:!reviewedTrip || !warnings.every(issue=>checked.includes(issue.key))}" @ok="confirm">
+        :ok-button-props="{disabled:!warnings.every(issue=>checked.includes(issue.key))}" @ok="confirm">
         <p>{{ trip.formal?'本次确认将替换现有正式方案。':'请核对日期、日程与攻略后确认。' }}</p>
         <ul>
           <li v-for="item in trip.draft?.days" :key="item.date">{{ item.date }} · {{ item.activities.length }} 项活动</li>
         </ul>
-        <p><a-checkbox v-model:checked="reviewedTrip">我已检查全部日期的安排</a-checkbox></p>
         <a-checkbox-group v-model:value="checked" class="confirmation-warnings" :options="warnings.map(issue=>({value:issue.key,label:warningLabel(issue)}))"/>
       </a-modal>
     </template>

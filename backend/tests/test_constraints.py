@@ -302,3 +302,42 @@ def test_route_recovery_uses_real_walking_and_marks_confirmation_warning():
     report = validate(trip, [current], places(), evidence("a", "b"), routes, coordinates)
     assert report["status"] == "valid"
     assert codes(report) == {"route_alternative"}
+
+def test_generation_reserves_daytime_for_large_attractions():
+    from app.services.visit_profile import visit_profile
+
+    for name, suggested in (("成都欢乐谷", 420), ("成都大熊猫繁育研究基地", 240),
+                            ("青城山景区", 270), ("城市博物馆", 150)):
+        place = {**places()["a"], "name": name}
+        profile = visit_profile(place)
+        assert profile["suggested_stay"] >= suggested
+        start = 17 * 60
+        plan = day(("a", start, start + profile["minimum_stay"], False))
+        report = validate(inputs(), [plan], {"a": place}, evidence("a"), {}, {"a": {}}, generation=True)
+        assert "day_visit" in codes(report)
+
+def test_specific_visit_advice_and_independent_fallback():
+    from app.rag.web import visit_advice
+    from app.services.visit_profile import visit_profile, late_day_visit
+
+    museum = dict(name="小型博物馆", category="博物馆", minimum_stay=75, suggested_stay=150)
+    advice = visit_advice("建议游览时长：30-50分钟。推荐参观时段：下午。")
+    profile = visit_profile(museum, {"visit_advice": advice})
+    assert (profile["minimum_stay"], profile["suggested_stay"]) == (30, 40)
+    assert late_day_visit(profile, inputs(), 600)
+    assert not late_day_visit(profile, inputs(), 900)
+    advice = visit_advice("推荐参观时间：09:00-11:30。营业时间：8小时。")
+    profile = visit_profile(museum, {"visit_advice": advice})
+    assert profile["suggested_stay"] == 150
+    assert profile["start_window"] == (540, 690)
+
+def test_meals_extend_long_visit_and_preserve_transfer_slack():
+    from app.agents.planning import allow_meals_and_transfers
+    trip = inputs()
+    current = day(("a", 600, 830, False), ("b", 926, 986, False))
+    catalog = {"a": {**places()["a"], "suggested_stay": 240}, "b": places()["b"]}
+    routes = {"2027-04-03/a/b": {"minutes": 96}}
+    result = allow_meals_and_transfers(trip, [current], catalog, routes, set(), [])
+    first, second = result[0].activities
+    assert first.end - first.start == 280
+    assert second.start >= first.end + 96 + 10

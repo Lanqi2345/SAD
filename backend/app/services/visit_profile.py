@@ -22,13 +22,31 @@ def visit_profile(place, location=None):
             minimum, suggested = max(minimum, 45), max(suggested, 75)
         elif stop == "snack":
             suggested = min(suggested, max(minimum, 45)) if suggested == 60 else suggested
-        elif not facility and re.search(r"峡谷|(?:青城山|峨眉山|泰山|华山|黄山)(?:前山|后山)?(?:景区|风景区)?$|山(?:风景名胜区|风景区|景区)$", name):
-            minimum, suggested = max(minimum, 120), max(suggested, 210)
-        elif not facility and re.search("主题乐园|欢乐谷|迪士尼乐园|环球影城|游乐园|野生动物园", name):
-            minimum, suggested = max(minimum, 150), max(suggested, 270)
-        elif not facility and re.search("博物馆|美术馆|科技馆|海洋馆|动物园|植物园|风景名胜区|景区$", name):
-            minimum, suggested = max(minimum, 60), max(suggested, 120)
-    return {"minimum_stay": minimum, "suggested_stay": suggested, "stop_type": stop}
+    latest_start = None
+    if stop == "visit" and not facility:
+        if re.search("欢乐谷|迪士尼乐园|环球影城|主题乐园|方特欢乐世界", name):
+            minimum, suggested, latest_start = max(minimum, 300), max(suggested, 420), 12 * 60
+        elif re.search("登山步道|峡谷|(?:青城山|峨眉山|泰山|华山|黄山)(?:前山|后山)?(?:景区|风景区)?$|山(?:风景名胜区|风景区|景区)$", name):
+            minimum, suggested, latest_start = max(minimum, 180), max(suggested, 270), 13 * 60
+        elif re.search("熊猫繁育研究基地|野生动物园", name):
+            minimum, suggested, latest_start = max(minimum, 150), max(suggested, 240), 13 * 60
+        elif re.search("博物馆|科技馆|美术馆|海洋馆|动物园|植物园", name):
+            minimum, suggested, latest_start = max(minimum, 75), max(suggested, 150), 15 * 60
+        elif imported and re.search("公园|游乐园|风景名胜区|景区$", name):
+            minimum, suggested = max(minimum, 45), max(suggested, 90)
+    advice = location.get("visit_advice", {})
+    minimum = advice.get("minimum_stay", minimum)
+    suggested = advice.get("suggested_stay", suggested)
+    return {"start_window": advice.get("start_window"), "minimum_stay": minimum, "suggested_stay": suggested, "stop_type": stop,
+            "latest_day_visit_start": latest_start}
+
+
+def late_day_visit(profile, trip, start):
+    if profile.get("start_window"):
+        first, last = profile["start_window"]
+        return not first <= start < last
+    latest = profile.get("latest_day_visit_start")
+    return latest is not None and start > latest and not re.search("夜场|夜游|夜间开放", trip.request)
 
 
 def dining_conflict(previous, current, adjacent):

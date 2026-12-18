@@ -9,6 +9,8 @@ from sqlalchemy.orm import aliased
 
 from app.agents.guide import generate_guide
 from app.agents.planning import generate, locate, route_evidence
+from app.api.places import search_preferences
+from app.api.online_place import store_hit
 from app.api.auth import rate_limit, signed_in
 from app.integrations.providers import ProviderError, TaskModel
 from app.models import Audit, Confirmation, Job, Knowledge, Place, Snapshot, Trip, now
@@ -93,6 +95,10 @@ async def evidence_report(db, amap, inputs, days, base=(), *, edit=False, manual
     opening = opening_evidence(db, inputs, keys)
     db.rollback()
     locations = await locate(amap, places, previous_locations)
+    for key, hit in locations.items():
+        prior = (previous_locations or {}).get(key, {})
+        if prior.get("poi_id") == hit.get("poi_id") and prior.get("visit_advice"):
+            hit["visit_advice"] = prior["visit_advice"]
     routes = await route_evidence(amap, inputs, days, locations, previous_routes)
     report = validate(inputs, days, places, opening, routes, locations, base, draft=edit)
     by_slot = {(str(day.date), item.id, item.start, item.end) for day in days for item in day.activities
@@ -226,7 +232,7 @@ def set_job(job_id, status, result):
 async def run_job(app, owner, trip_id, job_id, data, guide_only):
     async with app.state.workers:
         try:
-            await asyncio.wait_for(execute_job(app, owner, trip_id, job_id, data, guide_only), timeout=60)
+            await asyncio.wait_for(execute_job(app, owner, trip_id, job_id, data, guide_only), timeout=120 if guide_only else 90)
         except (TimeoutError, ProviderError, ValidationError, HTTPException) as error:
             message = ("生成超时" if isinstance(error, TimeoutError) else "任务数据、上游响应或修订无效")
             if isinstance(error, ProviderError):
@@ -257,13 +263,40 @@ async def execute_job(app, owner, trip_id, job_id, data, guide_only):
         with SessionLocal() as db:
             index.update(city_places(db, inputs.city, {item["place_id"] for item in linked}))
             opening = opening_evidence(db, inputs, index)
+        selected_minutes = sum(index[key]["suggested_stay"] + 25 for key in inputs.choices if key in index)
+        daily_minutes = min(inputs.end - inputs.start, {"relaxed": 240, "balanced": 330,
+                            "packed": 420, "deep": 300}[inputs.style])
+        enough = len(inputs.choices) >= len(inputs.dates) and selected_minutes >= daily_minutes * len(inputs.dates)
+        discovered = set()
+        if enough:
+            index = {key: place for key, place in index.items() if key in keys}
+        elif not data.scope:
+            hits = await search_preferences(app.state, inputs.city, inputs.request,
+                                            inputs.interests or ["热门景点"], limit=30)
+            if len(hits) < len(inputs.dates) * 3:
+                extra_hits = await asyncio.gather(*(app.state.amap.search(inputs.city, term)
+                    for term in ("著名景点", "博物馆", "公园", "历史文化街区")), return_exceptions=True)
+                seen_pois = {hit["poi_id"] for hit in hits}
+                for batch in extra_hits:
+                    if isinstance(batch, list):
+                        for hit in batch:
+                            if hit["poi_id"] not in seen_pois:
+                                hits.append(hit)
+                                seen_pois.add(hit["poi_id"])
+            with SessionLocal() as db:
+                for hit in hits[:30]:
+                    place = store_hit(db, inputs.city, hit)
+                    index[place["id"]] = place
+                    discovered.add(place["id"])
+                opening = opening_evidence(db, inputs, index)
         documented = {key for _, key in opening}
         ranked = sorted(index.values(), key=lambda item: (
-            item["id"] not in keys, item["id"] not in documented, not any(source["place_id"] == item["id"] for source in linked),
+            item["id"] not in keys, item["id"] not in discovered, item["id"] not in documented, not any(source["place_id"] == item["id"] for source in linked),
             item["category"] not in inputs.interests))
         if len(keys) > 30:
             raise ProviderError("指定、固定及已有活动涉及超过 30 个候选地点")
-        index = {item["id"]: item for item in ranked[:max(15, len(keys))]}
+        index = {item["id"]: item for item in ranked[:min(30, max(15, len(inputs.dates) * 4, len(keys)))]}
+        ranked = list(index.values())
     else:
         ranked = [index[key] for key in keys if key in index]
     if ranked:
@@ -278,6 +311,19 @@ async def execute_job(app, owner, trip_id, job_id, data, guide_only):
     revision = data.revision
     if not guide_only:
         locations = await locate(app.state.amap, index, old_report.get("locations", {}))
+        for location in locations.values():
+            location.pop("visit_advice", None)
+        for source in network:
+            location = locations.get(source["place_id"])
+            advice = source.get("visit_advice") or {}
+            if location is None or not advice:
+                continue
+            saved = location.setdefault("visit_advice", {})
+            for field, quote, keys in (("duration", "duration_quote", ("minimum_stay", "suggested_stay")),
+                                       ("time", "time_quote", ("start_window",))):
+                if quote in advice and quote not in saved:
+                    saved.update({key: advice[key] for key in (*keys, quote)})
+                    saved[field + "_source"] = source["source"]
         days, report = await generate(app.state.amap, model, inputs, index, opening,
                                       base, data.scope, sources, locations, data.activity_ids)
         preview_days = report.pop("preview_days", None)
@@ -331,9 +377,14 @@ async def execute_job(app, owner, trip_id, job_id, data, guide_only):
                     "valid_to": str(doc.valid_to) if doc.valid_to else None,
                 })
         guide_sources = web.merge([item for item in sources if item["place_id"] in visit_ids], list(local_notes.values()))
-        guide = await generate_guide(model, days, report, guide_sources,
-                                     places={key: index[key]["name"] for key in visit_ids if key in index},
-                                     preferences=inputs.model_dump(include={"interests", "style", "request"}))
+        names = {key: index[key]["name"] for key in visit_ids if key in index}
+        preferences = inputs.model_dump(include={"interests", "style", "request"})
+        try:
+            guide = await generate_guide(model, days, report, guide_sources, places=names, preferences=preferences)
+        except ProviderError as error:
+            if not guide_only or str(error) not in {"百炼调用失败或响应格式无效", "百炼调用超时"}:
+                raise
+            guide = await generate_guide(model, days, report, guide_sources, places=names, preferences=preferences)
     except (ProviderError, ValidationError) as error:
         set_job(job_id, "guide_failed", {"draft_revision": revision, "notices": notes,
                                          "message": str(error) if isinstance(error, ProviderError) else "攻略格式无效"})
@@ -345,6 +396,9 @@ async def execute_job(app, owner, trip_id, job_id, data, guide_only):
             return
         draft = versioned(db, trip, data.input_revision, revision)
         draft.guide = guide
+        formal = db.get(Snapshot, (trip_id, "formal"))
+        if formal and formal.revision == draft.revision and formal.days == draft.days and formal.input_revision == draft.input_revision:
+            formal.guide = deepcopy(guide)
         job.status = "completed"
         job.result = {"draft_revision": revision, "notices": notes}
 
