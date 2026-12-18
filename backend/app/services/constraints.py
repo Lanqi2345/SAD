@@ -1,8 +1,11 @@
+import re
 from collections import Counter
 from hashlib import sha256
 import json
 
 from app.schemas import Activity, Day
+from app.services.candidates import unsuitable, prepare
+from app.agents.framework import experience_score
 from app.services.visit_profile import dining_conflict, late_day_visit, visit_profile
 
 LONG_TRANSFER_MINUTES = 120
@@ -31,10 +34,14 @@ def anchors(trip, base):
 
 
 def validate(trip, days, places, opening, routes, locations, base=(), scope=(), *, draft=False, mutable_ids=(),
-             generation=False):
+             generation=False, boundary_routes=None):
     issues = []
     seen = Counter()
     visits = set()
+    group_visits = {}
+    experience_visits = {}
+    prepare(places, locations, trip)
+    id_dates = {}
     used_opening = {}
     protected = {(day, activity.id) for day, activity, _ in anchors(trip, base)}
 
@@ -53,22 +60,35 @@ def validate(trip, days, places, opening, routes, locations, base=(), scope=(), 
             if slot[1] not in mutable_ids and existing_slots.get(slot) != candidate_slots.get(slot):
                 add("activity_scope", "error", "活动超出本次重排范围", slot[0], slot[1])
     for day in canonical(days):
+        boundary = (boundary_routes or {}).get(str(day.date), {})
+        visits_today = [item for item in day.activities if item.kind == "visit"]
+        if visits_today and (not scope or day.date in scope):
+            first, last = visits_today[0], visits_today[-1]
+            start, end = trip.window(day.date)
+            if first.start < start + (boundary.get("outward") or {}).get("minutes", 0):
+                add("accommodation", "error", "未留足住宿出发交通时间", day.date, first.id)
+            if last.end + (boundary.get("homeward") or {}).get("minutes", 0) > end:
+                add("accommodation", "error", "未留足返回住宿交通时间", day.date, last.id)
         if scope and day.date not in scope and existing.get(day.date) != day.model_dump():
             add("scope", "error", "范围外日程发生变更", day.date)
         prev = None
+        day_start, day_end = trip.window(day.date)
         previous_dining = None
         previous_activity = None
         rest = 0
         for item in day.activities:
             seen[item.id] += 1
-            if seen[item.id] > 1:
+            repeat_requested = item.kind == "visit" and bool(re.search("重游|再次|再去", trip.request))
+            same_date = id_dates.get(item.id) == day.date
+            id_dates[item.id] = day.date
+            if seen[item.id] > 1 and (not repeat_requested or same_date):
                 add("duplicate", "error", "重复安排活动或地点", day.date, item.id)
             if previous_activity and item.start < previous_activity.end:
                 add("overlap", "error", "活动时间重叠", day.date, item.id)
             previous_activity = item
             if item.kind == "rest":
                 duration = item.end - item.start
-                if not item.id.startswith("rest-") or duration <= 0 or item.start < trip.start or item.end > trip.end:
+                if not item.id.startswith("rest-") or duration <= 0 or item.start < day_start or item.end > day_end:
                     add("stay", "error", "休息时段标识无效或超出每日时间窗", day.date, item.id)
                 rest += max(0, duration)
                 continue
@@ -77,12 +97,31 @@ def validate(trip, days, places, opening, routes, locations, base=(), scope=(), 
                 add("candidate", "error", "地点不属于当前候选范围", day.date, item.id)
                 prev = None
                 continue
+            location = locations.get(item.id, {})
+            if unsuitable(location):
+                add("place_quality", "error", "地点已关闭或属于不适合游览的设施", day.date, item.id)
+            group = location.get("group_id")
+            if group:
+                prior = group_visits.get(group)
+                explicit = item.id in trip.choices or any(fixed.id == item.id for fixed in trip.fixed)
+                if prior and prior[0] != day.date and not explicit and not re.search("重游|再次|再去|夜游", trip.request):
+                    add("group_duplicate", "error", "同一景区的子体验应合并到同一天", day.date, item.id)
+                group_visits[group] = (day.date, item.id)
+            identity = location.get("experience_id", location.get("group_id"))
+            if identity:
+                prior = experience_visits.get(identity)
+                explicit_ids = set(trip.choices) | {fixed.id for fixed in trip.fixed}
+                requested_repeat = bool(re.search("重游|再次|再去", trip.request))
+                both_requested = prior and prior[1] in explicit_ids and item.id in explicit_ids
+                if prior and not requested_repeat and not (prior[0] == day.date and both_requested):
+                    add("experience_duplicate", "error", "同片街区或景区体验重复，应合并游览", day.date, item.id)
+                experience_visits[identity] = (day.date, item.id)
             profile = visit_profile(place, locations.get(item.id))
             if (generation and not mutable_ids and (not scope or day.date in scope)
                     and (day.date, item.id) not in protected and late_day_visit(profile, trip, item.start)):
                 add("day_visit", "error", "入场时间超出建议游览时段，请调整时间或另选一天", day.date, item.id)
             minimum = profile["minimum_stay"]
-            if item.start < trip.start or item.end > trip.end or item.end - item.start < minimum:
+            if item.start < day_start or item.end > day_end or item.end - item.start < minimum:
                 add("stay", "error", f"请在每日时间窗内安排，并至少留出 {minimum} 分钟", day.date, item.id)
             if profile["stop_type"] in {"meal", "snack"}:
                 if previous_dining and dining_conflict(previous_dining, item, prev == previous_dining):
@@ -117,6 +156,8 @@ def validate(trip, days, places, opening, routes, locations, base=(), scope=(), 
                 bookings = {record["facts"]["booking_required"] for record in evidence}
                 if bookings != {False}:
                     add("booking", "warning", "预约信息需查看来源并确认", day.date, item.id, refs)
+            if locations.get(item.id, {}).get("business_status") == "unknown":
+                add("business_unknown", "warning", "营业状态尚未确认，出发前请核实", day.date, item.id)
             if item.id not in locations:
                 add("location", "unverified", "缺少高德定位证据", day.date, item.id)
             if prev:
@@ -142,7 +183,7 @@ def validate(trip, days, places, opening, routes, locations, base=(), scope=(), 
             add("activity_scope", "error", "重排遗漏了选定活动", place=place)
     if generation and not scope and not mutable_ids:
         for day in days:
-            if not any(item.kind == "visit" for item in day.activities):
+            if not day.activities:
                 add("empty_day", "error", "当天没有可行景点，请补充候选地点或调整每日时间窗后重新生成", day.date)
     if not seen:
         add("empty", "error", "至少安排一项活动")
@@ -162,12 +203,14 @@ def validate(trip, days, places, opening, routes, locations, base=(), scope=(), 
     report = dict(issues=issues, routes=routes, locations=locations, opening=used_opening, omitted=omitted,
                   status="invalid" if any(item["severity"] == "error" for item in issues)
                   else "unverified" if any(item["severity"] == "unverified" for item in issues) else "valid")
+    report["experience_score"] = experience_score(trip, days, places, routes)
     return {**report, "digest": digest(report)}
 
 
 def repair_times(trip, days, routes, scope, mutable_ids=()):
     output = []
     for day in canonical(days):
+        day_start, day_end = trip.window(day.date)
         items = []
         previous = None
         rest = 0
@@ -181,7 +224,7 @@ def repair_times(trip, days, routes, scope, mutable_ids=()):
                     if route:
                         start = max(item.start, items[-1].end, previous.end + rest + route["minutes"])
                         end = start + item.end - item.start
-                        if end <= trip.end:
+                        if day_start <= start and end <= day_end:
                             item = item.model_copy(update={"start": start, "end": end})
                 previous = item
                 rest = 0
@@ -192,6 +235,7 @@ def repair_times(trip, days, routes, scope, mutable_ids=()):
 
 def reschedule_day(trip, day, routes, places, opening, mutable_ids, *, order=None):
     """Fit existing activities in the given order around their fixed time slots."""
+    day_start, day_end = trip.window(day.date)
     items = order if order is not None else sorted(day.activities, key=lambda item: item.start)
     durations = []
     edges = [[] for _ in items]
@@ -222,7 +266,7 @@ def reschedule_day(trip, day, routes, places, opening, mutable_ids, *, order=Non
     def feasible(index, start):
         item = items[index]
         end = start + durations[index]
-        if start < trip.start or end > trip.end:
+        if start < day_start or end > day_end:
             return False
         if item.locked or item.id not in mutable_ids:
             return start == item.start
@@ -239,9 +283,9 @@ def reschedule_day(trip, day, routes, places, opening, mutable_ids, *, order=Non
 
     latest = [0] * len(items)
     for index in reversed(range(len(items))):
-        upper = min([trip.end - durations[index],
+        upper = min([day_end - durations[index],
                      *(latest[target] - gap for target, gap in successors[index])])
-        start = next((time for time in range(upper, trip.start - 1, -1) if feasible(index, time)), None)
+        start = next((time for time in range(upper, day_start - 1, -1) if feasible(index, time)), None)
         if start is None:
             return day
         latest[index] = start
@@ -249,7 +293,7 @@ def reschedule_day(trip, day, routes, places, opening, mutable_ids, *, order=Non
     starts = []
     adjusted = []
     for index, item in enumerate(items):
-        lower = max([trip.start, *(starts[previous] + gap for previous, gap in edges[index])])
+        lower = max([day_start, *(starts[previous] + gap for previous, gap in edges[index])])
         start = min((time for time in range(lower, latest[index] + 1) if feasible(index, time)),
                     key=lambda time: abs(time - item.start), default=None)
         if start is None:

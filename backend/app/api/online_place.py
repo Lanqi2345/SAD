@@ -35,12 +35,17 @@ def store_hit(db, city, item):
     poi_id = item["poi_id"]
     existing = db.scalar(select(Place).where(Place.city == city, Place.map_poi == poi_id)
                          .order_by(Place.id.startswith("amap-"), Place.id).limit(1))
+    details = {key: item.get(key) for key in ("address", "coordinates", "poi_type", "typecode", "parent_poi", "child_pois", "business", "business_status")}
     if existing:
+        existing.details = {**(existing.details or {}), **details}
+        if existing.category == "高德地点" and item.get("poi_type"):
+            existing.category = item["poi_type"][:60]
+        db.commit()
         data = place_data(existing)
         return {**data, **visit_profile(data, item)}
     key = "amap-" + sha256(f"{city}/{poi_id}".encode()).hexdigest()[:32]
     profile = visit_profile(dict(name=item["name"], category="高德地点", minimum_stay=30, suggested_stay=60), item)
-    db.execute(insert(Place).values(id=key, city=city, name=item["name"][:120], category="高德地点",
+    db.execute(insert(Place).values(id=key, city=city, name=item["name"][:120], category=(item.get("poi_type") or "旅游地点")[:60], details=details,
                                    map_poi=poi_id, aliases=[], minimum_stay=profile["minimum_stay"],
                                    suggested_stay=profile["suggested_stay"]).on_conflict_do_nothing())
     db.commit()

@@ -48,6 +48,7 @@ class Activity(Input):
     start: Minute
     end: Minute
     locked: bool = False
+    note: str = Field(default="", max_length=300)
 
 
 class Day(Input):
@@ -68,7 +69,15 @@ class TripInput(Preferences):
     last: date
     choices: dict[Id, Literal["required", "preferred"]] = Field(default_factory=dict, max_length=40)
     choice_order: list[Id] = Field(default_factory=list, max_length=40)
+    arrival: Minute | None = None
+    departure: Minute | None = None
+    accommodation: str = Field(default="", max_length=120)
     fixed: list[Anchor] = Field(default_factory=list, max_length=24)
+
+    def window(self, day):
+        start = max(self.start, self.arrival) if day == self.first and self.arrival is not None else self.start
+        end = min(self.end, self.departure) if day == self.last and self.departure is not None else self.end
+        return start, end
 
     @property
     def dates(self):
@@ -79,9 +88,11 @@ class TripInput(Preferences):
         self.choice_order = list(dict.fromkeys([key for key in self.choice_order if key in self.choices] + list(self.choices)))
         if not 0 <= (self.last - self.first).days <= 6:
             raise ValueError("请选择连续 1–7 天")
+        if any(self.window(day)[1] <= self.window(day)[0] for day in self.dates):
+            raise ValueError("抵达与返程时间必须留出可用游览时间")
         if len({item.id for item in self.fixed}) != len(self.fixed):
             raise ValueError("固定活动地点不能重复")
-        if any(item.date not in self.dates or not self.start <= item.start < item.end <= self.end
+        if any(item.date not in self.dates or not self.window(item.date)[0] <= item.start < item.end <= self.window(item.date)[1]
                or item.end - item.start < 30 for item in self.fixed):
             raise ValueError("固定活动必须位于日期和每日时间窗内，且至少 30 分钟")
         return self
@@ -165,6 +176,7 @@ class KnowledgeInput(Input):
 
 
 class PlaceInput(Input):
+    details: dict = Field(default_factory=dict)
     id: Id
     city: str = Field(min_length=1, max_length=40)
     name: str = Field(min_length=1, max_length=120)

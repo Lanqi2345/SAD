@@ -60,6 +60,11 @@ const day = computed(() => (tab.value === 'formal' ? snapshot.value?.days : days
 const orderedActivities = computed(() => [...(day.value?.activities ?? [])].sort((a,b)=>a.start-b.start))
 const stopNumbers = (items: Activity[]) => new Map(items.filter(item=>item.kind==='visit').map((item,index)=>[item.id,index+1]))
 const visitNumbers = computed(() => stopNumbers(orderedActivities.value))
+const dailyFramework = computed(() => {
+  const report = preview.value?.report ?? snapshot.value?.report
+  const date = preview.value ? previewDate.value : selected.value
+  return report?.framework?.days.find(day=>day.date===date)
+})
 const previewNumbers = computed(() => stopNumbers(previewDay.value?.activities ?? []))
 const missingRouteLines = computed(() => {
   const stops = [...visitNumbers.value.keys()]
@@ -102,7 +107,7 @@ const todayIssues = computed(() => tab.value==='draft' && dirty.value ? [] :
   snapshot.value?.report.issues.filter(issue=>!issue.date || issue.date===selected.value) ?? [])
 const warnings = computed(() => snapshot.value?.report.issues.filter(issue=>issue.severity==='warning') ?? [])
 const options = computed(() => places.value.map(place=>({value:place.id,label:place.name})))
-const name = (key: string) => key.startsWith('rest-lunch-') ? '午餐' : key.startsWith('rest-dinner-') ? '晚餐' : key.startsWith('rest-') ? '休息' : places.value.find(place=>place.id===key)?.name ?? snapshot.value?.report.locations[key]?.name ?? preview.value?.report.locations[key]?.name ?? key
+const name = (key: string) => key.startsWith('rest-free-') ? '自由活动' : key.startsWith('rest-lunch-') ? '午餐' : key.startsWith('rest-dinner-') ? '晚餐' : key.startsWith('rest-') ? '休息' : places.value.find(place=>place.id===key)?.name ?? snapshot.value?.report.locations[key]?.name ?? preview.value?.report.locations[key]?.name ?? key
 function visitDuration(item: Activity, report?: Report) {
   const advice = report?.locations[item.id]?.visit_advice
   if (advice?.duration_quote) return `计划停留 ${item.end-item.start} 分钟 · 景点资料：${advice.duration_quote}`
@@ -435,6 +440,13 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
               </p>
             </template>
           </a-alert>
+          <section v-if="dailyFramework" class="stack">
+            <h3>{{ dailyFramework.theme }}</h3>
+            <small>{{ dailyFramework.area }} · {{ dailyFramework.intensity }}</small>
+            <p>{{ dailyFramework.reason }}</p>
+            <p v-if="dailyFramework.experiences.length">{{ dailyFramework.experiences.join(' · ') }}</p>
+            <small v-if="dailyFramework.flexible">{{ dailyFramework.flexible }}</small>
+          </section>
           <template v-if="preview">
             <a-radio-group v-model:value="previewDate">
               <a-radio-button v-for="item in preview.days" :key="item.date" :value="item.date">{{ item.date }}</a-radio-button>
@@ -444,6 +456,9 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
               <div class="day-activity-summary">
               <span><span v-if="previewNumbers.has(item.id)" class="map-stop-number">{{ previewNumbers.get(item.id) }}</span> {{ clock(item.start) }}–{{ clock(item.end) }} · {{ name(item.id) }}</span>
               <small v-if="item.kind!=='rest'" class="activity-time muted">{{ visitDuration(item, preview.report) }}</small>
+              <small v-if="preview.report?.locations[item.id]?.recommendation_reason">{{ preview.report?.locations[item.id]?.recommendation_reason }}</small>
+              <small v-if="preview.report?.locations[item.id]?.included_experiences?.length">沿途体验 · {{ preview.report?.locations[item.id]?.included_experiences?.join('、') }}</small>
+              <small v-if="item.note">{{ item.note }}</small>
               <small v-if="mealNote(item)">{{ mealNote(item) }}</small>
               <small v-if="preview.report?.locations[item.id]?.visit_advice" class="muted">
                 <a v-if="preview.report?.locations[item.id]?.visit_advice?.duration_source" :href="preview.report?.locations[item.id]?.visit_advice?.duration_source" target="_blank" rel="noopener noreferrer">游览时长出处</a>
@@ -513,6 +528,9 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
               </div>
               <div v-if="editing!==item" class="activity-card-details">
               <small v-if="item.kind!=='rest'" class="muted">{{ visitDuration(item, snapshot?.report) }}</small>
+              <small v-if="snapshot?.report?.locations[item.id]?.recommendation_reason">{{ snapshot?.report?.locations[item.id]?.recommendation_reason }}</small>
+              <small v-if="snapshot?.report?.locations[item.id]?.included_experiences?.length">沿途体验 · {{ snapshot?.report?.locations[item.id]?.included_experiences?.join('、') }}</small>
+              <small v-if="item.note">{{ item.note }}</small>
               <small v-if="mealNote(item)">{{ mealNote(item) }}</small>
               <small v-if="snapshot?.report?.locations[item.id]?.visit_advice" class="muted">
                 <a v-if="snapshot?.report?.locations[item.id]?.visit_advice?.duration_source" :href="snapshot?.report?.locations[item.id]?.visit_advice?.duration_source" target="_blank" rel="noopener noreferrer">游览时长出处</a>

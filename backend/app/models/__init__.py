@@ -56,6 +56,7 @@ class Place(Base):
     city: Mapped[str] = mapped_column(String(40), index=True)
     name: Mapped[str] = mapped_column(String(120))
     category: Mapped[str] = mapped_column(String(60))
+    details: Mapped[dict] = mapped_column(JSONB, default=dict)
     aliases: Mapped[list] = mapped_column(JSONB, default=list)
     map_poi: Mapped[str | None] = mapped_column(String(80))
     minimum_stay: Mapped[int] = mapped_column(Integer, default=30)

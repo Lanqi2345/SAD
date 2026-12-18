@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { categories, clock, minutes, type Preferences } from '../types'
 const props = defineProps<{ value: Preferences }>()
-const paceHints = {relaxed:'每天约 2 站，停留更久，留出更多空档。', balanced:'每天约 3 站，兼顾游览和交通。', packed:'每天约 4 站，停留更短，尽量安排更多景点。', deep:'每天约 2 站，给重点景点安排更长的停留。'}
+const paceHints = {relaxed:'停留更从容，减少奔波，留出更多空档。', balanced:'兼顾重点游览、餐饮与休息。', packed:'提高游览密度，仍保留交通与用餐时间。', deep:'为重点景点和特色体验安排更长时间。'}
 function updateTime(key: 'start' | 'end', event: Event) {
   const value = minutes((event.target as HTMLInputElement).value)
   if (Number.isFinite(value)) props.value[key] = value
@@ -17,5 +17,5 @@ function updateTime(key: 'start' | 'end', event: Event) {
   </div>
   <small class="muted">{{ paceHints[value.style] }} 站数会随时间和景点条件调整。</small>
   <label>兴趣<a-select mode="tags" v-model:value="value.interests" :options="categories.map(value=>({value}))"/><small class="muted">用于优先推荐匹配的景点和资料。</small></label>
-  <label>补充旅行需求<a-textarea v-model:value="value.request" :maxlength="1000" :rows="3"/><small class="muted">例如「想逛校园」。AI 会参考这段描述安排已有候选景点。指定地点请在下一步加入并设为必游。</small></label>
+  <label>补充旅行需求<a-textarea v-model:value="value.request" :maxlength="1000" :rows="3"/><small class="muted">例如「想逛校园」。AI 会参考这段描述安排已有候选景点。指定地点请在下一步加入并调整意愿顺序。</small></label>
 </template>

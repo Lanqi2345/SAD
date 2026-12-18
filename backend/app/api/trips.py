@@ -7,6 +7,8 @@ from pydantic import ValidationError
 from sqlalchemy import and_, case, or_, select
 from sqlalchemy.orm import aliased
 
+from app.agents.framework import design, experience_score
+from app.services.candidates import prepare, coverage, unsuitable
 from app.agents.guide import generate_guide
 from app.agents.planning import generate, locate, route_evidence
 from app.api.places import search_preferences
@@ -16,7 +18,7 @@ from app.integrations.providers import ProviderError, TaskModel
 from app.models import Audit, Confirmation, Job, Knowledge, Place, Snapshot, Trip, now
 from app.rag import local, web
 from app.repositories.db import SessionLocal, session
-from app.schemas import Confirm, Edit, Generate, SnapshotView, TripDetail, TripInput, TripListItem, TripUpdate, TripView, Version
+from app.schemas import Day, Confirm, Edit, Generate, SnapshotView, TripDetail, TripInput, TripListItem, TripUpdate, TripView, Version
 from app.services.constraints import canonical, digest, encode, validate
 from app.services.trips import (apply_input, get_input, load_days, opening_evidence, place_data, save_draft,
                                 snapshot_data, trip_data, trip_or_404, versioned)
@@ -97,10 +99,14 @@ async def evidence_report(db, amap, inputs, days, base=(), *, edit=False, manual
     locations = await locate(amap, places, previous_locations)
     for key, hit in locations.items():
         prior = (previous_locations or {}).get(key, {})
-        if prior.get("poi_id") == hit.get("poi_id") and prior.get("visit_advice"):
-            hit["visit_advice"] = prior["visit_advice"]
+        if prior.get("poi_id") == hit.get("poi_id"):
+            for field in ("visit_advice", "group_id", "experience_id", "area_id", "included_experiences", "recommendation_reason"):
+                if field in prior:
+                    hit[field] = prior[field]
+    prepare(places, locations, inputs)
     routes = await route_evidence(amap, inputs, days, locations, previous_routes)
     report = validate(inputs, days, places, opening, routes, locations, base, draft=edit)
+    report["experience_score"] = experience_score(inputs, days, places, routes)
     by_slot = {(str(day.date), item.id, item.start, item.end) for day in days for item in day.activities
                if item.kind == "visit"}
     reviewed = {(item["date"], item["place_id"]): item for item in manual_opening
@@ -137,6 +143,10 @@ async def save(trip_id: str, data: Edit, request: Request, user=Depends(signed_i
     payload = encode(days)
     if (draft and draft.days == payload and draft.input_revision == trip.input_revision
             and report["manual_opening"] == previous_manual):
+        for field in ("framework", "excluded_candidates", "accommodation_routes"):
+            if field in draft.report:
+                report[field] = draft.report[field]
+        report["digest"] = digest({key: value for key, value in report.items() if key != "digest"})
         draft.report = report
         if report["status"] != "valid":
             draft.guide = None
@@ -172,6 +182,10 @@ async def confirm(trip_id: str, data: Confirm, request: Request, user=Depends(si
                                   manual_opening=reviewed_report.get("manual_opening", []),
                                   previous_locations=reviewed_report.get("locations", {}),
                                   previous_routes=reviewed_report.get("routes", {}))
+    for field in ("framework", "excluded_candidates", "accommodation_routes"):
+        if field in reviewed_report:
+            fresh[field] = reviewed_report[field]
+    fresh["digest"] = digest({key: value for key, value in fresh.items() if key != "digest"})
     if fresh["status"] != "valid":
         raise HTTPException(422, fresh)
     warnings = {issue["key"] for issue in fresh["issues"] if issue["severity"] == "warning"}
@@ -232,7 +246,7 @@ def set_job(job_id, status, result):
 async def run_job(app, owner, trip_id, job_id, data, guide_only):
     async with app.state.workers:
         try:
-            await asyncio.wait_for(execute_job(app, owner, trip_id, job_id, data, guide_only), timeout=120 if guide_only else 90)
+            await asyncio.wait_for(execute_job(app, owner, trip_id, job_id, data, guide_only), timeout=150 if guide_only else 240)
         except (TimeoutError, ProviderError, ValidationError, HTTPException) as error:
             message = ("生成超时" if isinstance(error, TimeoutError) else "任务数据、上游响应或修订无效")
             if isinstance(error, ProviderError):
@@ -254,7 +268,7 @@ async def execute_job(app, owner, trip_id, job_id, data, guide_only):
         inputs, base = get_input(db, trip), load_days(draft)
         old_report = draft.report if draft else {}
         keys = {*inputs.choices, *(item.id for item in inputs.fixed),
-                *(item.id for day in base for item in day.activities if item.kind == "visit")}
+                *(item.id for day in base for item in day.activities if item.kind == "visit" and (guide_only or data.scope))}
         index = city_places(db, inputs.city, limit=30)
         index.update(city_places(db, inputs.city, keys))
     model = TaskModel(app.state.ai)
@@ -263,55 +277,129 @@ async def execute_job(app, owner, trip_id, job_id, data, guide_only):
         with SessionLocal() as db:
             index.update(city_places(db, inputs.city, {item["place_id"] for item in linked}))
             opening = opening_evidence(db, inputs, index)
-        selected_minutes = sum(index[key]["suggested_stay"] + 25 for key in inputs.choices if key in index)
-        daily_minutes = min(inputs.end - inputs.start, {"relaxed": 240, "balanced": 330,
-                            "packed": 420, "deep": 300}[inputs.style])
-        enough = len(inputs.choices) >= len(inputs.dates) and selected_minutes >= daily_minutes * len(inputs.dates)
-        discovered = set()
-        if enough:
-            index = {key: place for key, place in index.items() if key in keys}
-        elif not data.scope:
-            hits = await search_preferences(app.state, inputs.city, inputs.request,
-                                            inputs.interests or ["热门景点"], limit=30)
-            if len(hits) < len(inputs.dates) * 3:
-                extra_hits = await asyncio.gather(*(app.state.amap.search(inputs.city, term)
-                    for term in ("著名景点", "博物馆", "公园", "历史文化街区")), return_exceptions=True)
-                seen_pois = {hit["poi_id"] for hit in hits}
-                for batch in extra_hits:
-                    if isinstance(batch, list):
-                        for hit in batch:
-                            if hit["poi_id"] not in seen_pois:
-                                hits.append(hit)
-                                seen_pois.add(hit["poi_id"])
-            with SessionLocal() as db:
-                for hit in hits[:30]:
-                    place = store_hit(db, inputs.city, hit)
-                    index[place["id"]] = place
-                    discovered.add(place["id"])
-                opening = opening_evidence(db, inputs, index)
-        documented = {key for _, key in opening}
+        locations = await locate(app.state.amap, index, old_report.get("locations", {}))
+        index, excluded = prepare(index, locations, inputs)
+        discovery_notes = []
+        discovery_sources = []
+        framework = None
+        if not data.activity_ids:
+            for search_round in range(2):
+                needs = coverage(inputs, index, [*linked, *discovery_sources])
+                if framework:
+                    needs.extend(framework.search_needs)
+                if not needs:
+                    break
+                discovered, warning = await web.discover(app.state.client, model, inputs, needs)
+                if warning:
+                    discovery_notes.append(warning)
+                for item in discovered:
+                    try:
+                        # Exact city-qualified name matching through the existing resolver.
+                        probe = dict(id="discovered", city=inputs.city, name=item["name"],
+                                     aliases=[], map_poi=None)
+                        hit = await app.state.amap.locate(probe)
+                    except ProviderError:
+                        hit = None
+                    if not hit or unsuitable(hit):
+                        continue
+                    with SessionLocal() as db:
+                        record = store_hit(db, inputs.city, hit)
+                        stored = db.get(Place, record["id"])
+                        stored.details = {**(stored.details or {}),
+                            **{field: item.get(field) for field in ("reason", "interests", "parent_name", "nearby")},
+                            "knowledge_source": item["source"]}
+                        db.commit()
+                        record = place_data(stored)
+                    index[record["id"]] = record
+                    locations[record["id"]] = hit
+                    discovery_sources.append(dict(id="discovery-" + record["id"] + "-" + str(len(discovery_sources)), place_id=record["id"],
+                        source=item["source"], text=item["text"], verified=False, score=None,
+                        valid_from=None, valid_to=None, visit_advice=item["visit_advice"]))
+                index, rejected = prepare(index, locations, inputs)
+                excluded.extend(rejected)
+                # Amap remains a bounded fallback when travel discovery returns insufficient candidates.
+                if len({p.get("group_id", key) for key, p in index.items()}) < len(inputs.dates):
+                    queries = framework.search_needs[:2] if framework and framework.search_needs else [
+                        " ".join(inputs.interests) + " 旅游景点", "博物馆 公园 历史街区"]
+                    for term in queries:
+                        try:
+                            hits = await app.state.amap.search(inputs.city, term)
+                        except ProviderError:
+                            continue
+                        for hit in hits[:8]:
+                            if unsuitable(hit):
+                                continue
+                            with SessionLocal() as db:
+                                record = store_hit(db, inputs.city, hit)
+                            index[record["id"]] = record
+                            locations[record["id"]] = hit
+                    index, rejected = prepare(index, locations, inputs)
+                    excluded.extend(rejected)
+                framework, warning = await design(model, inputs, index, base, data.scope)
+                if warning:
+                    discovery_notes.append(warning)
+                if not framework.search_needs:
+                    break
+            if framework is None:
+                framework, warning = await design(model, inputs, index, base, data.scope)
+                if warning:
+                    discovery_notes.append(warning)
         ranked = sorted(index.values(), key=lambda item: (
-            item["id"] not in keys, item["id"] not in discovered, item["id"] not in documented, not any(source["place_id"] == item["id"] for source in linked),
-            item["category"] not in inputs.interests))
-        if len(keys) > 30:
-            raise ProviderError("指定、固定及已有活动涉及超过 30 个候选地点")
-        index = {item["id"]: item for item in ranked[:min(30, max(15, len(inputs.dates) * 4, len(keys)))]}
-        ranked = list(index.values())
+            item["id"] not in keys, inputs.choice_order.index(item["id"])
+            if item["id"] in inputs.choice_order else len(inputs.choice_order)))
+        index = {item["id"]: item for item in ranked[:40]}
+        # Protected records are retained, including candidates outside a local replan's dates.
+        with SessionLocal() as db:
+            restored = city_places(db, inputs.city, keys)
+            for key, place in restored.items():
+                index.setdefault(key, place)
+            opening = opening_evidence(db, inputs, index)
+        missing = {key: index[key] for key in keys if key in index and key not in locations}
+        locations.update(await locate(app.state.amap, missing, old_report.get("locations", {})))
+        locations = {key: value for key, value in locations.items() if key in index}
+        boundary_routes = {}
+        if inputs.accommodation and not data.activity_ids:
+            try:
+                hotel = await app.state.amap.locate(dict(id="accommodation", city=inputs.city,
+                    name=inputs.accommodation, aliases=[], map_poi=None))
+                if hotel:
+                    for day in (framework.days if framework else []):
+                        ids = [key for key in day.core_ids if key in locations]
+                        if not ids:
+                            continue
+                        start, end = inputs.window(day.date)
+                        outward = await app.state.amap.route(inputs.city, inputs.mode, day.date, start,
+                                                           hotel["coordinates"], locations[ids[0]]["coordinates"])
+                        homeward = await app.state.amap.route(inputs.city, inputs.mode, day.date, max(start, end-90),
+                                                            locations[ids[-1]]["coordinates"], hotel["coordinates"])
+                        boundary_routes[str(day.date)] = {"outward": outward, "homeward": homeward}
+                else:
+                    discovery_notes.append("住宿地点未匹配，未计入住宿往返时间")
+            except ProviderError:
+                discovery_notes.append("住宿往返路线查询失败，需自行预留时间")
     else:
         ranked = [index[key] for key in keys if key in index]
     if ranked:
         try:
-            network, notice = await asyncio.wait_for(web.search(app.state.client, inputs.city, ranked), timeout=10)
+            network, notice = await asyncio.wait_for(web.search(app.state.client, inputs.city, ranked[:12]), timeout=10)
         except TimeoutError:
             network, notice = [], "网络资料补查超时"
     else:
         network, notice = [], "缺少可供检索的地点"
+    if not guide_only:
+        network = [*discovery_sources, *network]
     sources = web.merge(linked, network)
     notes = [note for note in (notice, None if linked else "本地向量资料未命中或未配置") if note]
+    if not guide_only:
+        notes.extend(discovery_notes)
     revision = data.revision
     if not guide_only:
-        locations = await locate(app.state.amap, index, old_report.get("locations", {}))
-        for location in locations.values():
+        for key, location in locations.items():
+            details = index[key].get("details") or {}
+            if details.get("reason"):
+                location["recommendation_reason"] = details["reason"]
+            if index[key].get("included_experiences"):
+                location["included_experiences"] = index[key]["included_experiences"]
             location.pop("visit_advice", None)
         for source in network:
             location = locations.get(source["place_id"])
@@ -325,7 +413,18 @@ async def execute_job(app, owner, trip_id, job_id, data, guide_only):
                     saved.update({key: advice[key] for key in (*keys, quote)})
                     saved[field + "_source"] = source["source"]
         days, report = await generate(app.state.amap, model, inputs, index, opening,
-                                      base, data.scope, sources, locations, data.activity_ids)
+                                      base, data.scope, sources, locations, data.activity_ids, framework=framework, boundary_routes=boundary_routes)
+        scored_days = days if days is not None else [Day.model_validate(day) for day in report.get("preview_days", [])]
+        if scored_days:
+            report["experience_score"] = experience_score(inputs, scored_days, index, report["routes"], framework)
+        report["framework"] = framework.model_dump(mode="json") if framework else old_report.get("framework")
+        if data.scope and report.get("framework") and old_report.get("framework"):
+            changed = {item["date"]: item for item in report["framework"]["days"]}
+            unchanged = {item["date"]: item for item in old_report["framework"]["days"]}
+            report["framework"]["days"] = [changed.get(str(day), unchanged.get(str(day))) for day in inputs.dates
+                                           if str(day) in changed or str(day) in unchanged]
+        report["accommodation_routes"] = boundary_routes
+        report["excluded_candidates"] = excluded
         preview_days = report.pop("preview_days", None)
         candidate_days = encode(days) if days is not None else preview_days
         if data.scope and candidate_days is not None and candidate_days == encode(canonical(base)):

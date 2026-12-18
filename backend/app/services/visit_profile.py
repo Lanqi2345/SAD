@@ -5,11 +5,11 @@ def visit_profile(place, location=None):
     """Estimate imported visit durations and distinguish dining stops from sightseeing."""
     name = place["name"]
     location = location or {}
-    kind = str(location.get("poi_type") or "")
+    kind = str(location.get("poi_type") or (place.get("details") or {}).get("poi_type") or "")
     code = str(location.get("typecode") or "")
     stop = "visit"
     minimum, suggested = place["minimum_stay"], place["suggested_stay"]
-    imported = place.get("category") == "高德地点"
+    imported = place.get("category") == "高德地点" or bool(place.get("details"))
     facility = re.search("入口|出口|停车场|售票|服务中心|接待中心|游客中心|地铁站|公交站|火车站|索道站|检票", name)
     street = re.search("美食街|小吃街|风情街|街区|古街|广场|夜市|古镇", name)
     if not street and not facility:
@@ -37,7 +37,7 @@ def visit_profile(place, location=None):
     advice = location.get("visit_advice", {})
     minimum = advice.get("minimum_stay", minimum)
     suggested = advice.get("suggested_stay", suggested)
-    return {"start_window": advice.get("start_window"), "minimum_stay": minimum, "suggested_stay": suggested, "stop_type": stop,
+    return {"start_window": advice.get("start_window") or ((1080, 1380) if re.search("夜市|夜景|夜游", name) else None), "minimum_stay": minimum, "suggested_stay": suggested, "stop_type": stop,
             "latest_day_visit_start": latest_start}
 
 

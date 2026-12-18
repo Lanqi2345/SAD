@@ -45,7 +45,7 @@ function move(index: number, delta: number) {
   order.splice(index + delta, 0, ...order.splice(index, 1))
 }
 const recommendedPlaces = computed(() => places.value.filter(place =>
-  (filterFavorites.value ? favorites.value.includes(place.id) : (keyword.value.trim() ? place.category !== '高德地点' : popularIds[trip.value?.city ?? '']?.includes(place.id)))
+  (filterFavorites.value ? favorites.value.includes(place.id) : (keyword.value.trim() ? !place.id.startsWith('amap-') : popularIds[trip.value?.city ?? '']?.includes(place.id)))
   && !trip.value?.choices[place.id]
   && (place.name + place.category).includes(keyword.value.trim())))
 const pins = computed(() => {

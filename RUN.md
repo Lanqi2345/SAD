@@ -76,3 +76,8 @@ docker compose stop
 如果第一次构建提示镜像下载超时，先检查 Docker Desktop 的网络或代理设置，再重试构建。可用 `docker compose ps` 查看服务状态，用 `docker compose logs --tail 50 api` 查看后端报错。
 
 正式版使用 `frontend/`、`backend/` 和 `data/`。旧原型已移出项目，初始景点目录随正式版提供。更多信息见 [景点资料格式](data/README.md)。
+
+
+## 行程生成优化版本升级
+
+更新后执行 docker compose up -d --build --wait，API 启动时自动执行 0002_place_details 迁移，为地点增加原始 POI 与旅游知识详情。沿用现有 API Key，无需重新导入历史数据。未配置 Tavily 时使用本地数据降级。最多两轮定向补充，首末日可用时间、住宿和每日主题已接入页面。测试命令、接口和限制见 [行程生成优化说明](./docx/Design/行程生成优化.md)。已有行程需重新生成后应用新流程。

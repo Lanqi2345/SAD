@@ -30,7 +30,7 @@ def get_input(db, trip):
 
 def apply_input(db, trip, data):
     trip.city, trip.name, trip.first, trip.last = data.city, data.name, data.first, data.last
-    trip.preferences = data.model_dump(mode="json", include={*Preferences.model_fields, "fixed", "choice_order"})
+    trip.preferences = data.model_dump(mode="json", include={*Preferences.model_fields, "fixed", "choice_order", "arrival", "departure", "accommodation"})
     required_ids = {*data.choices, *(item.id for item in data.fixed)}
     if required_ids:
         matching = set(db.scalars(select(Place.id).where(Place.city == data.city, Place.id.in_(required_ids))))
@@ -78,6 +78,10 @@ def save_draft(db, trip, draft, days, report):
             retained_guide = {**draft.guide, "days": retained,
                 "sources": [source for source in draft.guide.get("sources", []) if source["id"] in references],
                 "stale_dates": sorted(stale.union(draft.guide.get("stale_dates", [])))}
+    if draft.report and "framework" not in report and draft.report.get("framework"):
+        report["framework"] = draft.report["framework"]
+    from app.services.constraints import digest
+    report["digest"] = digest({key: value for key, value in report.items() if key != "digest"})
     draft.revision += 1
     draft.input_revision = trip.input_revision
     draft.days = days

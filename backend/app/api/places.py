@@ -7,6 +7,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import func, or_, select
 
+from app.services.candidates import unsuitable
 from app.agents.planning import locate
 from app.api.auth import admin, rate_limit, signed_in
 from app.integrations.providers import ProviderError
@@ -122,7 +123,7 @@ async def search_preferences(state, city, demand, interests, limit=6):
     for term, hits in batches:
         for hit in hits:
             name = hit["name"]
-            if re.search("停车场|售票处|检票口|游客中心|公共厕所|出入口", name):
+            if unsuitable(hit):
                 continue
             if campus and (not re.search("大学|学院|校区", name) or
                            re.search("地铁|公交|车站|医院|附属|停车|宿舍|酒店|食堂|门诊|家属|专卖|营业厅|入口|出口|校门|[东南西北]门", name)):

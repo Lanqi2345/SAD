@@ -81,6 +81,11 @@ async function save() {
         <label>结束日期<input type="date" v-model="form.last" :min="form.first" required></label>
       </div>
       <PreferencesForm :value="form"/>
+        <div class="pair">
+          <label>首日可开始游览（选填）<input type="time" :value="form.arrival == null ? '' : clock(form.arrival)" @change="form.arrival=($event.target as HTMLInputElement).value ? minutes(($event.target as HTMLInputElement).value) : null"></label>
+          <label>末日需结束游览（选填）<input type="time" :value="form.departure == null ? '' : clock(form.departure)" @change="form.departure=($event.target as HTMLInputElement).value ? minutes(($event.target as HTMLInputElement).value) : null"></label>
+        </div>
+        <label>住宿地点名称（选填）<a-input v-model:value="form.accommodation" :maxlength="120" placeholder="输入完整酒店或住宿地点名称"/></label>
       <details class="planner-details">
         <summary>固定活动{{ form.fixed.length ? ' · ' + form.fixed.length + ' 项' : '' }}</summary>
         <div class="fields">

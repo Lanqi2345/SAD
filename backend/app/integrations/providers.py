@@ -95,7 +95,13 @@ class Amap:
 
     async def search(self, city, keyword):
         body, freshness = await self.get("/v5/place/text", dict(keywords=keyword, region=city,
-                                                               city_limit="true", page_size="15"))
+                                                               city_limit="true", page_size="15", show_fields="business,children"))
+        return self.city_hits(body, freshness, city)
+
+    async def nearby(self, city, coordinates, keyword):
+        body, freshness = await self.get("/v5/place/around", dict(
+            location=",".join(map(str, coordinates)), keywords=keyword, radius="3000",
+            page_size="10", show_fields="business,children"))
         return self.city_hits(body, freshness, city)
 
     @staticmethod
@@ -108,7 +114,11 @@ class Amap:
             if point and city_name == region and item.get("id") and item.get("name"):
                 result.append(dict(poi_id=item["id"], name=item["name"], coordinates=point,
                                    address=item.get("address") or "", source="amap", freshness=freshness,
-                                   poi_type=item.get("type") or "", typecode=item.get("typecode") or ""))
+                                   poi_type=item.get("type") or "", typecode=item.get("typecode") or "",
+                                   parent_poi=item.get("parent") or "",
+                                   child_pois=[child.get("id") for child in (item.get("children") or []) if isinstance(child, dict)],
+                                   business=dict(item.get("business") or {}),
+                                   business_status=(item.get("business") or {}).get("business_status") or "unknown"))
         return result
 
     async def locate(self, place):
@@ -116,7 +126,7 @@ class Amap:
         lookup_error = None
         if poi_id:
             try:
-                body, freshness = await self.get("/v5/place/detail", {"id": poi_id})
+                body, freshness = await self.get("/v5/place/detail", {"id": poi_id, "show_fields": "business,children"})
                 matches = self.city_hits(body, freshness, place["city"])
                 if hit := next((hit for hit in matches if hit["poi_id"] == poi_id), None):
                     return hit
@@ -232,7 +242,8 @@ class Bailian:
 
 
 class ModelBudget:
-    def __init__(self):
+    def __init__(self, max_calls=4):
+        self.max_calls = max_calls
         self.calls = 0
         self.tokens = 0
         self.estimated_cost = Decimal(0)
@@ -252,7 +263,7 @@ class ModelBudget:
     def reserve(self, estimated_input, output_limit):
         tokens = estimated_input + output_limit
         cost = (estimated_input * self.input_price + output_limit * self.output_price) / 1_000_000
-        if self.calls >= 4 or self.tokens + tokens > 100_000:
+        if self.calls >= self.max_calls or self.tokens + tokens > 100_000:
             raise ProviderError("百炼任务调用或 token 预算已用尽")
         if self.money_limit is not None and self.estimated_cost + cost > self.money_limit:
             raise ProviderError("百炼估计费用超出任务预算")
@@ -265,7 +276,7 @@ class ModelBudget:
 class TaskModel:
     def __init__(self, provider):
         self.provider = provider
-        self.budget = ModelBudget()
+        self.budget = ModelBudget(max_calls=10)
 
     async def invoke(self, purpose, instructions, payload):
         return await self.provider.invoke(purpose, instructions, payload, budget=self.budget)

@@ -4,19 +4,21 @@ export type Style = 'relaxed' | 'balanced' | 'packed' | 'deep'
 export interface Preferences {
   start: number; end: number; mode: Mode; style: Style; interests: string[]; request: string
 }
-export interface Activity { id: string; kind?: 'visit' | 'rest'; start: number; end: number; locked: boolean }
+export interface Activity { id: string; kind?: 'visit' | 'rest'; start: number; end: number; locked: boolean; note?: string }
 export interface Day { date: string; activities: Activity[] }
 export interface TripInput extends Preferences {
   name: string; city: string; first: string; last: string; choices: Record<string, Choice>
+  arrival?: number | null; departure?: number | null; accommodation?: string
   choice_order: string[]
   fixed: (Activity & {date: string})[]
 }
 export interface Place { id: string; name: string; city: string; category: string; suggested_stay: number; minimum_stay: number; aliases: string[]; map_poi: string | null; intro?: string | null }
-export interface POI { visit_advice?: { suggested_stay?: number; duration_quote?: string; duration_source?: string; time_quote?: string; time_source?: string }; poi_id: string; name: string; address: string; coordinates: [number, number]; freshness: 'cache' | 'online' }
+export interface POI { recommendation_reason?: string; included_experiences?: string[]; visit_advice?: { suggested_stay?: number; duration_quote?: string; duration_source?: string; time_quote?: string; time_source?: string }; poi_id: string; name: string; address: string; coordinates: [number, number]; freshness: 'cache' | 'online' }
 export interface Route { mode?: Mode; minutes: number; distance: number | null; lines: [number, number][][]; freshness: 'cache' | 'online' }
 export interface Issue { key: string; code: string; severity: string; message: string; date: string | null; place_id: string | null; evidence?: unknown }
 export interface ManualOpening { date: string; place_id: string; start: number; end: number; source: string }
-export interface Report { manual_opening?: ManualOpening[]; digest: string; status: string; issues: Issue[]; routes: Record<string, Route>; locations: Record<string, POI>; omitted: {place_id: string; reason: string}[]; sources?: GuideSource[] }
+export interface FrameworkDay { date: string; theme: string; area: string; intensity: string; reason: string; experiences: string[]; flexible: string; core_ids: string[] }
+export interface Report { framework?: {days: FrameworkDay[]}; experience_score?: {total: number; dimensions: Record<string,number>}; manual_opening?: ManualOpening[]; digest: string; status: string; issues: Issue[]; routes: Record<string, Route>; locations: Record<string, POI>; omitted: {place_id: string; reason: string}[]; sources?: GuideSource[] }
 export interface GuideSource { id: string; source: string; verified: boolean; text?: string; place_id: string }
 export interface Guide { stale_dates?: string[]; days: {date: string; overview: string; transport: string; notes: string[]; visits: {id: string; suggestion: string; citations: string[]; quotes: Record<string,string>}[]}[]; sources: GuideSource[] }
 export interface Snapshot { revision: number; input_revision: number; days: Day[]; report: Report; guide: Guide | null; confirmed_at: string | null }
