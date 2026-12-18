@@ -137,7 +137,7 @@ def test_tavily_search_checks_domains_and_keeps_place_specific_sources(monkeypat
         assert notice == "部分网络资料获取失败"
     asyncio.run(check())
 
-
+ 
 def test_agent_rejects_tools_outside_candidate_pool():
     with pytest.raises(ProviderError, match="白名单"):
         asyncio.run(tool_results([{"name": "getPlaceDetails", "ids": ["unknown"]}], None, inputs(), places(), {}, []))
