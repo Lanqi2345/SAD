@@ -7,6 +7,8 @@ import math
 import os
 import re
 import time
+import unicodedata
+from difflib import SequenceMatcher
 from uuid import uuid4
 from urllib.parse import urlsplit
 
@@ -28,32 +30,90 @@ class TaskBudgetError(ProviderError):
 
 
 def poi_name(value, city=""):
+    value = unicodedata.normalize("NFKC", value).casefold().strip()
     value = re.sub(r"park$", "公园", value, flags=re.I)
-    value = re.sub(r"(?:夜景(?:欣赏)?|夜游体验|川剧晚会|川剧演出|演出体验)$", "", value)
-    value = re.split(r"[（(]", value)[0]
-    value = re.sub(r"[\s·—-]", "", value)
+    value = re.sub(r"(?:夜景(?:欣赏)?|夜景漫步|夜游体验|川剧晚会|川剧演出|川剧观演|演出体验|观演体验)$", "", value)
+    # Keep identifying qualifiers such as branches/campuses; remove experience-only annotations.
+    value = re.sub(r"\((?:夜景|漫步|观演|可选|需自行订票|盖碗茶)[^)]*\)$", "", value)
+    value = re.sub(r"[()\s·—-]", "", value)
     if city and value.startswith(city.removesuffix("市")):
         value = value[len(city.removesuffix("市")):].removeprefix("市")
-    value = re.sub(r"(?:上半段|下半段|入口段徒步|登山步道|徒步游览|徒步|漫步|游览)$", "", value)
+    value = re.sub(r"(?:徒步游览|徒步|漫步|游览)$", "", value)
     value = re.sub(r"(?:风景名胜区|风景区|旅游景区|景区|步行街)$", "", value)
     return re.sub(r"(.{2,})山\1(?=前山|后山)", r"\1山", value)
 
 
 def location_names(name,city=""):
-    clean=re.sub(r"park$","公园",name,flags=re.I)
-    clean=re.sub(r"(?:夜景(?:欣赏)?|夜游体验|川剧晚会|川剧演出|演出体验)$","",clean).strip()
+    clean=re.sub(r"park$","公园",unicodedata.normalize("NFKC",name),flags=re.I)
+    clean=re.sub(r"(?:夜景(?:欣赏)?|夜景漫步|夜游体验|川剧晚会|川剧演出|川剧观演|演出体验|观演体验)$","",clean).strip()
     city=city.removesuffix("市")
     variants=[name,clean]
     if city:variants.append(clean[len(city):].removeprefix("市") if clean.startswith(city) else city+clean)
     return list(dict.fromkeys(variants))
 
 
+def identity_place_type(hit):
+    """Contextual map identity, not a public-recommendation quality decision."""
+    return bool(re.search("道路名|热点地名|高等院校|大学|特色商业街|购物中心|滨河步道|影剧院|剧院|剧场|演出场所|文化宫",
+                          str(hit.get("poi_type", ""))))
+
+
+def poi_alias_forms(value):
+    value = unicodedata.normalize("NFKC", value).strip()
+    forms = [value]
+    inside = re.findall(r"\(([^()]+)\)", value)
+    # Branches, floors and facilities are identity qualifiers, not interchangeable aliases.
+    qualifiers = r"校区|分馆|[东西南北]馆|[0-9一二三四五六七八九十]+[层楼]|观光厅|观景台|入口|出口|门|地铁|公交|停车|售票"
+    if inside and not any(re.search(qualifiers, v) for v in inside):
+        forms.extend(v for v in inside if len(v) >= 3)
+        forms.append(re.sub(r"\([^()]+\)", "", value).strip())
+    return forms
+
+
+def name_identity_strength(name, aliases, hit, city, district=""):
+    literal = lambda v: re.sub(r"[\s·—-]", "", unicodedata.normalize("NFKC", v).casefold())
+    actual = [hit["name"], *re.split(r"[|;；、,，]", str(hit.get("business", {}).get("alias") or ""))]
+    wanted = [name, *aliases]
+    ancillary = r"停车|售票|入口|出口|地铁站|公交站|游客中心|寄存|问询台"
+    if re.search(ancillary, hit["name"]) and not re.search(ancillary, name):
+        return 0
+    actual = [v for original in actual if original for v in poi_alias_forms(original)]
+    wanted = [v for original in wanted if original for v in poi_alias_forms(original)]
+    if literal(name) == literal(hit["name"]):
+        return 4
+    if {literal(v) for v in actual if v} & {literal(v) for v in wanted if v}:
+        return 3
+    if {poi_name(v, city) for v in actual if v} & {poi_name(v, city) for v in wanted if v}:
+        return 2
+    # Never infer a main attraction from a similarly named gate, stop, or annex.
+    if re.search("入口|出口|东门|西门|南门|北门|侧门|售票|停车|公交|地铁|分店", hit["name"]):
+        return 0
+    # Fuzzy strings only count with independent district/address and a compatible place class.
+    if not district or district not in str(hit.get("district", "")) or district not in str(hit.get("address", "")):
+        return 0
+    short = re.fullmatch(r"(.{3,})(?:天主教堂|基督教堂|大教堂)", poi_name(name, city))
+    if (short and short[1] in poi_name(hit["name"], city) and short[1] in str(hit.get("address", ""))
+            and re.search("教堂|主教座堂", hit["name"])):
+        return 1
+    qualifiers = lambda v: set(re.findall("前山|后山|东馆|西馆|南馆|北馆|东校区|西校区|新校区|老校区", v))
+    target, candidate = poi_name(name, city), poi_name(hit["name"], city)
+    if (min(len(target), len(candidate)) >= 5 and target[:3] == candidate[:3]
+            and qualifiers(target) == qualifiers(candidate)
+            and SequenceMatcher(None, target, candidate).ratio() >= .90):
+        return 1
+    return 0
+
+
 def identity_eligible(hit,contextual=False):
     from app.services.candidates import unsuitable
     from app.services.travel_quality import tourism_status
+    if contextual:
+        point = hit.get("coordinates")
+        return bool(hit.get("name") and isinstance(point,(list,tuple)) and len(point)==2
+                    and all(type(v) in (int,float) and math.isfinite(v) for v in point)
+                    and -180<=point[0]<=180 and -90<=point[1]<=90)
     if unsuitable(hit):return False
-    return tourism_status(hit,hit) in {"eligible","supporting"} or bool(contextual and re.search(
-        "道路名|热点地名|高等院校|特色商业街|购物中心|滨河步道|影剧院|剧场",str(hit.get("poi_type",""))))
+    return tourism_status(hit,hit) in {"eligible","supporting"} or bool(contextual and identity_place_type(hit))
 
 
 def failure_kind(error):
@@ -277,11 +337,12 @@ class Amap:
                     for hit in await self.search(city,parts[0]):
                         if not hit.get("city") or hit["city"].removesuffix("市")==city.removesuffix("市"):all_hits[hit["poi_id"]]=hit
                 except ProviderError as error:last_error=error
-        parents={k for k,h in all_hits.items() if compound and normalize(h["name"])==normalize(parts[0]) and not unsuitable(h)}
+        parents={k for k,h in all_hits.items() if compound and normalize(h["name"])==normalize(parts[0]) and identity_eligible(h,allow_contextual)}
         matches={};ranks={}
         for key,hit in all_hits.items():
             names=[hit["name"],*re.split(r"[|;；、]",str(hit.get("business",{}).get("alias") or ""))]
-            same=key==poi_id if poi_id else bool({normalize(n) for n in names if n}&expected)
+            strength = name_identity_strength(parts[-1] if compound else name, aliases, hit, city, district)
+            same=key==poi_id if poi_id else bool(strength)
             area=not district or district in str(hit.get("district", ""))+str(hit.get("address", ""))
             parent_ok=not compound or hit.get("parent_poi") in parents
             # Do not turn an entrance/annex into the main attraction by stripping parentheses.
@@ -290,7 +351,7 @@ class Amap:
             if same and parent_ok and (area or not district_strict or poi_id) and eligible:
                 matches[key]={**hit,**({"district_discrepancy":dict(suggested=district,actual=hit.get("district"))} if not area else {}),
                     **({"combined_experience":name,"parent_context_verified":True} if compound else {})}
-                ranks[key]=(int(bool(district) and area),int("道路名" in hit.get("poi_type", "")),2 if not re.search(r"[（(]",hit["name"]) else 1)
+                ranks[key]=(int(bool(district) and area),strength,int("道路名" in hit.get("poi_type", "")),2 if not re.search(r"[（(]",hit["name"]) else 1)
             else:
                 emit("amap.identity_rejected",name=name,hit=hit,reason="identity" if not same else "parent_context" if not parent_ok else "district" if not area and district_strict else "poi_type")
         if not matches and compound and allow_contextual:
@@ -301,14 +362,14 @@ class Amap:
             if len(primary)==len(secondary)==1 and distance(primary[0]["coordinates"],secondary[0]["coordinates"])<=2:
                 h=primary[0];key=h["poi_id"]
                 matches[key]={**h,"combined_experience":name,"main_place_verified":True}
-                ranks[key]=(1,0,2)
+                ranks[key]=(1,2,0,2)
         child_ids={k for k,h in matches.items() if h.get("parent_poi") in matches}
         for key in child_ids: matches.pop(key,None)
         if matches:
             best=max(ranks[k] for k in matches)
             matches={k:h for k,h in matches.items() if ranks[k]==best}
         emit("amap.identity_candidates",city=city,name=name,district=district,district_strict=district_strict,
-            expected_poi_id=poi_id,matches=list(matches.values()),basis="city_identity_alias_parent_and_district_provenance")
+            expected_poi_id=poi_id,matches=list(matches.values()),basis="exact_then_alias_normalized_or_context_backed_fuzzy", strengths={k:ranks[k][1] for k in matches})
         if len(matches)>1:
             raise ProviderError("同名景点存在歧义，需要明确行政区或地址")
         if not matches and last_error: raise last_error

@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.exc import OperationalError
 from app.api.online_place import store_hit
 from app.api.auth import rate_limit, signed_in
-from app.integrations.providers import ProviderError, TaskModel, TaskAmap, failure_kind,poi_name,location_names,identity_eligible
+from app.integrations.providers import ProviderError, TaskModel, TaskAmap, failure_kind,poi_name,location_names,identity_eligible,identity_place_type
 from app.models import Audit, Confirmation, Job, Knowledge, Place, Snapshot, Trip, now
 from app.rag import web
 from app.repositories.db import SessionLocal, session
@@ -435,11 +435,15 @@ async def execute_job(app, owner, trip_id, job_id, data, guide_only):
 
 async def resolve_proposed_place(amap, inputs, item, specified):
     standard=item.location_name or item.name
+    # A floor/venue inside a building is the actual destination, not the whole building.
+    if (not item.id and item.location_name and poi_name(item.name,inputs.city).startswith(poi_name(standard,inputs.city))
+            and re.search(r"观光厅|观景台|[0-9一二三四五六七八九十]+层|校区|分馆", item.name[len(standard):])):
+        standard=location_names(item.name)[-1]
     names=location_names(standard,inputs.city)
     known = specified.get(item.id)
     if known and known.get("details",{}).get("source")=="ai_proposal":known=None
     if not known:
-        requested_name=poi_name(item.location_name or item.name,inputs.city)
+        requested_name=poi_name(standard,inputs.city)
         selected=[p for p in specified.values() if requested_name in {poi_name(n,inputs.city) for n in [p["name"],*p.get("aliases",[])]}]
         if len(selected)==1:
             known=selected[0]
@@ -479,17 +483,18 @@ async def resolve_proposed_place(amap, inputs, item, specified):
     meal_cache = item.activity_type == "meal" and details.get("quality_status") == "supporting"
     point = details.get("coordinates")
     valid_point = isinstance(point, (list,tuple)) and len(point) == 2 and all(type(x) in (int,float) for x in point) and -180 <= point[0] <= 180 and -90 <= point[1] <= 90
-    if known and known.get("map_poi") and fresh and details.get("source") == "amap" and valid_point and identity_eligible({**details,"name":known["name"]},True) and (item.activity_type=="meal" or tourism_status(known,details)!="supporting"):
+    if known and known.get("map_poi") and fresh and details.get("source") == "amap" and valid_point and identity_eligible({**details,"name":known["name"]},True):
         emit("place.cache_hit", name=item.name, place_id=known["id"], checked_at=checked)
         discrepancy = item.district and item.district not in str(details.get("district", ""))+str(details.get("address", ""))
-        return {**known,**({"_task_tourism":True} if tourism_status(known,details)=="unreviewed" else {})}, {**details,"poi_id":known["map_poi"],"name":known["name"],"source":"amap","freshness":"database_cache",
+        return {**known,**({"_task_tourism":True} if tourism_status(known,details)=="unreviewed" or identity_place_type(details) else {})}, {**details,"poi_id":known["map_poi"],"name":known["name"],"source":"amap","freshness":"database_cache",
             **({"district_discrepancy":dict(suggested=item.district,actual=details.get("district"))} if discrepancy else {})}
     emit("place.cache_miss", name=item.name, reason="missing_expired_ambiguous_or_identity_mismatch")
     hit = None
     for attempt in range(2):
         try:
             hit = await amap.verify_proposal(inputs.city, known["name"] if known else standard, item.district,
-                (known or {}).get("aliases", []), (known or {}).get("map_poi"), district_strict=False, allow_contextual=True)
+                list(dict.fromkeys([*(known or {}).get("aliases", []), *([item.name] if standard!=item.name else [])])),
+                (known or {}).get("map_poi"), district_strict=False, allow_contextual=True)
             break
         except ProviderError as error:
             emit("place.verify_retry", name=item.name, attempt=attempt+1, reason=str(error))
@@ -498,12 +503,12 @@ async def resolve_proposed_place(amap, inputs, item, specified):
     if not hit:
         raise ProviderError("景点未匹配：" + item.name)
     status = tourism_status(hit, hit)
-    if not identity_eligible(hit,True) or status=="supporting" and item.activity_type!="meal":
-        raise ProviderError("POI类型不适合独立旅游活动：" + hit["name"])
+    if not identity_eligible(hit,True):
+        raise ProviderError("地点缺少有效名称或坐标：" + hit["name"])
     with SessionLocal() as db:
         record = store_hit(db, inputs.city, hit)
     emit("database.place_cache_saved", place_id=record["id"], poi_id=hit["poi_id"], quality=status, operation="upsert")
-    return {**record,**({"_task_tourism":True} if status=="unreviewed" else {})}, hit
+    return {**record,**({"_task_tourism":True} if status=="unreviewed" or identity_place_type(hit) else {})}, hit
 
 
 def confirmed_snapshot(db,trip,data,*,lock=False):

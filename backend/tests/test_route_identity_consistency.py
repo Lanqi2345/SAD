@@ -117,3 +117,90 @@ def test_locked_pending_gains_coordinates_without_changing_activity():
         assert r['locations'][a.id]['poi_id']=='real-bridge'
         assert r['activity_places'][a.id]['canonical_place_id']=='bridge'
     asyncio.run(run())
+
+
+def test_exact_street_beats_suffix_normalization_without_guessing_between_exact_pois():
+    from app.integrations.providers import ProviderError
+    road=hit('road','春熙路','地名地址信息;交通地名;道路名')
+    pedestrian=hit('pedestrian','春熙路步行街','地名地址信息;交通地名;道路名')
+    class Map(Amap):
+        async def search(self,*args):return [pedestrian,road]
+    assert asyncio.run(Map(None).verify_proposal('成都','春熙路','青羊区',allow_contextual=True))['poi_id']=='road'
+    class Ambiguous(Amap):
+        async def search(self,*args):return [road,{**road,'poi_id':'another','coordinates':[104.2,30.7]}]
+    with pytest.raises(ProviderError,match='歧义'):
+        asyncio.run(Ambiguous(None).verify_proposal('成都','春熙路',allow_contextual=True))
+
+
+def test_english_alias_qualifiers_and_bounded_contextual_fuzzy_identity():
+    from app.integrations.providers import poi_name,name_identity_strength
+    museum=hit('museum','城市历史文化艺术博物馆','科教文化服务;博物馆')
+    museum['business']={'alias':'City History Museum'}
+    assert name_identity_strength('CITY HISTORY MUSEUM',[],museum,'成都')==3
+    assert poi_name('城市博物馆(东馆)')!=poi_name('城市博物馆(西馆)')
+    assert poi_name('山地公园登山步道')!=poi_name('山地公园')
+    typo='城市历史文化艺木博物馆'
+    assert name_identity_strength(typo,[],museum,'成都','青羊区')==0
+    museum['address']='青羊区文化路1号'
+    assert name_identity_strength(typo,[],museum,'成都','青羊区')==1
+    assert name_identity_strength(typo,[],museum,'成都','武侯区')==0
+    assert name_identity_strength('城市历史文化艺术博物馆',[],{**museum,'name':'城市历史文化艺术博物馆北门'},'成都','青羊区')==0
+
+
+def test_mixed_theater_and_dining_poi_reuses_verified_identity_cache(monkeypatch):
+    from app.api import trips
+    from app.models import Place,now
+    kind='体育休闲服务;影剧院;剧场|餐饮服务;茶艺馆;茶艺馆'
+    place=Place(id='stage',name='演艺剧场',city='成都',category=kind,aliases=[],minimum_stay=30,suggested_stay=90,
+        map_poi='verified-stage',details=dict(source='amap',coordinates=[104.04,30.66],address='文化路1号',
+        poi_type=kind,checked_at=now().isoformat(),quality_status='supporting'))
+    class DB:
+        def __enter__(self):return self
+        def __exit__(self,*args):pass
+        def scalars(self,statement):return [place]
+    monkeypatch.setattr(trips,'SessionLocal',DB)
+    class Map:
+        async def verify_proposal(self,*args,**kwargs):raise AssertionError('已验证剧场不应再次搜索')
+    item=ProposedActivity(name='川剧观演',location_name='演艺剧场',suggested_start=1080,suggested_end=1140,
+        preferred_duration_minutes=60,minimum_duration_minutes=30)
+    result,location=asyncio.run(trips.resolve_proposed_place(Map(),trip(),item,{}))
+    assert result['id']=='stage' and location['poi_id']=='verified-stage' and result['_task_tourism']
+
+
+@pytest.mark.parametrize('name,kind',[
+    ('城市欢乐乐园','体育休闲服务;休闲场所;游乐场'),
+    ('城市中心大厦','商务住宅;楼宇;商务写字楼'),
+    ('市民特色餐厅','餐饮服务;中餐厅'),
+])
+def test_contextual_identity_does_not_reject_exact_names_by_poi_type(name,kind):
+    class Map(Amap):
+        async def search(self,*args):return [hit('actual',name,kind)]
+    assert asyncio.run(Map(None).verify_proposal('成都',name,allow_contextual=True))['poi_id']=='actual'
+
+
+def test_parenthetical_alias_matches_without_binding_station_or_wrong_branch():
+    from app.integrations.providers import name_identity_strength
+    museum=hit('museum','城市美术馆(文化艺术宫)','科教文化服务;博物馆')
+    assert name_identity_strength('文化艺术宫',[],museum,'成都')==3
+    assert name_identity_strength('文化艺术宫',[],hit('station','文化艺术宫(地铁站)','交通设施服务'),'成都')==0
+    assert name_identity_strength('城市博物馆(东馆)',[],hit('west','城市博物馆(西馆)'),'成都')==0
+
+
+def test_resolver_keeps_internal_observation_venue_and_uses_returned_poi(monkeypatch):
+    from app.api import trips
+    calls=[]
+    class DB:
+        def __enter__(self):return self
+        def __exit__(self,*args):pass
+        def scalars(self,statement):return []
+    monkeypatch.setattr(trips,'SessionLocal',DB)
+    monkeypatch.setattr(trips,'store_hit',lambda db,city,h:dict(id='view',name=h['name'],details={'source':'amap'}))
+    class Map(Amap):
+        async def search(self,city,query):
+            calls.append(query)
+            return [hit('building','城市金塔大厦','商务住宅;楼宇;商务写字楼'),
+                    hit('observation','城市金塔大厦88层观光厅','风景名胜;旅游景点')]
+    item=ProposedActivity(name='城市金塔大厦88层观光厅夜景',location_name='城市金塔大厦',district='青羊区',
+        suggested_start=1080,suggested_end=1140,preferred_duration_minutes=60,minimum_duration_minutes=30)
+    _,location=asyncio.run(trips.resolve_proposed_place(Map(None),trip(),item,{}))
+    assert location['poi_id']=='observation' and len(calls)<=2

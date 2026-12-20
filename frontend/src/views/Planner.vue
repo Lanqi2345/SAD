@@ -579,7 +579,6 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
             </div>
             <RouteMap :key="trip.city" :city="trip.city" :day="preview ? previewDay : day" :report="preview?.report ?? (snapshot ? {...snapshot.report,routes:dirty&&tab==='draft'?{}:snapshot.report.routes}:undefined)"/>
           </div>
-          <p v-if="preview" class="planner-preview-note">已安排建议时段。部分信息仍需确认，请查看对应日期和活动提示。</p>
           <a-alert v-if="job && ['failed','interrupted'].includes(job.status) && !guideProblem" closable @close="job=undefined" :message="statusLabels[job.status]" type="warning">
             <template #description>
               <p>本次未能生成可用方案，已保留你的原行程和修改。可以稍后重试。</p>

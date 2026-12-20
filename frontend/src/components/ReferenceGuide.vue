@@ -35,7 +35,7 @@ function legWarning(index:number) {
   <div v-for="stop in currentStops" :key="stop.id" class="activity-reference">
       <p v-if="placeFacts(stop.id,day,report).address" class="activity-address"><span>地址</span> {{ placeFacts(stop.id,day,report).address }}</p>
       <p v-if="!placeFacts(stop.id,day,report).position" class="muted">暂无准确位置信息</p>
-      <p class="muted">{{ placeFacts(stop.id,day,report).opening==='暂无开放时间信息'?'':'开放时间：' }}{{ placeFacts(stop.id,day,report).opening }}</p>
+      <p class="muted">{{ /^(暂无|参考|查询当日)/.test(placeFacts(stop.id,day,report).opening)?'':'开放时间：' }}{{ placeFacts(stop.id,day,report).opening }}</p>
       <details v-for="doc in documents[stop.id]?.slice(0,2)" :key="doc.id">
         <summary>{{ doc.title.replace(/ · 原型参考条目$/, '') }}参考资料</summary>
         <small v-if="!(doc.verified && day && doc.valid_from && doc.valid_to && doc.valid_from<=day.date && day.date<=doc.valid_to)" class="muted">参考资料，动态信息以适用公告为准</small>
