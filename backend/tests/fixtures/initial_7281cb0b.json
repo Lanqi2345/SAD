@@ -1,0 +1,710 @@
+{
+  "origin_task": "7281cb0b-1d58-4133-b45b-69a581b56a10",
+  "source_log_lines": {
+    "requirements": 2,
+    "response": 8
+  },
+  "recorded_response_is_from_live_task": true,
+  "replay_uses_mock_services": true,
+  "requirements": {
+    "start": 540,
+    "end": 1080,
+    "style": "packed",
+    "mode": "transit",
+    "interests": [
+      "自然风光"
+    ],
+    "request": "",
+    "travelers": 1,
+    "budget": null,
+    "excluded": [],
+    "alternative_modes": [],
+    "name": "真实失败日志回归样本",
+    "city": "成都",
+    "first": "2026-12-19",
+    "last": "2026-12-25",
+    "choices": {
+      "amap-7698b88292f28d5b9551a66fc28e9cd5": "preferred",
+      "cd-kuanzhai": "preferred",
+      "cd-panda": "preferred",
+      "cd-people-park": "preferred"
+    },
+    "choice_order": [
+      "amap-7698b88292f28d5b9551a66fc28e9cd5",
+      "cd-people-park",
+      "cd-panda",
+      "cd-kuanzhai"
+    ],
+    "arrival": null,
+    "departure": null,
+    "accommodation": "",
+    "fixed": []
+  },
+  "specified_places": [
+    {
+      "id": "amap-7698b88292f28d5b9551a66fc28e9cd5",
+      "name": "都江堰景区",
+      "city": "成都",
+      "aliases": []
+    },
+    {
+      "id": "cd-kuanzhai",
+      "name": "宽窄巷子",
+      "city": "成都",
+      "aliases": []
+    },
+    {
+      "id": "cd-panda",
+      "name": "成都大熊猫繁育研究基地",
+      "city": "成都",
+      "aliases": [
+        "成都熊猫基地",
+        "大熊猫繁育研究基地"
+      ]
+    },
+    {
+      "id": "cd-people-park",
+      "name": "人民公园",
+      "city": "成都",
+      "aliases": [
+        "成都市人民公园",
+        "成都人民公园"
+      ]
+    }
+  ],
+  "response": {
+    "days": [
+      {
+        "date": "2026-12-19",
+        "theme": "抵达成都，宽窄巷子初探",
+        "main_area": "青羊区",
+        "reason": "抵达日安排市中心轻松游览，宽窄巷子为指定必去且交通方便，配合周边文化街区感受成都慢生活。packed风格下适当补充附近景点。",
+        "activities": [
+          {
+            "name": "宽窄巷子",
+            "city": "成都",
+            "district": "青羊区",
+            "activity_type": "sightseeing",
+            "id": "cd-kuanzhai",
+            "suggested_start": "14:00",
+            "suggested_end": "16:30",
+            "preferred_duration_minutes": 150,
+            "minimum_duration_minutes": 90,
+            "estimated_transfer_from_previous_minutes": 30,
+            "preferred_time_window": {
+              "start": "13:00",
+              "end": "17:00"
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "漫步清代古街巷，体验老成都院落文化与市井风情",
+            "priority": "high",
+            "required": true,
+            "reason": "用户指定的必去景点，三条历史街巷展现成都传统建筑与生活方式"
+          },
+          {
+            "name": "午餐（宽窄巷子附近）",
+            "city": "成都",
+            "district": "青羊区",
+            "activity_type": "meal",
+            "suggested_start": "12:00",
+            "suggested_end": "13:15",
+            "preferred_duration_minutes": 75,
+            "minimum_duration_minutes": 45,
+            "estimated_transfer_from_previous_minutes": 0,
+            "preferred_time_window": {
+              "start": "11:30",
+              "end": "13:30"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "品尝成都小吃或川菜，抵达后补充体力",
+            "priority": "normal",
+            "required": false,
+            "reason": "抵达日午餐，就近用餐后步行前往宽窄巷子"
+          },
+          {
+            "name": "人民公园",
+            "city": "成都",
+            "district": "青羊区",
+            "activity_type": "sightseeing",
+            "id": "cd-people-park",
+            "suggested_start": "17:00",
+            "suggested_end": "18:30",
+            "preferred_duration_minutes": 90,
+            "minimum_duration_minutes": 60,
+            "estimated_transfer_from_previous_minutes": 15,
+            "preferred_time_window": {
+              "start": "16:30",
+              "end": "19:00"
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "冬日傍晚漫步公园湖畔，感受成都市民悠闲生活节奏",
+            "priority": "high",
+            "required": true,
+            "reason": "用户指定必去，与宽窄巷子仅一站之隔，同区域高效安排"
+          },
+          {
+            "name": "晚餐（奎星楼街一带）",
+            "city": "成都",
+            "district": "青羊区",
+            "activity_type": "meal",
+            "suggested_start": "19:00",
+            "suggested_end": "20:15",
+            "preferred_duration_minutes": 75,
+            "minimum_duration_minutes": 45,
+            "estimated_transfer_from_previous_minutes": 10,
+            "preferred_time_window": {
+              "start": "18:30",
+              "end": "20:30"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "在宽窄巷子周边街区享用成都特色晚餐",
+            "priority": "normal",
+            "required": false,
+            "reason": "靠近前一景点区域，方便用餐"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-20",
+        "theme": "熊猫基地深度游 + 文殊院寻幽",
+        "main_area": "成华区 / 青羊区",
+        "reason": "上午前往熊猫基地（动物上午活跃），下午返回市区参观文殊院——成都保存最完好的佛教丛林，自然风光与人文兼顾。packed风格下充实一天。",
+        "activities": [
+          {
+            "name": "成都大熊猫繁育研究基地",
+            "city": "成都",
+            "district": "成华区",
+            "activity_type": "sightseeing",
+            "id": "cd-panda",
+            "suggested_start": "08:00",
+            "suggested_end": "11:30",
+            "preferred_duration_minutes": 210,
+            "minimum_duration_minutes": 150,
+            "estimated_transfer_from_previous_minutes": 45,
+            "preferred_time_window": {
+              "start": "07:30",
+              "end": "12:00"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "近距离观察大熊猫日常活动，参观幼年熊猫园区和太阳产房",
+            "priority": "high",
+            "required": true,
+            "reason": "用户指定必去；大熊猫早晨最为活跃，建议尽早到达以获得最佳观赏体验"
+          },
+          {
+            "name": "午餐（成华区/回市区途中）",
+            "city": "成都",
+            "district": "成华区",
+            "activity_type": "meal",
+            "suggested_start": "12:15",
+            "suggested_end": "13:15",
+            "preferred_duration_minutes": 60,
+            "minimum_duration_minutes": 40,
+            "estimated_transfer_from_previous_minutes": 15,
+            "preferred_time_window": {
+              "start": "12:00",
+              "end": "13:30"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "离开熊猫基地后就近用餐",
+            "priority": "normal",
+            "required": false,
+            "reason": "游览结束后的午餐补给"
+          },
+          {
+            "name": "文殊院",
+            "city": "成都",
+            "district": "青羊区",
+            "activity_type": "sightseeing",
+            "suggested_start": "14:30",
+            "suggested_end": "16:30",
+            "preferred_duration_minutes": 120,
+            "minimum_duration_minutes": 60,
+            "estimated_transfer_from_previous_minutes": 30,
+            "preferred_time_window": {
+              "start": "14:00",
+              "end": "17:30"
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "参观禅院古建筑群与红墙竹林，感受闹市中的清幽佛境",
+            "priority": "normal",
+            "required": false,
+            "reason": "长江上游著名佛教寺院，院内古树参天、竹林清幽，兼具自然与人文景观"
+          },
+          {
+            "name": "晚餐（文殊院周边）",
+            "city": "成都",
+            "district": "青羊区",
+            "activity_type": "meal",
+            "suggested_start": "17:30",
+            "suggested_end": "19:00",
+            "preferred_duration_minutes": 90,
+            "minimum_duration_minutes": 45,
+            "estimated_transfer_from_previous_minutes": 10,
+            "preferred_time_window": {
+              "start": "17:30",
+              "end": "20:00"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "品尝文殊院周边素斋或成都苍蝇馆子地道风味",
+            "priority": "normal",
+            "required": false,
+            "reason": "文殊院片区餐饮集中，方便就近用餐"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-21",
+        "theme": "都江堰景区全天深度游",
+        "main_area": "都江堰市",
+        "reason": "都江堰景区规模宏大，从离堆公园经宝瓶口、飞沙堰至鱼嘴需完整步行路线，加上二王庙依山而建俯瞰岷江峡谷，packed风格下安排全天深度游览。",
+        "activities": [
+          {
+            "name": "早餐（出发前）",
+            "city": "成都",
+            "district": "",
+            "activity_type": "meal",
+            "suggested_start": "07:00",
+            "suggested_end": "07:40",
+            "preferred_duration_minutes": 40,
+            "minimum_duration_minutes": 20,
+            "estimated_transfer_from_previous_minutes": 0,
+            "preferred_time_window": {
+              "start": "06:30",
+              "end": "08:00"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "出行前简单用餐，为全天徒步储备体力",
+            "priority": "normal",
+            "required": false,
+            "reason": "全天游览需要充足体力，出发前务必早餐"
+          },
+          {
+            "name": "都江堰景区",
+            "city": "成都",
+            "district": "都江堰市",
+            "activity_type": "sightseeing",
+            "id": "amap-7698b88292f28d5b9551a66fc28e9cd5",
+            "suggested_start": "09:30",
+            "suggested_end": "16:00",
+            "preferred_duration_minutes": 390,
+            "minimum_duration_minutes": 240,
+            "estimated_transfer_from_previous_minutes": 75,
+            "preferred_time_window": {
+              "start": "08:30",
+              "end": "17:00"
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "沿离堆公园—宝瓶口—飞沙堰—鱼嘴一线步行，登二王庙俯瞰岷江峡谷与雪山远景，深度感受两千年水利奇迹与自然山水交融",
+            "priority": "high",
+            "required": true,
+            "reason": "用户首选必去景点，世界文化遗产，景区纵深大、步行线路长， packed行程下值得全天投入"
+          },
+          {
+            "name": "午餐（都江堰景区周边）",
+            "city": "成都",
+            "district": "都江堰市",
+            "activity_type": "meal",
+            "suggested_start": "12:30",
+            "suggested_end": "13:30",
+            "preferred_duration_minutes": 60,
+            "minimum_duration_minutes": 40,
+            "estimated_transfer_from_previous_minutes": 10,
+            "preferred_time_window": {
+              "start": "12:00",
+              "end": "14:00"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "在景区南桥或附近用餐，品尝都江堰地方特色菜",
+            "priority": "normal",
+            "required": false,
+            "reason": "景区内餐饮有限，建议在南桥或景区出口附近用餐"
+          },
+          {
+            "name": "晚餐（返回成都市区）",
+            "city": "成都",
+            "district": "",
+            "activity_type": "meal",
+            "suggested_start": "18:30",
+            "suggested_end": "20:00",
+            "preferred_duration_minutes": 90,
+            "minimum_duration_minutes": 45,
+            "estimated_transfer_from_previous_minutes": 75,
+            "preferred_time_window": {
+              "start": "18:00",
+              "end": "20:30"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "返回市区后享用一顿丰盛的成都火锅或川菜",
+            "priority": "normal",
+            "required": false,
+            "reason": "长途游览归来，晚餐犒劳自己"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-22",
+        "theme": "青城山问道·冬韵仙境",
+        "main_area": "都江堰市 / 青城山镇",
+        "reason": "青城山与都江堰相邻，前山道教宫观群掩映于冬季苍翠林木间，索道可减轻体力消耗。packed风格下作为第二大户外日。",
+        "activities": [
+          {
+            "name": "早餐（出发前）",
+            "city": "成都",
+            "district": "",
+            "activity_type": "meal",
+            "suggested_start": "06:30",
+            "suggested_end": "07:10",
+            "preferred_duration_minutes": 40,
+            "minimum_duration_minutes": 20,
+            "estimated_transfer_from_previous_minutes": 0,
+            "preferred_time_window": {
+              "start": "06:00",
+              "end": "07:30"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "早起用餐，为登山储备能量",
+            "priority": "normal",
+            "required": false,
+            "reason": "青城山往返路程较远，需早出发"
+          },
+          {
+            "name": "青城山（前山）",
+            "city": "成都",
+            "district": "都江堰市",
+            "activity_type": "sightseeing",
+            "suggested_start": "10:00",
+            "suggested_end": "15:30",
+            "preferred_duration_minutes": 330,
+            "minimum_duration_minutes": 210,
+            "estimated_transfer_from_previous_minutes": 60,
+            "preferred_time_window": {
+              "start": "08:30",
+              "end": "16:30"
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "穿行青城前山古道，探访建福宫、天师洞等道教古迹，冬日山林静谧苍翠，登顶远眺川西平原",
+            "priority": "high",
+            "required": false,
+            "reason": "中国四大道教名山之一，世界文化遗产，冬季游客较少、林间清幽，自然风光极佳"
+          },
+          {
+            "name": "午餐（青城山景区内或山下）",
+            "city": "成都",
+            "district": "都江堰市",
+            "activity_type": "meal",
+            "suggested_start": "12:00",
+            "suggested_end": "13:00",
+            "preferred_duration_minutes": 60,
+            "minimum_duration_minutes": 30,
+            "estimated_transfer_from_previous_minutes": 15,
+            "preferred_time_window": {
+              "start": "11:30",
+              "end": "13:30"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "在山上或山脚简餐，品尝青城山老腊肉等地道山野风味",
+            "priority": "normal",
+            "required": false,
+            "reason": "登山途中补充能量"
+          },
+          {
+            "name": "晚餐（返回成都市区）",
+            "city": "成都",
+            "district": "",
+            "activity_type": "meal",
+            "suggested_start": "18:30",
+            "suggested_end": "20:00",
+            "preferred_duration_minutes": 90,
+            "minimum_duration_minutes": 45,
+            "estimated_transfer_from_previous_minutes": 75,
+            "preferred_time_window": {
+              "start": "18:00",
+              "end": "20:30"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "返回市区享用晚餐放松",
+            "priority": "normal",
+            "required": false,
+            "reason": "返程后就近用餐休息"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-23",
+        "theme": "杜甫草堂诗境 + 浣花溪冬景",
+        "main_area": "青羊区",
+        "reason": "packed风格下的文化自然日。杜甫草堂园林冬日腊梅幽香，浣花溪湿地公园免费开放、林湖水杉倒映，两处紧邻可串联游览。",
+        "activities": [
+          {
+            "name": "杜甫草堂博物馆",
+            "city": "成都",
+            "district": "青羊区",
+            "activity_type": "sightseeing",
+            "suggested_start": "09:00",
+            "suggested_end": "11:30",
+            "preferred_duration_minutes": 150,
+            "minimum_duration_minutes": 90,
+            "estimated_transfer_from_previous_minutes": 25,
+            "preferred_time_window": {
+              "start": "08:30",
+              "end": "12:00"
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "漫步诗圣故居园林，欣赏冬日腊梅与竹林，感受唐代诗人田园意境",
+            "priority": "high",
+            "required": false,
+            "reason": "中国文学圣地，占地广阔、园林精美，冬季竹林幽静适合深度游览"
+          },
+          {
+            "name": "午餐（草堂/浣花溪片区）",
+            "city": "成都",
+            "district": "青羊区",
+            "activity_type": "meal",
+            "suggested_start": "12:00",
+            "suggested_end": "13:15",
+            "preferred_duration_minutes": 75,
+            "minimum_duration_minutes": 45,
+            "estimated_transfer_from_previous_minutes": 10,
+            "preferred_time_window": {
+              "start": "11:30",
+              "end": "13:30"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "在草堂周边用餐，体验文化片区餐饮氛围",
+            "priority": "normal",
+            "required": false,
+            "reason": "就近用餐，下午继续浣花溪区域"
+          },
+          {
+            "name": "浣花溪公园",
+            "city": "成都",
+            "district": "青羊区",
+            "activity_type": "sightseeing",
+            "suggested_start": "13:30",
+            "suggested_end": "15:30",
+            "preferred_duration_minutes": 120,
+            "minimum_duration_minutes": 60,
+            "estimated_transfer_from_previous_minutes": 5,
+            "preferred_time_window": {
+              "start": "13:00",
+              "end": "16:30"
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "沿溪漫步，观赏冬日水杉倒影与湖面候鸟，享受城市湿地宁静",
+            "priority": "normal",
+            "required": false,
+            "reason": "与杜甫草堂仅一墙之隔的开放式湿地公园，冬季水面开阔、林木疏朗，自然风光优美"
+          },
+          {
+            "name": "晚餐（琴台路/文化公园一带）",
+            "city": "成都",
+            "district": "青羊区",
+            "activity_type": "meal",
+            "suggested_start": "16:30",
+            "suggested_end": "18:00",
+            "preferred_duration_minutes": 90,
+            "minimum_duration_minutes": 45,
+            "estimated_transfer_from_previous_minutes": 15,
+            "preferred_time_window": {
+              "start": "16:30",
+              "end": "19:00"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "在琴台路仿古建筑街区享用晚餐",
+            "priority": "normal",
+            "required": false,
+            "reason": "琴台路距浣花溪公园不远，可作为晚间休闲用餐去处"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-24",
+        "theme": "望江楼寻幽 + 合江亭夜色",
+        "main_area": "武侯区 / 锦江区",
+        "reason": "packed风格倒数第二天。望江楼公园以古竹林和薛涛纪念馆著称，冬日竹林清幽；傍晚移步合江亭—安顺廊桥赏锦江夜景，丰富视觉层次。",
+        "activities": [
+          {
+            "name": "望江楼公园",
+            "city": "成都",
+            "district": "武侯区",
+            "activity_type": "sightseeing",
+            "suggested_start": "09:30",
+            "suggested_end": "11:30",
+            "preferred_duration_minutes": 120,
+            "minimum_duration_minutes": 60,
+            "estimated_transfer_from_previous_minutes": 25,
+            "preferred_time_window": {
+              "start": "09:00",
+              "end": "12:00"
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "漫步古竹林，探寻薛涛纪念遗迹，冬日竹海碧绿幽深",
+            "priority": "normal",
+            "required": false,
+            "reason": "成都唯一以竹为主题的名园，品种繁多的竹类与古建筑相映成趣，自然风光突出"
+          },
+          {
+            "name": "午餐（九眼桥/兰桂坊一带）",
+            "city": "成都",
+            "district": "武侯区",
+            "activity_type": "meal",
+            "suggested_start": "12:00",
+            "suggested_end": "13:30",
+            "preferred_duration_minutes": 90,
+            "minimum_duration_minutes": 45,
+            "estimated_transfer_from_previous_minutes": 15,
+            "preferred_time_window": {
+              "start": "11:30",
+              "end": "14:00"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "在锦江边用餐，窗外可见江景",
+            "priority": "normal",
+            "required": false,
+            "reason": "望江楼临近九眼桥片区，就近用餐"
+          },
+          {
+            "name": "合江亭及安顺廊桥",
+            "city": "成都",
+            "district": "锦江区",
+            "activity_type": "sightseeing",
+            "suggested_start": "14:30",
+            "suggested_end": "16:00",
+            "preferred_duration_minutes": 90,
+            "minimum_duration_minutes": 45,
+            "estimated_transfer_from_previous_minutes": 15,
+            "preferred_time_window": {
+              "start": "14:00",
+              "end": "17:00"
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "观赏府南河与锦江交汇，古廊桥飞檐倒映水面",
+            "priority": "normal",
+            "required": false,
+            "reason": "成都标志性水景地标，双河汇流处视野开阔"
+          },
+          {
+            "name": "晚餐（合江亭/九眼桥片区）",
+            "city": "成都",
+            "district": "锦江区",
+            "activity_type": "meal",
+            "suggested_start": "17:00",
+            "suggested_end": "18:30",
+            "preferred_duration_minutes": 90,
+            "minimum_duration_minutes": 45,
+            "estimated_transfer_from_previous_minutes": 0,
+            "preferred_time_window": {
+              "start": "17:00",
+              "end": "19:30"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "在锦江边餐厅用餐，等待日落后的廊桥灯光",
+            "priority": "normal",
+            "required": false,
+            "reason": "用餐后可就地等候夜景"
+          },
+          {
+            "name": "锦江夜景（合江亭—安顺廊桥段）",
+            "city": "成都",
+            "district": "锦江区",
+            "activity_type": "sightseeing",
+            "suggested_start": "19:00",
+            "suggested_end": "20:00",
+            "preferred_duration_minutes": 60,
+            "minimum_duration_minutes": 30,
+            "estimated_transfer_from_previous_minutes": 0,
+            "preferred_time_window": {
+              "start": "18:30",
+              "end": "21:00"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "12月天黑约18:00，廊桥与合江亭灯光亮起，锦江两岸霓虹倒映水中",
+            "priority": "normal",
+            "required": false,
+            "reason": "冬季日落早，餐后正好欣赏锦江夜景灯光"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
+        "theme": "人民公园鹤鸣茶社 · 告别成都",
+        "main_area": "青羊区",
+        "reason": "末日轻松收尾。再访人民公园，重点体验百年鹤鸣茶社盖碗茶——成都慢生活的精髓所在，为旅程画上闲适句号。",
+        "activities": [
+          {
+            "name": "人民公园（鹤鸣茶社）",
+            "city": "成都",
+            "district": "青羊区",
+            "activity_type": "sightseeing",
+            "id": "cd-people-park",
+            "suggested_start": "09:30",
+            "suggested_end": "12:00",
+            "preferred_duration_minutes": 150,
+            "minimum_duration_minutes": 90,
+            "estimated_transfer_from_previous_minutes": 25,
+            "preferred_time_window": {
+              "start": "09:00",
+              "end": "12:30"
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "在百年鹤鸣茶社品盖碗茶、体验采耳，冬日暖阳下感受最地道的成都慢生活",
+            "priority": "high",
+            "required": true,
+            "reason": "用户指定必去景点，末日深度体验茶社文化，与前次短暂到访形成互补"
+          },
+          {
+            "name": "午餐（人民公园周边）",
+            "city": "成都",
+            "district": "青羊区",
+            "activity_type": "meal",
+            "suggested_start": "12:30",
+            "suggested_end": "14:00",
+            "preferred_duration_minutes": 90,
+            "minimum_duration_minutes": 45,
+            "estimated_transfer_from_previous_minutes": 5,
+            "preferred_time_window": {
+              "start": "12:00",
+              "end": "14:30"
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "在公园附近享用最后一顿成都美食",
+            "priority": "normal",
+            "required": false,
+            "reason": "告别午餐，就近用餐"
+          },
+          {
+            "name": "春熙路/太古里商圈",
+            "city": "成都",
+            "district": "锦江区",
+            "activity_type": "sightseeing",
+            "suggested_start": "14:30",
+            "suggested_end": "16:00",
+            "preferred_duration_minutes": 90,
+            "minimum_duration_minutes": 45,
+            "estimated_transfer_from_previous_minutes": 20,
+            "preferred_time_window": {
+              "start": "14:00",
+              "end": "17:00"
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "成都最繁华的商业街区，感受现代都市活力，选购伴手礼",
+            "priority": "optional",
+            "required": false,
+            "reason": "末日下午时间充裕，顺路逛逛春熙路太古里，为大慈寺旁的城市景观增添现代视角"
+          }
+        ]
+      }
+    ]
+  },
+  "usage": {
+    "prompt_tokens": 1116,
+    "total_tokens": 7928,
+    "completion_tokens": 6812,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "text_tokens": 1116
+    },
+    "completion_tokens_details": {}
+  }
+}

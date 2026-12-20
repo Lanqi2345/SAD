@@ -2,7 +2,7 @@ export type Choice = 'required' | 'preferred'
 export type Mode = 'walking' | 'transit' | 'taxi'
 export type Style = 'relaxed' | 'balanced' | 'packed' | 'deep'
 export interface Preferences {
-  start: number; end: number; mode: Mode; style: Style; interests: string[]; request: string
+  start: number; end: number; mode: Mode; style: Style; interests: string[]; request: string; travelers?: number; budget?: number | null; excluded?: string[]; alternative_modes?: (Mode | 'cycling')[]
 }
 export interface Activity { id: string; kind?: 'visit' | 'rest'; start: number; end: number; locked: boolean; note?: string }
 export interface Day { date: string; activities: Activity[] }
@@ -12,13 +12,13 @@ export interface TripInput extends Preferences {
   choice_order: string[]
   fixed: (Activity & {date: string})[]
 }
-export interface Place { id: string; name: string; city: string; category: string; suggested_stay: number; minimum_stay: number; aliases: string[]; map_poi: string | null; intro?: string | null }
-export interface POI { recommendation_reason?: string; included_experiences?: string[]; visit_advice?: { suggested_stay?: number; duration_quote?: string; duration_source?: string; time_quote?: string; time_source?: string }; poi_id: string; name: string; address: string; coordinates: [number, number]; freshness: 'cache' | 'online' }
-export interface Route { mode?: Mode; minutes: number; distance: number | null; lines: [number, number][][]; freshness: 'cache' | 'online' }
+export interface Place { id: string; name: string; city: string; category: string; suggested_stay: number; minimum_stay: number; aliases: string[]; map_poi: string | null; intro?: string | null; details?: {origin?: string; source?: string; quality_status?: string; public_candidate?: boolean; checked_at?: string|null} }
+export interface POI { access_notice?:string;matched_interests?:string[]; source?:string;verified?:boolean;district?:string;city?:string; recommendation_reason?: string; included_experiences?: string[]; visit_advice?: { suggested_stay?: number; duration_quote?: string; duration_source?: string; time_quote?: string; time_source?: string }; poi_id: string; name: string; address: string; coordinates: [number, number]; freshness: 'cache' | 'online' | 'database_cache' }
+export interface Route { source?: string; verified?: boolean; mode?: Mode | 'cycling'; minutes: number | null; distance: number | null; lines: [number, number][][]; freshness: 'cache' | 'online' | 'database_cache' }
 export interface Issue { key: string; code: string; severity: string; message: string; date: string | null; place_id: string | null; evidence?: unknown }
 export interface ManualOpening { date: string; place_id: string; start: number; end: number; source: string }
 export interface FrameworkDay { date: string; theme: string; area: string; intensity: string; reason: string; experiences: string[]; flexible: string; core_ids: string[] }
-export interface Report { framework?: {days: FrameworkDay[]}; experience_score?: {total: number; dimensions: Record<string,number>}; manual_opening?: ManualOpening[]; digest: string; status: string; issues: Issue[]; routes: Record<string, Route>; locations: Record<string, POI>; omitted: {place_id: string; reason: string}[]; sources?: GuideSource[] }
+export interface Report { accommodation_routes?: Record<string,{hotel_required?:boolean;outward?:Route|null;homeward?:Route|null}>; meal_arrangements?: {date:string;activity_id:string;label:string;start:number;end:number;embedded:boolean}[]; activity_places?: Record<string,Place>; activity_intents?: {date:string; id:string; name:string; location_name?:string; activity_type:string}[]; daily_metrics?: {date:string; requested_style:string; visit_minutes:number; rest_minutes:number; transfer_minutes:number|null;known_transfer_minutes?:number;unknown_transfer_legs?:number;estimated_transfer_legs?:number}[]; framework?: {days: FrameworkDay[]}; experience_score?: {total: number; day_coverage?: number; dimensions: Record<string,number>}; quality_status?: 'acceptable'|'needs_repair'|'degraded'; experience_issues?: Omit<Issue,'key'>[]; fallback_reasons?: string[]; manual_opening?: ManualOpening[]; digest: string; status: string; issues: Issue[]; routes: Record<string, Route>; locations: Record<string, POI>; omitted: {place_id: string; reason: string}[]; sources?: GuideSource[] }
 export interface GuideSource { id: string; source: string; verified: boolean; text?: string; place_id: string }
 export interface Guide { stale_dates?: string[]; days: {date: string; overview: string; transport: string; notes: string[]; visits: {id: string; suggestion: string; citations: string[]; quotes: Record<string,string>}[]}[]; sources: GuideSource[] }
 export interface Snapshot { revision: number; input_revision: number; days: Day[]; report: Report; guide: Guide | null; confirmed_at: string | null }
@@ -26,7 +26,7 @@ export interface Trip extends TripInput { id: string; input_revision: number; dr
 export interface TripListItem extends Trip { plan_status: 'pending' | 'draft' | 'confirmed' | 'changed' }
 export interface Account { id: string; email: string; nickname: string; preferences: Partial<Preferences>; admin: boolean }
 export interface Job { id: string; status: string; input_revision: number; revision: number
-  result: {message?: string; notices?: string[]; report?: {issues: (Partial<Issue> & {message: string})[]}
+  result: {task_type?:string;formal_revision?:number;completed_days?:number;total_days?:number;failed_dates?:string[];stage?: string; message?: string; notices?: string[]; report?: {issues: (Partial<Issue> & {message: string})[]}
     preview?: {days: Day[]; report: Report; scope?: string[]}} }
 export interface Document { id: string; title: string; content: string; source: string; verified: boolean; version: number; updated_at?: string; valid_from: string | null; valid_to: string | null; facts: Record<string, unknown> }
 

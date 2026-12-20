@@ -169,3 +169,5 @@ input[type=date],input[type=time]{width:100%;min-height:32px;border:1px solid #d
 .activity-reference details p { margin-top:5px; }
 .activity-issue { color:#8b4c18; font-size:13px; }
 .activity-next { color:#37675b; }
+
+.activity-error { color:#b42318; font-size:13px; }

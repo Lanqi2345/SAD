@@ -1,0 +1,1590 @@
+{
+  "task_id": "20261220T042311.715106Z_33a8d675-ce63-49a6-bb42-b0260401f6e8",
+  "people_hits": [
+    {
+      "poi_id": "B001C7X8QA",
+      "name": "人民公园",
+      "coordinates": [
+        104.057641,
+        30.65699
+      ],
+      "city": "成都",
+      "district": "青羊区",
+      "address": "小南街8号(人民公园地铁站B口步行250米)",
+      "source": "amap",
+      "freshness": "online",
+      "poi_type": "风景名胜;风景名胜;国家级景点",
+      "typecode": "110202",
+      "parent_poi": "",
+      "child_pois": [
+        "B0H2TUP12A"
+      ],
+      "business": {
+        "opentime_today": "24小时营业",
+        "keytag": "4A景区",
+        "rating": "4.8",
+        "business_area": "小南街",
+        "tel": "028-86132021",
+        "rectag": "市中心公园",
+        "opentime_week": "00:00-24:00具体营业状态以当天开放情况为准"
+      },
+      "business_status": "unknown"
+    },
+    {
+      "poi_id": "B0340005AB",
+      "name": "人民公园",
+      "coordinates": [
+        104.546673,
+        30.397162
+      ],
+      "city": "成都",
+      "district": "简阳市",
+      "address": "公园后街(简阳市文化馆附近)",
+      "source": "amap",
+      "freshness": "online",
+      "poi_type": "风景名胜;公园广场;公园",
+      "typecode": "110101",
+      "parent_poi": "",
+      "child_pois": [],
+      "business": {
+        "opentime_today": "24小时营业",
+        "keytag": "城市公园",
+        "rating": "4.3",
+        "business_area": "安象街沿线",
+        "rectag": "城市公园",
+        "opentime_week": "周一至周日 00:00-24:00"
+      },
+      "business_status": "unknown",
+      "district_discrepancy": {
+        "suggested": "青羊区",
+        "actual": "简阳市"
+      }
+    }
+  ],
+  "database_matches": [
+    {
+      "id": "amap-b425574c5c713f18ec094362e35f65fe",
+      "city": "成都",
+      "name": "人民公园",
+      "category": "风景名胜;公园广场;公园",
+      "details": {
+        "address": "公园后街(简阳市文化馆附近)",
+        "business": {
+          "keytag": "城市公园",
+          "rating": "4.3",
+          "rectag": "城市公园",
+          "business_area": "安象街沿线",
+          "opentime_week": "周一至周日 00:00-24:00",
+          "opentime_today": "24小时营业"
+        },
+        "poi_type": "风景名胜;公园广场;公园",
+        "typecode": "110101",
+        "child_pois": [],
+        "parent_poi": "",
+        "coordinates": [
+          104.546673,
+          30.397162
+        ],
+        "business_status": "unknown",
+        "origin": "legacy_online_cache",
+        "quality_status": "eligible",
+        "quality_version": 1,
+        "public_candidate": true,
+        "checked_at": null
+      },
+      "aliases": [],
+      "map_poi": "B0340005AB",
+      "minimum_stay": 45,
+      "suggested_stay": 90
+    },
+    {
+      "id": "cd-people-park",
+      "city": "成都",
+      "name": "人民公园",
+      "category": "茶与美食",
+      "details": {
+        "city": "成都",
+        "origin": "seed",
+        "source": "amap",
+        "address": "小南街8号(人民公园地铁站B口步行250米)",
+        "business": {
+          "tel": "028-86132021",
+          "keytag": "4A景区",
+          "rating": "4.8",
+          "rectag": "市中心公园",
+          "business_area": "小南街",
+          "opentime_week": "00:00-24:00具体营业状态以当天开放情况为准",
+          "opentime_today": "24小时营业"
+        },
+        "district": "青羊区",
+        "poi_type": "风景名胜;风景名胜;国家级景点",
+        "typecode": "110202",
+        "checked_at": "2026-12-20T03:21:49.132906+00:00",
+        "child_pois": [
+          "B0H2TUP12A"
+        ],
+        "parent_poi": "",
+        "coordinates": [
+          104.057641,
+          30.65699
+        ],
+        "quality_status": "eligible",
+        "business_status": "unknown",
+        "quality_version": 1,
+        "public_candidate": true
+      },
+      "aliases": [
+        "成都市人民公园",
+        "成都人民公园"
+      ],
+      "map_poi": "B001C7X8QA",
+      "minimum_stay": 35,
+      "suggested_stay": 75
+    }
+  ],
+  "days": [
+    {
+      "date": "2026-12-20",
+      "activities": [
+        {
+          "id": "amap-34fb01aa272d239a4044c00814d1248e",
+          "kind": "visit",
+          "start": 570,
+          "end": 705,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-20-6271181788",
+          "kind": "rest",
+          "start": 720,
+          "end": 780,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "pending-18d12a085a6cdaae65",
+          "kind": "visit",
+          "start": 795,
+          "end": 900,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-20-8e9f430aed",
+          "kind": "rest",
+          "start": 1050,
+          "end": 1110,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "pending-70d96c4dbff430f6a2",
+          "kind": "visit",
+          "start": 1170,
+          "end": 1245,
+          "locked": false,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "activities": [
+        {
+          "id": "cd-panda",
+          "kind": "visit",
+          "start": 540,
+          "end": 720,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-21-6271181788",
+          "kind": "rest",
+          "start": 720,
+          "end": 765,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "cd-kuanzhai",
+          "kind": "visit",
+          "start": 871,
+          "end": 1036,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-21-8e9f430aed",
+          "kind": "rest",
+          "start": 1050,
+          "end": 1110,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "pending-54164ef88fcbb68065",
+          "kind": "visit",
+          "start": 1140,
+          "end": 1200,
+          "locked": false,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "activities": [
+        {
+          "id": "cd-wuhou",
+          "kind": "visit",
+          "start": 540,
+          "end": 660,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "cd-jinli",
+          "kind": "visit",
+          "start": 690,
+          "end": 750,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-22-acf3ca7d06",
+          "kind": "rest",
+          "start": 750,
+          "end": 795,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "cd-qingyang",
+          "kind": "visit",
+          "start": 855,
+          "end": 960,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-22-1ba6555313",
+          "kind": "rest",
+          "start": 1020,
+          "end": 1080,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "pending-d74120113f2eade650",
+          "kind": "visit",
+          "start": 1200,
+          "end": 1260,
+          "locked": false,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "activities": [
+        {
+          "id": "cd-dufu",
+          "kind": "visit",
+          "start": 540,
+          "end": 660,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-23-03f99b8852",
+          "kind": "rest",
+          "start": 735,
+          "end": 795,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "amap-830a6117d4cf058940b3ede7f93f3033",
+          "kind": "visit",
+          "start": 817,
+          "end": 907,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "amap-6c4f6b865920f43436f465bec326e2f2",
+          "kind": "visit",
+          "start": 930,
+          "end": 1020,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-23-1ba6555313",
+          "kind": "rest",
+          "start": 1020,
+          "end": 1065,
+          "locked": false,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "activities": [
+        {
+          "id": "amap-3e73d39ab6825b9843a0a824f5f92a95",
+          "kind": "visit",
+          "start": 540,
+          "end": 650,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-24-6271181788",
+          "kind": "rest",
+          "start": 720,
+          "end": 765,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "pending-472b0afc19a1b58842",
+          "kind": "visit",
+          "start": 840,
+          "end": 960,
+          "locked": true,
+          "note": ""
+        },
+        {
+          "id": "amap-b798ca6bfa188c1e5ef4f17cf8a85a51",
+          "kind": "visit",
+          "start": 990,
+          "end": 1050,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-24-6f0f5317d0",
+          "kind": "rest",
+          "start": 1050,
+          "end": 1095,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "amap-a629c2eb1876d2575edbcc07469fca89",
+          "kind": "visit",
+          "start": 1170,
+          "end": 1245,
+          "locked": false,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "activities": [
+        {
+          "id": "amap-b2cc2bcf4d059d8ed79a091a4144fe8b",
+          "kind": "visit",
+          "start": 540,
+          "end": 720,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-25-92dafab68a",
+          "kind": "rest",
+          "start": 750,
+          "end": 810,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "amap-11684f3c10f07a4f11d3dee79dc74e4d",
+          "kind": "visit",
+          "start": 858,
+          "end": 963,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-25-9c694aa8b0",
+          "kind": "rest",
+          "start": 1020,
+          "end": 1080,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "amap-a629c2eb1876d2575edbcc07469fca89",
+          "kind": "visit",
+          "start": 1170,
+          "end": 1245,
+          "locked": false,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "activities": [
+        {
+          "id": "amap-fd2d18c97b7805aa5b40d2cb1e9ddedf",
+          "kind": "visit",
+          "start": 540,
+          "end": 660,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-26-6271181788",
+          "kind": "rest",
+          "start": 720,
+          "end": 765,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "amap-1286425d272d01a9ea424b26ea153401",
+          "kind": "visit",
+          "start": 804,
+          "end": 864,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "pending-3769a68f7c3b53f73d",
+          "kind": "visit",
+          "start": 879,
+          "end": 954,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-26-1ba6555313",
+          "kind": "rest",
+          "start": 1020,
+          "end": 1065,
+          "locked": false,
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "base": [
+    {
+      "date": "2026-12-20",
+      "activities": [
+        {
+          "id": "amap-34fb01aa272d239a4044c00814d1248e",
+          "kind": "visit",
+          "start": 570,
+          "end": 705,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-20-6271181788",
+          "kind": "rest",
+          "start": 720,
+          "end": 780,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "pending-18d12a085a6cdaae65",
+          "kind": "visit",
+          "start": 795,
+          "end": 900,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-20-8e9f430aed",
+          "kind": "rest",
+          "start": 1050,
+          "end": 1110,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "pending-70d96c4dbff430f6a2",
+          "kind": "visit",
+          "start": 1170,
+          "end": 1245,
+          "locked": false,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "activities": [
+        {
+          "id": "cd-panda",
+          "kind": "visit",
+          "start": 540,
+          "end": 720,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-21-6271181788",
+          "kind": "rest",
+          "start": 720,
+          "end": 765,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "cd-kuanzhai",
+          "kind": "visit",
+          "start": 871,
+          "end": 1036,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-21-8e9f430aed",
+          "kind": "rest",
+          "start": 1050,
+          "end": 1110,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "pending-54164ef88fcbb68065",
+          "kind": "visit",
+          "start": 1140,
+          "end": 1200,
+          "locked": false,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "activities": [
+        {
+          "id": "cd-wuhou",
+          "kind": "visit",
+          "start": 540,
+          "end": 660,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "cd-jinli",
+          "kind": "visit",
+          "start": 690,
+          "end": 750,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-22-acf3ca7d06",
+          "kind": "rest",
+          "start": 750,
+          "end": 795,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "cd-qingyang",
+          "kind": "visit",
+          "start": 855,
+          "end": 960,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-22-1ba6555313",
+          "kind": "rest",
+          "start": 1020,
+          "end": 1080,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "pending-d74120113f2eade650",
+          "kind": "visit",
+          "start": 1200,
+          "end": 1260,
+          "locked": false,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "activities": [
+        {
+          "id": "cd-dufu",
+          "kind": "visit",
+          "start": 540,
+          "end": 660,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-23-03f99b8852",
+          "kind": "rest",
+          "start": 735,
+          "end": 795,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "amap-830a6117d4cf058940b3ede7f93f3033",
+          "kind": "visit",
+          "start": 817,
+          "end": 907,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "amap-6c4f6b865920f43436f465bec326e2f2",
+          "kind": "visit",
+          "start": 930,
+          "end": 1020,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-23-1ba6555313",
+          "kind": "rest",
+          "start": 1020,
+          "end": 1065,
+          "locked": false,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "activities": [
+        {
+          "id": "rest-2026-12-24-6271181788",
+          "kind": "rest",
+          "start": 720,
+          "end": 780,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "amap-3e73d39ab6825b9843a0a824f5f92a95",
+          "kind": "visit",
+          "start": 800,
+          "end": 890,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "pending-472b0afc19a1b58842",
+          "kind": "visit",
+          "start": 840,
+          "end": 960,
+          "locked": true,
+          "note": ""
+        },
+        {
+          "id": "amap-b798ca6bfa188c1e5ef4f17cf8a85a51",
+          "kind": "visit",
+          "start": 954,
+          "end": 1050,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-24-1ba6555313",
+          "kind": "rest",
+          "start": 1050,
+          "end": 1095,
+          "locked": false,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "activities": [
+        {
+          "id": "amap-b2cc2bcf4d059d8ed79a091a4144fe8b",
+          "kind": "visit",
+          "start": 540,
+          "end": 720,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-25-92dafab68a",
+          "kind": "rest",
+          "start": 750,
+          "end": 810,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "amap-11684f3c10f07a4f11d3dee79dc74e4d",
+          "kind": "visit",
+          "start": 858,
+          "end": 963,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-25-9c694aa8b0",
+          "kind": "rest",
+          "start": 1020,
+          "end": 1080,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "amap-a629c2eb1876d2575edbcc07469fca89",
+          "kind": "visit",
+          "start": 1170,
+          "end": 1245,
+          "locked": false,
+          "note": ""
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "activities": [
+        {
+          "id": "amap-fd2d18c97b7805aa5b40d2cb1e9ddedf",
+          "kind": "visit",
+          "start": 540,
+          "end": 660,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-26-6271181788",
+          "kind": "rest",
+          "start": 720,
+          "end": 765,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "amap-1286425d272d01a9ea424b26ea153401",
+          "kind": "visit",
+          "start": 804,
+          "end": 864,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "pending-3769a68f7c3b53f73d",
+          "kind": "visit",
+          "start": 879,
+          "end": 954,
+          "locked": false,
+          "note": ""
+        },
+        {
+          "id": "rest-2026-12-26-1ba6555313",
+          "kind": "rest",
+          "start": 1020,
+          "end": 1065,
+          "locked": false,
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "trip": {
+    "start": 540,
+    "end": 1260,
+    "style": "packed",
+    "mode": "transit",
+    "interests": [
+      "历史文化",
+      "茶与美食"
+    ],
+    "request": "",
+    "travelers": 1,
+    "budget": null,
+    "excluded": [],
+    "alternative_modes": [],
+    "city": "成都",
+    "first": "2026-12-20",
+    "last": "2026-12-26",
+    "choices": {
+      "amap-34fb01aa272d239a4044c00814d1248e": "preferred",
+      "cd-kuanzhai": "preferred",
+      "cd-panda": "preferred",
+      "cd-people-park": "preferred"
+    },
+    "choice_order": [
+      "amap-34fb01aa272d239a4044c00814d1248e",
+      "cd-people-park",
+      "cd-kuanzhai",
+      "cd-panda"
+    ],
+    "arrival": null,
+    "departure": null,
+    "fixed": [],
+    "name": "真实日志回归",
+    "accommodation": ""
+  },
+  "places": {
+    "pending-18d12a085a6cdaae65": {
+      "id": "pending-18d12a085a6cdaae65",
+      "city": "成都",
+      "name": "成都远洋太古里",
+      "aliases": [],
+      "details": {
+        "source": "ai_proposal",
+        "verified": false,
+        "public_candidate": false
+      },
+      "map_poi": null,
+      "category": "待核实",
+      "minimum_stay": 60,
+      "suggested_stay": 105
+    },
+    "pending-3769a68f7c3b53f73d": {
+      "id": "pending-3769a68f7c3b53f73d",
+      "city": "成都",
+      "name": "兰桂坊/水井坊街区",
+      "aliases": [],
+      "details": {
+        "source": "ai_proposal",
+        "verified": false,
+        "public_candidate": false
+      },
+      "map_poi": null,
+      "category": "待核实",
+      "minimum_stay": 45,
+      "suggested_stay": 60
+    },
+    "pending-472b0afc19a1b58842": {
+      "id": "pending-472b0afc19a1b58842",
+      "city": "成都",
+      "name": "人民公园",
+      "aliases": [],
+      "details": {
+        "source": "ai_proposal",
+        "verified": false,
+        "public_candidate": false
+      },
+      "map_poi": null,
+      "category": "待核实",
+      "minimum_stay": 120,
+      "suggested_stay": 150
+    },
+    "pending-54164ef88fcbb68065": {
+      "id": "pending-54164ef88fcbb68065",
+      "city": "成都",
+      "name": "琴台路夜景",
+      "aliases": [],
+      "details": {
+        "source": "ai_proposal",
+        "verified": false,
+        "public_candidate": false
+      },
+      "map_poi": null,
+      "category": "待核实",
+      "minimum_stay": 30,
+      "suggested_stay": 60
+    },
+    "pending-70d96c4dbff430f6a2": {
+      "id": "pending-70d96c4dbff430f6a2",
+      "city": "成都",
+      "name": "九眼桥夜景",
+      "aliases": [],
+      "details": {
+        "source": "ai_proposal",
+        "verified": false,
+        "public_candidate": false
+      },
+      "map_poi": null,
+      "category": "待核实",
+      "minimum_stay": 45,
+      "suggested_stay": 75
+    },
+    "pending-d74120113f2eade650": {
+      "id": "pending-d74120113f2eade650",
+      "city": "成都",
+      "name": "蜀风雅韵川剧变脸",
+      "aliases": [],
+      "details": {
+        "source": "ai_proposal",
+        "verified": false,
+        "public_candidate": false
+      },
+      "map_poi": null,
+      "category": "待核实",
+      "minimum_stay": 60,
+      "suggested_stay": 90
+    },
+    "pending-83b4a96b0f08acfd6f": {
+      "id": "pending-83b4a96b0f08acfd6f",
+      "name": "锁定活动（用户安排）",
+      "city": "成都",
+      "category": "待核实",
+      "aliases": [],
+      "map_poi": null,
+      "minimum_stay": 60,
+      "suggested_stay": 120,
+      "details": {
+        "source": "ai_proposal",
+        "verified": false,
+        "public_candidate": false
+      }
+    },
+    "cd-dufu": {
+      "id": "cd-dufu",
+      "name": "杜甫草堂",
+      "city": "成都",
+      "aliases": [],
+      "map_poi": "B001C06EMZ",
+      "category": "科教文化服务;博物馆;博物馆",
+      "minimum_stay": 30,
+      "suggested_stay": 90,
+      "details": {
+        "source": "amap",
+        "coordinates": [
+          104.028514,
+          30.660153
+        ],
+        "district": "青羊区"
+      }
+    },
+    "cd-jinli": {
+      "id": "cd-jinli",
+      "name": "锦里",
+      "city": "成都",
+      "aliases": [],
+      "map_poi": "B0FFFD3P2C",
+      "category": "风景名胜;风景名胜;风景名胜",
+      "minimum_stay": 30,
+      "suggested_stay": 90,
+      "details": {
+        "source": "amap",
+        "coordinates": [
+          104.049828,
+          30.645994
+        ],
+        "district": "武侯区"
+      }
+    },
+    "cd-panda": {
+      "id": "cd-panda",
+      "name": "成都大熊猫繁育研究基地",
+      "city": "成都",
+      "aliases": [],
+      "map_poi": "B001C7WE5S",
+      "category": "风景名胜;风景名胜;国家级景点",
+      "minimum_stay": 30,
+      "suggested_stay": 90,
+      "details": {
+        "source": "amap",
+        "coordinates": [
+          104.138176,
+          30.740573
+        ],
+        "district": "成华区"
+      }
+    },
+    "cd-wuhou": {
+      "id": "cd-wuhou",
+      "name": "武侯祠",
+      "city": "成都",
+      "aliases": [],
+      "map_poi": "B001C07VJ2",
+      "category": "科教文化服务;博物馆;博物馆",
+      "minimum_stay": 30,
+      "suggested_stay": 90,
+      "details": {
+        "source": "amap",
+        "coordinates": [
+          104.047992,
+          30.646168
+        ],
+        "district": "武侯区"
+      }
+    },
+    "cd-kuanzhai": {
+      "id": "cd-kuanzhai",
+      "name": "宽窄巷子",
+      "city": "成都",
+      "aliases": [],
+      "map_poi": "B001C7YCM4",
+      "category": "购物服务;特色商业街;特色商业街|风景名胜;风景名胜相关;旅游景点",
+      "minimum_stay": 30,
+      "suggested_stay": 90,
+      "details": {
+        "source": "amap",
+        "coordinates": [
+          104.053307,
+          30.663869
+        ],
+        "district": "青羊区"
+      }
+    },
+    "cd-qingyang": {
+      "id": "cd-qingyang",
+      "name": "青羊宫",
+      "city": "成都",
+      "aliases": [],
+      "map_poi": "B001C04CFE",
+      "category": "风景名胜;风景名胜;寺庙道观",
+      "minimum_stay": 30,
+      "suggested_stay": 90,
+      "details": {
+        "source": "amap",
+        "coordinates": [
+          104.042609,
+          30.661542
+        ],
+        "district": "青羊区"
+      }
+    },
+    "amap-11684f3c10f07a4f11d3dee79dc74e4d": {
+      "id": "amap-11684f3c10f07a4f11d3dee79dc74e4d",
+      "name": "成都永陵博物馆",
+      "city": "成都",
+      "aliases": [],
+      "map_poi": "B001C05BGS",
+      "category": "科教文化服务;博物馆;博物馆",
+      "minimum_stay": 30,
+      "suggested_stay": 90,
+      "details": {
+        "source": "amap",
+        "coordinates": [
+          104.047175,
+          30.674375
+        ],
+        "district": "金牛区"
+      }
+    },
+    "amap-1286425d272d01a9ea424b26ea153401": {
+      "id": "amap-1286425d272d01a9ea424b26ea153401",
+      "name": "合江亭",
+      "city": "成都",
+      "aliases": [],
+      "map_poi": "B001C03DBC",
+      "category": "风景名胜;风景名胜;风景名胜",
+      "minimum_stay": 30,
+      "suggested_stay": 90,
+      "details": {
+        "source": "amap",
+        "coordinates": [
+          104.083659,
+          30.642929
+        ],
+        "district": "锦江区"
+      }
+    },
+    "amap-34fb01aa272d239a4044c00814d1248e": {
+      "id": "amap-34fb01aa272d239a4044c00814d1248e",
+      "name": "大慈寺",
+      "city": "成都",
+      "aliases": [],
+      "map_poi": "B001C00869",
+      "category": "风景名胜;风景名胜;寺庙道观",
+      "minimum_stay": 30,
+      "suggested_stay": 90,
+      "details": {
+        "source": "amap",
+        "coordinates": [
+          104.083791,
+          30.654243
+        ],
+        "district": "锦江区"
+      }
+    },
+    "amap-3e73d39ab6825b9843a0a824f5f92a95": {
+      "id": "amap-3e73d39ab6825b9843a0a824f5f92a95",
+      "name": "文殊院",
+      "city": "成都",
+      "aliases": [],
+      "map_poi": "B001C7WPBD",
+      "category": "风景名胜;风景名胜;寺庙道观",
+      "minimum_stay": 30,
+      "suggested_stay": 90,
+      "details": {
+        "source": "amap",
+        "coordinates": [
+          104.072527,
+          30.675418
+        ],
+        "district": "青羊区"
+      }
+    },
+    "amap-6c4f6b865920f43436f465bec326e2f2": {
+      "id": "amap-6c4f6b865920f43436f465bec326e2f2",
+      "name": "四川博物院",
+      "city": "成都",
+      "aliases": [],
+      "map_poi": "B001C7Y7I2",
+      "category": "科教文化服务;博物馆;博物馆",
+      "minimum_stay": 30,
+      "suggested_stay": 90,
+      "details": {
+        "source": "amap",
+        "coordinates": [
+          104.034127,
+          30.660792
+        ],
+        "district": "青羊区"
+      }
+    },
+    "amap-830a6117d4cf058940b3ede7f93f3033": {
+      "id": "amap-830a6117d4cf058940b3ede7f93f3033",
+      "name": "浣花溪公园",
+      "city": "成都",
+      "aliases": [],
+      "map_poi": "B001C7UM1C",
+      "category": "风景名胜;公园广场;公园",
+      "minimum_stay": 30,
+      "suggested_stay": 90,
+      "details": {
+        "source": "amap",
+        "coordinates": [
+          104.029022,
+          30.657467
+        ],
+        "district": "青羊区"
+      }
+    },
+    "amap-a629c2eb1876d2575edbcc07469fca89": {
+      "id": "amap-a629c2eb1876d2575edbcc07469fca89",
+      "name": "成都夜游锦江",
+      "city": "成都",
+      "aliases": [],
+      "map_poi": "B0M2KGHQU0",
+      "category": "风景名胜;风景名胜相关;旅游景点",
+      "minimum_stay": 30,
+      "suggested_stay": 90,
+      "details": {
+        "source": "amap",
+        "coordinates": [
+          104.086692,
+          30.649906
+        ],
+        "district": "锦江区"
+      }
+    },
+    "amap-b2cc2bcf4d059d8ed79a091a4144fe8b": {
+      "id": "amap-b2cc2bcf4d059d8ed79a091a4144fe8b",
+      "name": "金沙遗址博物馆(暂停开放)",
+      "city": "成都",
+      "aliases": [],
+      "map_poi": "B001C7UBX5",
+      "category": "科教文化服务;博物馆;博物馆",
+      "minimum_stay": 30,
+      "suggested_stay": 90,
+      "details": {
+        "source": "amap",
+        "coordinates": [
+          104.012634,
+          30.681709
+        ],
+        "district": "青羊区"
+      }
+    },
+    "amap-b798ca6bfa188c1e5ef4f17cf8a85a51": {
+      "id": "amap-b798ca6bfa188c1e5ef4f17cf8a85a51",
+      "name": "东郊记忆",
+      "city": "成都",
+      "aliases": [],
+      "map_poi": "B001C8NUD2",
+      "category": "风景名胜;风景名胜;国家级景点",
+      "minimum_stay": 30,
+      "suggested_stay": 90,
+      "details": {
+        "source": "amap",
+        "coordinates": [
+          104.122906,
+          30.668697
+        ],
+        "district": "成华区"
+      }
+    },
+    "amap-fd2d18c97b7805aa5b40d2cb1e9ddedf": {
+      "id": "amap-fd2d18c97b7805aa5b40d2cb1e9ddedf",
+      "name": "望江楼公园",
+      "city": "成都",
+      "aliases": [],
+      "map_poi": "B001C06R0O",
+      "category": "风景名胜;公园广场;公园",
+      "minimum_stay": 30,
+      "suggested_stay": 90,
+      "details": {
+        "source": "amap",
+        "coordinates": [
+          104.092217,
+          30.629277
+        ],
+        "district": "武侯区"
+      }
+    }
+  },
+  "locations": {
+    "cd-dufu": {
+      "name": "杜甫草堂",
+      "poi_id": "B001C06EMZ",
+      "coordinates": [
+        104.028514,
+        30.660153
+      ],
+      "district": "青羊区",
+      "source": "amap",
+      "poi_type": "科教文化服务;博物馆;博物馆"
+    },
+    "cd-jinli": {
+      "name": "锦里",
+      "poi_id": "B0FFFD3P2C",
+      "coordinates": [
+        104.049828,
+        30.645994
+      ],
+      "district": "武侯区",
+      "source": "amap",
+      "poi_type": "风景名胜;风景名胜;风景名胜"
+    },
+    "cd-panda": {
+      "name": "成都大熊猫繁育研究基地",
+      "poi_id": "B001C7WE5S",
+      "coordinates": [
+        104.138176,
+        30.740573
+      ],
+      "district": "成华区",
+      "source": "amap",
+      "poi_type": "风景名胜;风景名胜;国家级景点"
+    },
+    "cd-wuhou": {
+      "name": "武侯祠",
+      "poi_id": "B001C07VJ2",
+      "coordinates": [
+        104.047992,
+        30.646168
+      ],
+      "district": "武侯区",
+      "source": "amap",
+      "poi_type": "科教文化服务;博物馆;博物馆"
+    },
+    "cd-kuanzhai": {
+      "name": "宽窄巷子",
+      "poi_id": "B001C7YCM4",
+      "coordinates": [
+        104.053307,
+        30.663869
+      ],
+      "district": "青羊区",
+      "source": "amap",
+      "poi_type": "购物服务;特色商业街;特色商业街|风景名胜;风景名胜相关;旅游景点"
+    },
+    "cd-qingyang": {
+      "name": "青羊宫",
+      "poi_id": "B001C04CFE",
+      "coordinates": [
+        104.042609,
+        30.661542
+      ],
+      "district": "青羊区",
+      "source": "amap",
+      "poi_type": "风景名胜;风景名胜;寺庙道观"
+    },
+    "amap-11684f3c10f07a4f11d3dee79dc74e4d": {
+      "name": "成都永陵博物馆",
+      "poi_id": "B001C05BGS",
+      "coordinates": [
+        104.047175,
+        30.674375
+      ],
+      "district": "金牛区",
+      "source": "amap",
+      "poi_type": "科教文化服务;博物馆;博物馆"
+    },
+    "amap-1286425d272d01a9ea424b26ea153401": {
+      "name": "合江亭",
+      "poi_id": "B001C03DBC",
+      "coordinates": [
+        104.083659,
+        30.642929
+      ],
+      "district": "锦江区",
+      "source": "amap",
+      "poi_type": "风景名胜;风景名胜;风景名胜"
+    },
+    "amap-34fb01aa272d239a4044c00814d1248e": {
+      "name": "大慈寺",
+      "poi_id": "B001C00869",
+      "coordinates": [
+        104.083791,
+        30.654243
+      ],
+      "district": "锦江区",
+      "source": "amap",
+      "poi_type": "风景名胜;风景名胜;寺庙道观"
+    },
+    "amap-3e73d39ab6825b9843a0a824f5f92a95": {
+      "name": "文殊院",
+      "poi_id": "B001C7WPBD",
+      "coordinates": [
+        104.072527,
+        30.675418
+      ],
+      "district": "青羊区",
+      "source": "amap",
+      "poi_type": "风景名胜;风景名胜;寺庙道观"
+    },
+    "amap-6c4f6b865920f43436f465bec326e2f2": {
+      "name": "四川博物院",
+      "poi_id": "B001C7Y7I2",
+      "coordinates": [
+        104.034127,
+        30.660792
+      ],
+      "district": "青羊区",
+      "source": "amap",
+      "poi_type": "科教文化服务;博物馆;博物馆"
+    },
+    "amap-830a6117d4cf058940b3ede7f93f3033": {
+      "name": "浣花溪公园",
+      "poi_id": "B001C7UM1C",
+      "coordinates": [
+        104.029022,
+        30.657467
+      ],
+      "district": "青羊区",
+      "source": "amap",
+      "poi_type": "风景名胜;公园广场;公园"
+    },
+    "amap-a629c2eb1876d2575edbcc07469fca89": {
+      "name": "成都夜游锦江",
+      "poi_id": "B0M2KGHQU0",
+      "coordinates": [
+        104.086692,
+        30.649906
+      ],
+      "district": "锦江区",
+      "source": "amap",
+      "poi_type": "风景名胜;风景名胜相关;旅游景点"
+    },
+    "amap-b2cc2bcf4d059d8ed79a091a4144fe8b": {
+      "name": "金沙遗址博物馆(暂停开放)",
+      "poi_id": "B001C7UBX5",
+      "coordinates": [
+        104.012634,
+        30.681709
+      ],
+      "district": "青羊区",
+      "source": "amap",
+      "poi_type": "科教文化服务;博物馆;博物馆"
+    },
+    "amap-b798ca6bfa188c1e5ef4f17cf8a85a51": {
+      "name": "东郊记忆",
+      "poi_id": "B001C8NUD2",
+      "coordinates": [
+        104.122906,
+        30.668697
+      ],
+      "district": "成华区",
+      "source": "amap",
+      "poi_type": "风景名胜;风景名胜;国家级景点"
+    },
+    "amap-fd2d18c97b7805aa5b40d2cb1e9ddedf": {
+      "name": "望江楼公园",
+      "poi_id": "B001C06R0O",
+      "coordinates": [
+        104.092217,
+        30.629277
+      ],
+      "district": "武侯区",
+      "source": "amap",
+      "poi_type": "风景名胜;公园广场;公园"
+    }
+  },
+  "initial": {
+    "days": [
+      {
+        "date": "2026-12-24",
+        "theme": "禅院古寺与文创漫步——文殊院、东郊记忆一日",
+        "main_area": "青羊区→成华区",
+        "reason": "串联成都两处重要佛教文化地标与工业文创园区，兼顾历史文化兴趣与茶禅美食体验；下午锁定活动后衔接东郊记忆，晚间夜游锦江收尾。",
+        "activities": [
+          {
+            "id": null,
+            "name": "文殊院",
+            "location_name": "",
+            "city": "",
+            "district": "青羊区",
+            "activity_type": "sightseeing",
+            "suggested_start": 540,
+            "suggested_end": 650,
+            "preferred_duration_minutes": 110,
+            "minimum_duration_minutes": 70,
+            "estimated_transfer_from_previous_minutes": 0,
+            "preferred_time_window": {
+              "start": 540,
+              "end": 690
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "参观川西著名禅院，感受千年佛教文化与古建筑群；院内香园可品盖碗茶，体验成都茶馆文化",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "午餐",
+            "location_name": "",
+            "city": "",
+            "district": "青羊区",
+            "activity_type": "meal",
+            "suggested_start": 670,
+            "suggested_end": 720,
+            "preferred_duration_minutes": 50,
+            "minimum_duration_minutes": 45,
+            "estimated_transfer_from_previous_minutes": 15,
+            "preferred_time_window": {
+              "start": 660,
+              "end": 780
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "文殊院周边品尝素斋或小吃，文殊院片区的甜水面、洞子口张老二凉粉等均为经典",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "交通至锁定活动目的地",
+            "location_name": "",
+            "city": "",
+            "district": "",
+            "activity_type": "transport",
+            "suggested_start": 720,
+            "suggested_end": 760,
+            "preferred_duration_minutes": 40,
+            "minimum_duration_minutes": 20,
+            "estimated_transfer_from_previous_minutes": 0,
+            "preferred_time_window": null,
+            "time_constraint_type": "flexible",
+            "experience_intent": "",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "锁定活动（用户安排）",
+            "location_name": "",
+            "city": "",
+            "district": "",
+            "activity_type": "sightseeing",
+            "suggested_start": 840,
+            "suggested_end": 960,
+            "preferred_duration_minutes": 120,
+            "minimum_duration_minutes": 60,
+            "estimated_transfer_from_previous_minutes": 80,
+            "preferred_time_window": null,
+            "time_constraint_type": "hard",
+            "experience_intent": "用户锁定的行程活动",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "交通至东郊记忆",
+            "location_name": "",
+            "city": "",
+            "district": "",
+            "activity_type": "transport",
+            "suggested_start": 960,
+            "suggested_end": 990,
+            "preferred_duration_minutes": 30,
+            "minimum_duration_minutes": 15,
+            "estimated_transfer_from_previous_minutes": 0,
+            "preferred_time_window": null,
+            "time_constraint_type": "flexible",
+            "experience_intent": "",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "东郊记忆",
+            "location_name": "",
+            "city": "",
+            "district": "成华区",
+            "activity_type": "sightseeing",
+            "suggested_start": 990,
+            "suggested_end": 1080,
+            "preferred_duration_minutes": 90,
+            "minimum_duration_minutes": 60,
+            "estimated_transfer_from_previous_minutes": 0,
+            "preferred_time_window": {
+              "start": 960,
+              "end": 1200
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "原红光电子管厂改造的文创园区，保留工业遗产同时融入当代艺术与咖啡文化，适合傍晚闲逛拍照",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "晚餐",
+            "location_name": "",
+            "city": "",
+            "district": "成华区",
+            "activity_type": "meal",
+            "suggested_start": 1080,
+            "suggested_end": 1130,
+            "preferred_duration_minutes": 50,
+            "minimum_duration_minutes": 45,
+            "estimated_transfer_from_previous_minutes": 0,
+            "preferred_time_window": {
+              "start": 1050,
+              "end": 1170
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "东郊记忆园区内或附近用餐，有多种成都特色餐厅可选",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "成都夜游锦江",
+            "location_name": "",
+            "city": "",
+            "district": "",
+            "activity_type": "sightseeing",
+            "suggested_start": 1170,
+            "suggested_end": 1245,
+            "preferred_duration_minutes": 75,
+            "minimum_duration_minutes": 60,
+            "estimated_transfer_from_previous_minutes": 25,
+            "preferred_time_window": {
+              "start": 1140,
+              "end": 1260
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "乘船夜游锦江，沿河赏成都夜景灯光与府南河两岸风貌，感受水上视角的古蜀韵味",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          }
+        ]
+      }
+    ]
+  }
+}

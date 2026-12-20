@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { api, errorMessage, query } from '../api'
+import { api, errorMessage } from '../api'
 import { account, accountReady } from '../stores/account'
 import PreferencesForm from '../components/PreferencesForm.vue'
 import { clock, minutes, supportedCities, type Place, type Trip, type TripInput } from '../types'
@@ -35,7 +35,9 @@ watch(()=>form.value?.city, async city=>{
   if (!city) return
   if (form.value && city!==originalCity.value) form.value.fixed=[]
   try {
-    const catalog=await api<Place[]>('/places'+query({city}))
+    const params = new URLSearchParams({city})
+    for (const item of form.value?.fixed ?? []) params.append('include_ids', item.id)
+    const catalog=await api<Place[]>('/places?'+params)
     if (form.value?.city===city) places.value=catalog
   } catch(cause) { if (form.value?.city===city) error.value=errorMessage(cause) }
 })
@@ -73,7 +75,7 @@ async function save() {
     <form v-if="form" class="panel trip-form fields" @submit.prevent="save">
       <div class="pair">
         <label>旅行名称<a-input v-model:value="form.name" :maxlength="60" required/></label>
-        <label>目的地<a-select v-model:value="form.city" :options="cityOptions"/></label>
+        <label>目的地<a-input v-model:value="form.city" :maxlength="40" placeholder="请输入目的地城市" required/></label>
       </div>
       <a-alert v-if="cityChanged && previousChoices" message="保存新目的地后，将清除原目的地的已选景点和固定活动。" type="warning" show-icon/>
       <div class="pair">
@@ -90,7 +92,7 @@ async function save() {
         <summary>固定活动{{ form.fixed.length ? ' · ' + form.fixed.length + ' 项' : '' }}</summary>
         <div class="fields">
           <div v-for="(item,index) in form.fixed" :key="item.id" class="stack">
-            <strong>{{ places.find(place=>place.id===item.id)?.name ?? item.id }}</strong>
+            <strong>{{ places.find(place=>place.id===item.id)?.name ?? '已选景点' }}</strong>
             <input type="date" v-model="item.date" :min="form.first" :max="form.last" aria-label="固定活动日期" required>
             <div class="pair">
               <input type="time" :value="clock(item.start)" @change="setTime(item,'start',$event)" aria-label="固定活动开始时间">

@@ -1,14 +1,15 @@
+from app.services.identity import duplicate_issues
+from app.services.generation_trace import emit, traced
 import re
 from collections import Counter
 from hashlib import sha256
 import json
 
 from app.schemas import Activity, Day
-from app.services.candidates import unsuitable, prepare
+from app.services.candidates import unsuitable, prepare, needs_visit, normalized
 from app.agents.framework import experience_score
 from app.services.visit_profile import dining_conflict, late_day_visit, visit_profile
-
-LONG_TRANSFER_MINUTES = 120
+from app.services.travel_quality import pace_issues, LOW_VALUE, LONG_TRANSFER_MINUTES
 
 
 def digest(value):
@@ -33,8 +34,21 @@ def anchors(trip, base):
     return result + [(day.date, item, "locked") for day in base for item in day.activities if item.locked]
 
 
+def classify_report(report):
+    """Facts may be unknown; preferences and heuristics are not hard constraints."""
+    advisory = {"empty_day", "day_visit", "dining_spacing", "group_duplicate", "experience_duplicate", "time_intent", "meal_missing", "meal_conflict"}
+    for issue in report["issues"]:
+        if issue["code"] in advisory:
+            issue["severity"] = "warning"
+    levels = {i["severity"] for i in report["issues"]}
+    report["status"] = "invalid" if "error" in levels else "unverified" if "unverified" in levels else "valid"
+    report["issue_counts"] = {level:sum(i["severity"]==level for i in report["issues"]) for level in ("error","unverified","warning")}
+    return report
+
+
+@traced('constraints.validate', 'trip', 'days', 'places', 'opening', 'routes', 'locations', 'base', 'scope', 'draft', 'mutable_ids', 'generation', 'boundary_routes', 'allow_free_days')
 def validate(trip, days, places, opening, routes, locations, base=(), scope=(), *, draft=False, mutable_ids=(),
-             generation=False, boundary_routes=None):
+             generation=False, boundary_routes=None, allow_free_days=False, provisional=False):
     issues = []
     seen = Counter()
     visits = set()
@@ -65,6 +79,8 @@ def validate(trip, days, places, opening, routes, locations, base=(), scope=(), 
         if visits_today and (not scope or day.date in scope):
             first, last = visits_today[0], visits_today[-1]
             start, end = trip.window(day.date)
+            if boundary.get("hotel_required") and (not boundary.get("outward") or not boundary.get("homeward")):
+                add("accommodation_unknown", "unverified", "住宿往返路线尚未验证", day.date)
             if first.start < start + (boundary.get("outward") or {}).get("minutes", 0):
                 add("accommodation", "error", "未留足住宿出发交通时间", day.date, first.id)
             if last.end + (boundary.get("homeward") or {}).get("minutes", 0) > end:
@@ -81,7 +97,7 @@ def validate(trip, days, places, opening, routes, locations, base=(), scope=(), 
             repeat_requested = item.kind == "visit" and bool(re.search("重游|再次|再去", trip.request))
             same_date = id_dates.get(item.id) == day.date
             id_dates[item.id] = day.date
-            if seen[item.id] > 1 and (not repeat_requested or same_date):
+            if item.kind=="rest" and seen[item.id]>1 and same_date:
                 add("duplicate", "error", "重复安排活动或地点", day.date, item.id)
             if previous_activity and item.start < previous_activity.end:
                 add("overlap", "error", "活动时间重叠", day.date, item.id)
@@ -97,9 +113,15 @@ def validate(trip, days, places, opening, routes, locations, base=(), scope=(), 
                 add("candidate", "error", "地点不属于当前候选范围", day.date, item.id)
                 prev = None
                 continue
+            identities = {normalized(value) for value in [item.id, place["name"], *place.get("aliases", [])]}
+            if any(normalized(value) in identities for value in trip.excluded):
+                add("excluded", "error", "安排了用户明确排除的地点", day.date, item.id)
             location = locations.get(item.id, {})
             if unsuitable(location):
-                add("place_quality", "error", "地点已关闭或属于不适合游览的设施", day.date, item.id)
+                legacy_commercial = bool(LOW_VALUE.search(location.get("name", "") + location.get("poi_type", "")))
+                closed = re.search("暂停营业|永久关闭|已关闭|歇业|停业", location.get("name", "") + str(location.get("business_status", "")))
+                retained = legacy_commercial and not closed and (draft or item.id in mutable_ids or (day.date, item.id) in protected or scope and day.date not in scope)
+                add("place_quality", "warning" if retained else "error", "保留范围外或锁定的历史商业活动，不计入有效游览量" if retained else "地点已关闭或属于不适合游览的设施", day.date, item.id)
             group = location.get("group_id")
             if group:
                 prior = group_visits.get(group)
@@ -113,14 +135,15 @@ def validate(trip, days, places, opening, routes, locations, base=(), scope=(), 
                 explicit_ids = set(trip.choices) | {fixed.id for fixed in trip.fixed}
                 requested_repeat = bool(re.search("重游|再次|再去", trip.request))
                 both_requested = prior and prior[1] in explicit_ids and item.id in explicit_ids
-                if prior and not requested_repeat and not (prior[0] == day.date and both_requested):
+                continuation = prior and prior[0] == day.date and places.get(prior[1],{}).get("canonical_place_id",prior[1]) == place.get("canonical_place_id",item.id) and rest > 0
+                if prior and not requested_repeat and not (prior[0] == day.date and both_requested) and not continuation:
                     add("experience_duplicate", "error", "同片街区或景区体验重复，应合并游览", day.date, item.id)
                 experience_visits[identity] = (day.date, item.id)
             profile = visit_profile(place, locations.get(item.id))
             if (generation and not mutable_ids and (not scope or day.date in scope)
                     and (day.date, item.id) not in protected and late_day_visit(profile, trip, item.start)):
                 add("day_visit", "error", "入场时间超出建议游览时段，请调整时间或另选一天", day.date, item.id)
-            minimum = profile["minimum_stay"]
+            minimum = place["minimum_stay"] if provisional else profile["minimum_stay"]
             if item.start < day_start or item.end > day_end or item.end - item.start < minimum:
                 add("stay", "error", f"请在每日时间窗内安排，并至少留出 {minimum} 分钟", day.date, item.id)
             if profile["stop_type"] in {"meal", "snack"}:
@@ -135,6 +158,7 @@ def validate(trip, days, places, opening, routes, locations, base=(), scope=(), 
                         day.date, target.id, {"from": previous_dining.id, "to": item.id})
                 previous_dining = item
             visits.add(item.id)
+            visits.add(place.get("canonical_place_id", item.id))
             when = day.date.isoformat()
             evidence = opening.get((when, item.id), [])
             if evidence:
@@ -163,28 +187,35 @@ def validate(trip, days, places, opening, routes, locations, base=(), scope=(), 
             if prev:
                 route = routes.get(leg_key(day.date, prev.id, item.id))
                 gap = item.start - prev.end - rest
-                if route is None:
+                if route is None or route.get("minutes") is None:
                     add("route_unknown", "unverified", "高德暂未返回该段路线，可重试或调整交通方式。",
                         day.date, item.id, {"from": prev.id, "to": item.id})
                 else:
+                    reference = route.get("verified") is False or route.get("source") == "ai_estimate"
+                    if reference:
+                        add("route_reference", "unverified", "仅有AI预计交通参考，尚未取得高德路线证据", day.date, item.id,
+                            {"from":prev.id,"to":item.id,"minutes":route["minutes"],"source":"ai_estimate"})
                     if trip.mode == "transit" and route.get("mode") == "walking":
                         add("route_alternative", "warning", "该段公共交通未返回路线，已使用高德步行方案",
                             day.date, item.id, {"mode": "walking", "from": prev.id, "to": item.id, "minutes": route["minutes"]})
                     if gap < route["minutes"]:
-                        add("travel", "error", f"交通间隔不足，当前路线预计需要 {route['minutes']} 分钟",
+                        add("travel", "unverified" if reference else "error", f"交通间隔不足，当前路线预计需要 {route['minutes']} 分钟",
                             day.date, item.id, {**route, "from": prev.id, "to": item.id})
                     elif route["minutes"] >= LONG_TRANSFER_MINUTES:
                         add("long_transfer", "warning", f"交通约 {route['minutes']} 分钟，请确认是否接受同一天安排",
                             day.date, item.id, {"from": prev.id, "to": item.id, "minutes": route["minutes"]})
             prev = item
             rest = 0
+    issues.extend(duplicate_issues(trip,days,places,locations,base,scope))
     if mutable_ids:
         for place in sorted(set(mutable_ids).difference(seen)):
             add("activity_scope", "error", "重排遗漏了选定活动", place=place)
-    if generation and not scope and not mutable_ids:
+    if generation and not mutable_ids:
         for day in days:
-            if not day.activities:
-                add("empty_day", "error", "当天没有可行景点，请补充候选地点或调整每日时间窗后重新生成", day.date)
+            if (not scope or day.date in scope) and needs_visit(trip, day.date) and not any(a.kind == "visit" for a in day.activities):
+                add("empty_day", "warning" if allow_free_days else "error",
+                    "候选补充及规划修复后仍无可执行游览，保留自由活动；请补充候选或调整约束" if allow_free_days else
+                    "完整旅行日没有游览活动，需跨天重分配或补充候选后重新规划", day.date)
     if not seen:
         add("empty", "error", "至少安排一项活动")
     for place, kind in trip.choices.items():
@@ -200,13 +231,20 @@ def validate(trip, days, places, opening, routes, locations, base=(), scope=(), 
             add(code, "error", "固定或锁定安排被更改", day, anchor.id)
     omitted = [dict(place_id=place, reason="当前日程未安排该可选地点")
                for place, kind in trip.choices.items() if kind == "preferred" and place not in visits]
-    report = dict(issues=issues, routes=routes, locations=locations, opening=used_opening, omitted=omitted,
+    report = dict(issues=issues, routes=routes, locations=locations, opening=used_opening, omitted=omitted, accommodation_routes=boundary_routes or {},
                   status="invalid" if any(item["severity"] == "error" for item in issues)
                   else "unverified" if any(item["severity"] == "unverified" for item in issues) else "valid")
-    report["experience_score"] = experience_score(trip, days, places, routes)
+    report["experience_issues"] = pace_issues(trip, days, places, routes, scope, boundary_routes) if not mutable_ids else []
+    issues.extend({**issue, "key": f"experience:{issue['code']}:{issue['date']}:{issue['place_id'] or ''}"}
+                  for issue in report["experience_issues"])
+    report["quality_status"] = "needs_repair" if report["experience_issues"] else "acceptable"
+    report["experience_score"] = experience_score(trip, days, {key: {**place, "coordinates": locations.get(key, {}).get("coordinates")} for key, place in places.items()}, routes, boundary_routes=boundary_routes)
+    if provisional:
+        classify_report(report)
     return {**report, "digest": digest(report)}
 
 
+@traced('schedule.repair_times', 'trip', 'days', 'routes', 'scope', 'mutable_ids')
 def repair_times(trip, days, routes, scope, mutable_ids=()):
     output = []
     for day in canonical(days):
@@ -233,6 +271,7 @@ def repair_times(trip, days, routes, scope, mutable_ids=()):
     return output
 
 
+@traced('schedule.reschedule_day', 'trip', 'day', 'routes', 'places', 'opening', 'mutable_ids', 'order')
 def reschedule_day(trip, day, routes, places, opening, mutable_ids, *, order=None):
     """Fit existing activities in the given order around their fixed time slots."""
     day_start, day_end = trip.window(day.date)

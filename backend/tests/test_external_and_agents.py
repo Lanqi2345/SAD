@@ -123,7 +123,7 @@ def test_tavily_search_checks_domains_and_keeps_place_specific_sources(monkeypat
             return httpx.Response(429)
         return httpx.Response(200, json={"results": [
             {"url": "https://other.test/article", "raw_content": "甲馆 乙馆"},
-            {"url": "https://example.test/article", "raw_content": "甲馆、乙馆游览参考"},
+            {"url": "https://example.test/article", "raw_content": "上海甲馆、乙馆均有独立的文化游览参考资料"},
         ]})
 
     async def check():
@@ -196,7 +196,7 @@ def test_amap_matches_city_qualified_place_without_matching_similar_pois():
     amap.search = search
     assert asyncio.run(amap.locate(place))["poi_id"] == "garden"
 
-def test_amap_timeout_reuses_prior_location_but_empty_result_does_not():
+def test_amap_timeout_or_empty_lookup_retains_same_verified_poi_identity():
     from app.agents.planning import locate
 
     class Map:
@@ -208,4 +208,4 @@ def test_amap_timeout_reuses_prior_location_but_empty_result_does_not():
     places = {key: {"id": key, "map_poi": "poi"} for key in ("park", "empty")}
     cached = {"poi_id": "poi", "source": "amap", "freshness": "online", "coordinates": [121, 31]}
     result = asyncio.run(locate(Map(), places, {key: cached for key in places}))
-    assert result == {"park": {**cached, "freshness": "cache"}}
+    assert result == {key:{**cached,"freshness":"cache"} for key in places}

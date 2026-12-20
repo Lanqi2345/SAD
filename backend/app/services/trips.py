@@ -1,12 +1,17 @@
 from fastapi import HTTPException
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, func
 
 from app.models import Place, Snapshot, TripPlace
-from app.rag.local import latest_documents
 from app.models import Knowledge
 from app.repositories.db import owned_trip
 from app.schemas import Day, Preferences, TripInput
 from app.services.visit_profile import visit_profile
+
+
+def latest_documents():
+    # Structured evidence lookup; no embedding model or vector retrieval dependency.
+    return select(Knowledge.place_id, Knowledge.source, func.max(Knowledge.version).label("version")).group_by(
+        Knowledge.place_id, Knowledge.source).subquery()
 
 
 def trip_or_404(db, user_id, trip_id, *, lock=False):
@@ -18,6 +23,13 @@ def trip_or_404(db, user_id, trip_id, *, lock=False):
 
 def place_data(place):
     data = {column.name: getattr(place, column.name) for column in Place.__table__.columns}
+    from app.services.candidates import popular_catalog, unsuitable
+    from app.services.travel_quality import tourism_status
+    details = dict(data.get("details") or {})
+    status = "excluded" if unsuitable({**details, "name": data["name"], "category": data["category"]}) else tourism_status(data, details)
+    data["details"] = {**details, "origin": details.get("origin") or ("seed" if data["id"] in popular_catalog() else "legacy_online_cache" if data["id"].startswith("amap-") else "curated"),
+                       "quality_status": status, "quality_version": 1, "public_candidate": status == "eligible",
+                       "checked_at": details.get("checked_at")}
     profile = visit_profile(data)
     return {**data, **{key: profile[key] for key in ("minimum_stay", "suggested_stay")}}
 
@@ -70,12 +82,15 @@ def save_draft(db, trip, draft, days, report):
 
     retained_guide = None
     if draft.guide and draft.input_revision == trip.input_revision:
+        from app.services.constraints import digest
+        guide=dict(draft.guide)
+        guide.setdefault("day_digests",{d["date"]:digest(d) for d in draft.days})
         old_days = {day["date"]: day for day in draft.days}
         stale = {day["date"] for day in days if old_days.get(day["date"]) != day}
         retained = [day for day in draft.guide["days"] if day["date"] not in stale]
         if retained:
             references = {reference for day in retained for visit in day["visits"] for reference in visit["citations"]}
-            retained_guide = {**draft.guide, "days": retained,
+            retained_guide = {**guide, "days": retained,
                 "sources": [source for source in draft.guide.get("sources", []) if source["id"] in references],
                 "stale_dates": sorted(stale.union(draft.guide.get("stale_dates", [])))}
     if draft.report and "framework" not in report and draft.report.get("framework"):
@@ -105,3 +120,14 @@ def opening_evidence(db, trip, places):
                     {"source": row.source, "version": row.version, "facts": row.facts})
     return result
 
+
+
+def manual_removals(base,days,previous=None):
+    """Remember explicit deletions per date; adding the activity back clears its exclusion."""
+    before={str(d.date):{a.id for a in d.activities if a.kind=="visit"} for d in base}
+    result={k:set(v) for k,v in (previous or {}).items()}
+    for day in days:
+        key=str(day.date)
+        current={a.id for a in day.activities if a.kind=="visit"}
+        result[key]=(result.get(key,set()) | (before.get(key,set())-current))-current
+    return {k:sorted(v) for k,v in result.items() if v}

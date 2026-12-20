@@ -19,8 +19,16 @@ services:
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请在 .env 设置 POSTGRES_PASSWORD}
       TRIPWISE_DB_HOST: db
-      MODEL_CACHE: /models
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      TRIPWISE_DEBUG_TRACE: ${TRIPWISE_DEBUG_TRACE:-false}
+      TRIPWISE_AI_REPAIR_ROUNDS: ${TRIPWISE_AI_REPAIR_ROUNDS:-2}
+      TRIPWISE_AI_TOKEN_BUDGET: ${TRIPWISE_AI_TOKEN_BUDGET:-65000}
+      TRIPWISE_AI_MAX_CALLS: ${TRIPWISE_AI_MAX_CALLS:-4}
+      TRIPWISE_GUIDE_TOKEN_BUDGET: ${TRIPWISE_GUIDE_TOKEN_BUDGET:-20000}
+      TRIPWISE_GUIDE_MAX_CALLS: ${TRIPWISE_GUIDE_MAX_CALLS:-14}
+      TRIPWISE_GUIDE_TIMEOUT_SECONDS: ${TRIPWISE_GUIDE_TIMEOUT_SECONDS:-300}
+      TRIPWISE_GENERATION_API_LIMIT: ${TRIPWISE_GENERATION_API_LIMIT:-90}
+      TRIPWISE_GENERATION_TIMEOUT_SECONDS: ${TRIPWISE_GENERATION_TIMEOUT_SECONDS:-360}
       AMAP_JS_KEY: ${AMAP_JS_KEY:-}
       AMAP_JS_SECURITY_CODE: ${AMAP_JS_SECURITY_CODE:-}
       AMAP_WEB_SERVICE_KEY: ${AMAP_WEB_SERVICE_KEY:-}
@@ -33,12 +41,9 @@ services:
       TAVILY_API_KEY: ${TAVILY_API_KEY:-}
       TRIPWISE_WEB_HOSTS: ${TRIPWISE_WEB_HOSTS:-}
     volumes:
-      - type: bind
-        source: ${MODEL_CACHE:-./.model-cache}
-        target: /models
-        read_only: true
       - ./scripts:/service/scripts:ro
       - ./data:/service/data:ro
+      - ./logs:/service/logs
     depends_on:
       db:
         condition: service_healthy

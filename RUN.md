@@ -31,7 +31,7 @@ notepad .env
 
 申请说明见 [高德 JS API](https://lbs.amap.com/api/javascript-api-v2/prerequisites)、[高德 Web 服务](https://lbs.amap.com/api/webservice/summary) 和 [阿里云百炼 API Key](https://help.aliyun.com/zh/model-studio/get-api-key/)。
 
-启用网络资料检索时，从 [Tavily 控制台](https://app.tavily.com/) 获取自己的 API Key，填入 `TAVILY_API_KEY`。模板中的 `TRIPWISE_WEB_HOSTS` 已提供一组参考站点，可按需要补充其他景点官网的主机名。系统在行程规划和攻略生成时自动检索网页资料，并与本地知识库结果合并。网页资料保留来源和检索时间，开放与预约信息仍需要核实。
+启用网络资料检索时，从 [Tavily 控制台](https://app.tavily.com/) 获取自己的 API Key，填入 `TAVILY_API_KEY`。模板中的 `TRIPWISE_WEB_HOSTS` 已提供一组参考站点，可按需要补充其他景点官网的主机名。系统仅在明确的必要事实缺口或用户主动请求攻略时检索网页资料，基础规划不依赖本地RAG。网页资料保留来源和检索时间，开放与预约信息仍需要核实。
 
 ## 3. 首次启动并导入景点
 
@@ -43,17 +43,11 @@ docker compose exec -T api python scripts/import_knowledge.py data/chengdu-catal
 
 打开 [TripWise](http://localhost:8080)。先通过「发现景点」确认能看到景点，再去「我的旅行」创建旅行。初始资料包含游览参考，开放时间和预约以景点最新公告为准。
 
-### 可选：启用本地资料语义检索
+### 当前默认不需要本地向量模型
 
-使用默认的 `.model-cache` 目录时，在同一终端执行以下命令。首次下载模型需要联网。如果在 `.env` 里自定义了 `MODEL_CACHE`，把第二行的路径改为那里填写的本机目录。
+行程生成、个性化推荐和详细攻略均不加载Embedding模型，不需要下载权重或重建向量索引。现有知识表和初始资料保留；只有旧管理端向量索引功能仍需要可选`backend/requirements-rag.txt`。
 
-```powershell
-New-Item -ItemType Directory -Force .model-cache | Out-Null
-$modelPath = (Resolve-Path .model-cache).Path
-docker compose run --rm --no-deps -v "${modelPath}:/model-download" -e MODEL_CACHE=/model-download api python scripts/import_knowledge.py --download-model
-docker compose exec -T api python scripts/import_knowledge.py data/shanghai-catalog.json --index
-docker compose exec -T api python scripts/import_knowledge.py data/chengdu-catalog.json --index
-```
+本机Uvicorn+Vite、Docker仅运行PostgreSQL的完整命令见[AI自主规划重构说明](docx/Design/AI自主规划重构-20261219.md#开发启动)。不要删除已有数据卷。
 
 ## 4. 以后每天怎么开和关
 
@@ -79,5 +73,7 @@ docker compose stop
 
 
 ## 行程生成优化版本升级
+
+预算隔离、历史候选过滤、节奏质量检查及兼容说明见[预算与候选隔离](./docx/Design/生成流程优化-预算与候选隔离.md)。无需清空数据库或重新导入初始目录。容器运行需重新构建 API；本机开发运行需确认后端已加载最新代码。真实生成可继续启用 `TRIPWISE_DEBUG_TRACE`，检查 `ai.phase_budget`、`ai.request`、`supplement.growth` 和 `planning.selected`。
 
 更新后执行 docker compose up -d --build --wait，API 启动时自动执行 0002_place_details 迁移，为地点增加原始 POI 与旅游知识详情。沿用现有 API Key，无需重新导入历史数据。未配置 Tavily 时使用本地数据降级。最多两轮定向补充，首末日可用时间、住宿和每日主题已接入页面。测试命令、接口和限制见 [行程生成优化说明](./docx/Design/行程生成优化.md)。已有行程需重新生成后应用新流程。

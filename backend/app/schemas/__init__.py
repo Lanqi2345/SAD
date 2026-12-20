@@ -29,6 +29,10 @@ class Preferences(Input):
     mode: Literal["transit", "walking", "taxi"] = "transit"
     interests: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default_factory=list, max_length=12)
     request: str = Field(default="", max_length=1000)
+    travelers: int = Field(default=1, ge=1, le=50)
+    budget: int | None = Field(default=None, ge=0, le=10000000)
+    excluded: list[Annotated[str, Field(min_length=1, max_length=120)]] = Field(default_factory=list, max_length=40)
+    alternative_modes: list[Literal["walking", "transit", "taxi", "cycling"]] = Field(default_factory=list, max_length=4)
 
     @model_validator(mode="after")
     def time_window(self):
@@ -120,12 +124,22 @@ class ManualOpening(Input):
 
 
 class Edit(Version, Candidate):
-    manual_opening: list[ManualOpening] | None = Field(default=None, max_length=32)
+    refresh_routes: bool = False
+    manual_opening: list[ManualOpening] | None = Field(default=None, max_length=168)
+    preview_job_id: Id | None = None
 
 
 class Generate(Version):
+    preview_job_id: Id | None = None
+    draft_days: list[Day] | None = Field(default=None, max_length=7)
+    excluded_place_ids: list[Id] = Field(default_factory=list, max_length=168)
     scope: list[date] = Field(default_factory=list, max_length=7)
     activity_ids: list[Id] = Field(default_factory=list, max_length=24)
+
+
+class GuideRequest(Version):
+    scope: list[date] = Field(default_factory=list, max_length=7)
+    place_ids: list[Id] = Field(default_factory=list, max_length=24)
 
 
 class Confirm(Version):
@@ -133,6 +147,8 @@ class Confirm(Version):
     key: Id
     acknowledged: list[str] = Field(default_factory=list, max_length=200)
     replace: bool = False
+    acknowledge_all: bool = False
+    note: str = Field(default="", max_length=300)
 
 
 class Window(Input):
@@ -231,3 +247,60 @@ class TripListItem(TripView):
 class TripDetail(TripView):
     draft: SnapshotView | None
     formal: SnapshotView | None
+
+
+class ProposedActivity(Input):
+    """Unverified AI proposal. IDs are only accepted for user-specified places."""
+    id: Id | None = None
+    name: str = Field(min_length=1, max_length=120)
+    location_name: str = Field(default="", max_length=120)
+    city: str = Field(default="", max_length=40)
+    district: str = Field(default="", max_length=80)
+    activity_type: Literal["sightseeing", "meal", "rest", "transport", "free"] = "sightseeing"
+    suggested_start: Minute
+    suggested_end: Minute
+    preferred_duration_minutes: int = Field(ge=1, le=720)
+    minimum_duration_minutes: int = Field(ge=1, le=720)
+    # Untrusted model estimate; implausible values are diagnostic, never route facts.
+    estimated_transfer_from_previous_minutes: int | None = None
+    preferred_time_window: dict[Literal["start", "end"], Minute] | None = None
+    time_constraint_type: Literal["hard", "recommended", "flexible"] = "flexible"
+    experience_intent: str = Field(default="", max_length=200)
+    priority: Literal["high", "normal", "optional"] = "normal"
+    required: bool = False
+    reason: str = Field(default="", max_length=300)
+
+    @model_validator(mode="before")
+    @classmethod
+    def parse_clock(cls, data):
+        if isinstance(data, dict):
+            data = dict(data)
+            def minute(value):
+                if isinstance(value, str) and re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", value):
+                    hour, minutes = map(int, value.split(":"))
+                    return hour * 60 + minutes
+                return value
+            for key in ("suggested_start", "suggested_end"):
+                data[key] = minute(data.get(key))
+            if isinstance(data.get("preferred_time_window"), dict):
+                data["preferred_time_window"] = {key: minute(value) for key, value in data["preferred_time_window"].items()}
+        return data
+
+    @model_validator(mode="after")
+    def bounds(self):
+        # Range/order feasibility is checked per day, not by rejecting the whole proposal.
+        if self.preferred_time_window is not None and set(self.preferred_time_window) != {"start", "end"}:
+            raise ValueError("推荐时间窗无效")
+        return self
+
+
+class ProposedDay(Input):
+    date: date
+    theme: str = Field(min_length=1, max_length=100)
+    main_area: str = Field(default="", max_length=120)
+    reason: str = Field(default="", max_length=300)
+    activities: list[ProposedActivity] = Field(max_length=24)
+
+
+class ProposedPlan(Input):
+    days: list[ProposedDay] = Field(min_length=1, max_length=7)

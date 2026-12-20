@@ -1,0 +1,1455 @@
+{
+  "task_id": "4c8fd175-3571-46a3-82e1-d26c254babcd",
+  "plan": {
+    "days": [
+      {
+        "date": "2026-12-19",
+        "theme": "都江堰景区深度游览",
+        "main_area": "都江堰",
+        "reason": "都江堰景区为preferred选择且属自然风光，规模大、景点密集，安排全天深度体验。冬季水量较小但仍可感受古代水利工程的壮观。",
+        "activities": [
+          {
+            "id": null,
+            "name": "都江堰景区",
+            "location_name": "",
+            "city": "",
+            "district": "都江堰市",
+            "activity_type": "sightseeing",
+            "suggested_start": 570,
+            "suggested_end": 720,
+            "preferred_duration_minutes": 150,
+            "minimum_duration_minutes": 120,
+            "estimated_transfer_from_previous_minutes": 75,
+            "preferred_time_window": {
+              "start": 540,
+              "end": 750
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "上午先走离堆公园入口进入，经伏龙观俯瞰宝瓶口，沿安澜索桥过江至鱼嘴分水堤，近距离感受岷江分流与古人治水智慧",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "午餐",
+            "location_name": "",
+            "city": "",
+            "district": "都江堰市",
+            "activity_type": "meal",
+            "suggested_start": 735,
+            "suggested_end": 780,
+            "preferred_duration_minutes": 45,
+            "minimum_duration_minutes": 30,
+            "estimated_transfer_from_previous_minutes": 15,
+            "preferred_time_window": {
+              "start": 720,
+              "end": 810
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "在景区南门附近用餐，品尝都江堰特色尤兔头或青城山老腊肉",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "都江堰景区（下半段）",
+            "location_name": "",
+            "city": "",
+            "district": "都江堰市",
+            "activity_type": "sightseeing",
+            "suggested_start": 795,
+            "suggested_end": 990,
+            "preferred_duration_minutes": 195,
+            "minimum_duration_minutes": 150,
+            "estimated_transfer_from_previous_minutes": 15,
+            "preferred_time_window": {
+              "start": 780,
+              "end": 1020
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "下午沿飞沙堰、二王庙登高步道上行，俯瞰都江堰全貌与岷山谷地冬景；登玉垒阁远眺雪山轮廓，冬季天朗气清时可见千里雪原",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "晚餐",
+            "location_name": "",
+            "city": "",
+            "district": "都江堰市",
+            "activity_type": "meal",
+            "suggested_start": 1020,
+            "suggested_end": 1080,
+            "preferred_duration_minutes": 60,
+            "minimum_duration_minutes": 40,
+            "estimated_transfer_from_previous_minutes": 20,
+            "preferred_time_window": {
+              "start": 1020,
+              "end": 1140
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "返回市区晚餐",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "date": "2026-12-20",
+        "theme": "青城山前山道教文化与冬日山林",
+        "main_area": "青城山",
+        "reason": "青城山与都江堰地理相邻，是成都周边最经典的自然风光目的地，冬季幽静、游客少，适合packed节奏下继续远行探索。",
+        "activities": [
+          {
+            "id": null,
+            "name": "青城山前山",
+            "location_name": "",
+            "city": "",
+            "district": "都江堰市",
+            "activity_type": "sightseeing",
+            "suggested_start": 570,
+            "suggested_end": 750,
+            "preferred_duration_minutes": 180,
+            "minimum_duration_minutes": 150,
+            "estimated_transfer_from_previous_minutes": 40,
+            "preferred_time_window": {
+              "start": 540,
+              "end": 780
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "从山门沿石阶经建福宫、天然图画至月城湖，乘渡船后步道上山经朝阳洞、祖师殿至老君阁，沿途冬日松柏苍翠、雾气缭绕",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "午餐",
+            "location_name": "",
+            "city": "",
+            "district": "青城山镇",
+            "activity_type": "meal",
+            "suggested_start": 765,
+            "suggested_end": 810,
+            "preferred_duration_minutes": 45,
+            "minimum_duration_minutes": 30,
+            "estimated_transfer_from_previous_minutes": 15,
+            "preferred_time_window": {
+              "start": 750,
+              "end": 840
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "在山脚青城小镇用午餐，尝青城山白果炖鸡、贡茶",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "青城后山入口段徒步",
+            "location_name": "",
+            "city": "",
+            "district": "都江堰市",
+            "activity_type": "sightseeing",
+            "suggested_start": 840,
+            "suggested_end": 1020,
+            "preferred_duration_minutes": 180,
+            "minimum_duration_minutes": 120,
+            "estimated_transfer_from_previous_minutes": 20,
+            "preferred_time_window": {
+              "start": 810,
+              "end": 1050
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "转往青城后山方向，沿味江河谷步道徒步，冬季溪流结冰形成冰瀑景观，穿越林间栈道感受原始幽深，体力有限可走至翠映湖折返",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "晚餐",
+            "location_name": "",
+            "city": "",
+            "district": "都江堰市",
+            "activity_type": "meal",
+            "suggested_start": 1050,
+            "suggested_end": 1110,
+            "preferred_duration_minutes": 60,
+            "minimum_duration_minutes": 40,
+            "estimated_transfer_from_previous_minutes": 30,
+            "preferred_time_window": {
+              "start": 1050,
+              "end": 1170
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "返回都江堰市区晚餐后休息",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "date": "2026-12-21",
+        "theme": "大熊猫基地晨观熊猫 + 文殊院寻幽",
+        "main_area": "成华区 / 青羊区",
+        "reason": "熊猫基地早晨熊猫最活跃，上午优先前往；下午回到市区探访文殊院，体验禅意园林与冬日清幽。",
+        "activities": [
+          {
+            "id": null,
+            "name": "成都大熊猫繁育研究基地",
+            "location_name": "",
+            "city": "",
+            "district": "成华区",
+            "activity_type": "sightseeing",
+            "suggested_start": 540,
+            "suggested_end": 720,
+            "preferred_duration_minutes": 180,
+            "minimum_duration_minutes": 120,
+            "estimated_transfer_from_previous_minutes": 45,
+            "preferred_time_window": {
+              "start": 510,
+              "end": 600
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "开园即入，直奔月亮产房和幼年园区观看幼崽活动，再沿主路经太阳产房、天鹅湖到大熊猫别墅区，冬季熊猫室内进食时间较长需耐心等候",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "午餐",
+            "location_name": "",
+            "city": "",
+            "district": "成华区",
+            "activity_type": "meal",
+            "suggested_start": 750,
+            "suggested_end": 810,
+            "preferred_duration_minutes": 60,
+            "minimum_duration_minutes": 40,
+            "estimated_transfer_from_previous_minutes": 20,
+            "preferred_time_window": {
+              "start": 735,
+              "end": 840
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "返回市区午餐",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "文殊院",
+            "location_name": "",
+            "city": "",
+            "district": "青羊区",
+            "activity_type": "sightseeing",
+            "suggested_start": 840,
+            "suggested_end": 960,
+            "preferred_duration_minutes": 120,
+            "minimum_duration_minutes": 60,
+            "estimated_transfer_from_previous_minutes": 20,
+            "preferred_time_window": {
+              "start": 810,
+              "end": 1020
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "参观川西佛教丛林，欣赏殿宇建筑与藏经楼文物，在香园茶社品盖碗茶感受禅意午后",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "晚餐",
+            "location_name": "",
+            "city": "",
+            "district": "青羊区",
+            "activity_type": "meal",
+            "suggested_start": 990,
+            "suggested_end": 1050,
+            "preferred_duration_minutes": 60,
+            "minimum_duration_minutes": 40,
+            "estimated_transfer_from_previous_minutes": 10,
+            "preferred_time_window": {
+              "start": 990,
+              "end": 1140
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "文殊院周边素食街品尝素斋或回民区小吃",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "date": "2026-12-22",
+        "theme": "宽窄巷子慢游 + 人民公园鹤鸣茶社",
+        "main_area": "青羊区",
+        "reason": "两个preferred选择地理位置相近，同日安排高效且不赶场；人民公园冬日茶社氛围独特，配合宽窄巷子街区漫步形成完整的城市文化半日游。",
+        "activities": [
+          {
+            "id": null,
+            "name": "宽窄巷子",
+            "location_name": "",
+            "city": "",
+            "district": "青羊区",
+            "activity_type": "sightseeing",
+            "suggested_start": 540,
+            "suggested_end": 690,
+            "preferred_duration_minutes": 150,
+            "minimum_duration_minutes": 90,
+            "estimated_transfer_from_previous_minutes": 15,
+            "preferred_time_window": {
+              "start": 540,
+              "end": 720
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "清晨人少时分漫步宽巷子、窄巷子、井巷子三条清代街区，细看砖瓦门头与四合院落，冬日枯枝配灰墙别有韵味",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "午餐",
+            "location_name": "",
+            "city": "",
+            "district": "青羊区",
+            "activity_type": "meal",
+            "suggested_start": 705,
+            "suggested_end": 765,
+            "preferred_duration_minutes": 60,
+            "minimum_duration_minutes": 40,
+            "estimated_transfer_from_previous_minutes": 5,
+            "preferred_time_window": {
+              "start": 690,
+              "end": 810
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "在宽窄巷子周边或奎星楼街品尝成都小吃",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "人民公园",
+            "location_name": "",
+            "city": "",
+            "district": "青羊区",
+            "activity_type": "sightseeing",
+            "suggested_start": 795,
+            "suggested_end": 990,
+            "preferred_duration_minutes": 195,
+            "minimum_duration_minutes": 90,
+            "estimated_transfer_from_previous_minutes": 10,
+            "preferred_time_window": {
+              "start": 780,
+              "end": 1020
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "步行至人民公园，在鹤鸣茶社竹椅上坐下品盖碗茶、掏耳朵体验成都市井生活；沿湖区散步看冬日腊梅初绽，参观辛亥秋保路死事纪念碑",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "晚餐",
+            "location_name": "",
+            "city": "",
+            "district": "青羊区",
+            "activity_type": "meal",
+            "suggested_start": 1020,
+            "suggested_end": 1110,
+            "preferred_duration_minutes": 90,
+            "minimum_duration_minutes": 45,
+            "estimated_transfer_from_previous_minutes": 10,
+            "preferred_time_window": {
+              "start": 1020,
+              "end": 1170
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "在人民公园附近或通惠门一带晚餐",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "date": "2026-12-23",
+        "theme": "崇元岗山间 hike + 街子古镇",
+        "main_area": "崇州市",
+        "reason": "packed节奏下拓展成都近郊自然风光版图，崇州鸡冠山麓的街子古镇背靠凤栖山，冬日古镇清静且有山野徒步价值。",
+        "activities": [
+          {
+            "id": null,
+            "name": "街子古镇",
+            "location_name": "",
+            "city": "",
+            "district": "崇州市",
+            "activity_type": "sightseeing",
+            "suggested_start": 600,
+            "suggested_end": 720,
+            "preferred_duration_minutes": 120,
+            "minimum_duration_minutes": 90,
+            "estimated_transfer_from_previous_minutes": 75,
+            "preferred_time_window": {
+              "start": 570,
+              "end": 750
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "逛康道、字库塔、御农榨等古迹，感受凤栖山下千年水码头古镇的冬日烟火气",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "午餐",
+            "location_name": "",
+            "city": "",
+            "district": "崇州市",
+            "activity_type": "meal",
+            "suggested_start": 735,
+            "suggested_end": 780,
+            "preferred_duration_minutes": 45,
+            "minimum_duration_minutes": 30,
+            "estimated_transfer_from_previous_minutes": 5,
+            "preferred_time_window": {
+              "start": 720,
+              "end": 810
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "古镇内品尝麻饼、冻糕等崇州特色",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "凤栖山登山步道",
+            "location_name": "",
+            "city": "",
+            "district": "崇州市",
+            "activity_type": "sightseeing",
+            "suggested_start": 810,
+            "suggested_end": 990,
+            "preferred_duration_minutes": 180,
+            "minimum_duration_minutes": 120,
+            "estimated_transfer_from_previous_minutes": 10,
+            "preferred_time_window": {
+              "start": 780,
+              "end": 1020
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "从古镇后方步道登山，冬日山林层林尽染尾声，登顶可俯瞰崇州平原与远处雪山天际线",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "晚餐",
+            "location_name": "",
+            "city": "",
+            "district": "崇州市",
+            "activity_type": "meal",
+            "suggested_start": 1020,
+            "suggested_end": 1080,
+            "preferred_duration_minutes": 60,
+            "minimum_duration_minutes": 40,
+            "estimated_transfer_from_previous_minutes": 15,
+            "preferred_time_window": {
+              "start": 1020,
+              "end": 1140
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "古镇晚餐后返回成都市区",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "date": "2026-12-24",
+        "theme": "龙泉山观景 + 洛带古镇客家风情",
+        "main_area": "龙泉驿区",
+        "reason": "龙泉山是成都东面天然观景台，冬日空气通透可远眺全城；山脚洛带古镇是全国罕见客家聚落，自然与人文结合丰富packed日程。",
+        "activities": [
+          {
+            "id": null,
+            "name": "龙泉山城市森林公园",
+            "location_name": "",
+            "city": "",
+            "district": "龙泉驿区",
+            "activity_type": "sightseeing",
+            "suggested_start": 570,
+            "suggested_end": 720,
+            "preferred_duration_minutes": 150,
+            "minimum_duration_minutes": 90,
+            "estimated_transfer_from_previous_minutes": 50,
+            "preferred_time_window": {
+              "start": 540,
+              "end": 750
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "沿山脊步道徒步，冬季能见度较高时可俯瞰成都平原全景与龙泉湖，丹景台观景平台视野开阔",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "午餐",
+            "location_name": "",
+            "city": "",
+            "district": "龙泉驿区",
+            "activity_type": "meal",
+            "suggested_start": 750,
+            "suggested_end": 810,
+            "preferred_duration_minutes": 60,
+            "minimum_duration_minutes": 40,
+            "estimated_transfer_from_previous_minutes": 15,
+            "preferred_time_window": {
+              "start": 735,
+              "end": 840
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "下山前往洛带古镇方向用餐",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "洛带古镇",
+            "location_name": "",
+            "city": "",
+            "district": "龙泉驿区",
+            "activity_type": "sightseeing",
+            "suggested_start": 840,
+            "suggested_end": 1020,
+            "preferred_duration_minutes": 180,
+            "minimum_duration_minutes": 120,
+            "estimated_transfer_from_previous_minutes": 15,
+            "preferred_time_window": {
+              "start": 810,
+              "end": 1050
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "游览广东会馆、湖广会馆、江西会馆等客家会馆建筑群，穿行五凤棚老街感受客家文化，品尝油烫鹅、天鹅蛋等传统小吃",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "晚餐",
+            "location_name": "",
+            "city": "",
+            "district": "龙泉驿区",
+            "activity_type": "meal",
+            "suggested_start": 1035,
+            "suggested_end": 1095,
+            "preferred_duration_minutes": 60,
+            "minimum_duration_minutes": 40,
+            "estimated_transfer_from_previous_minutes": 5,
+            "preferred_time_window": {
+              "start": 1020,
+              "end": 1140
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "洛带古镇内晚餐后返回市区",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "date": "2026-12-25",
+        "theme": "浣花溪公园 + 杜甫草堂诗意收官",
+        "main_area": "青羊区",
+        "reason": "末日以冬日湿地与诗圣故居收尾，浣花溪公园冬季水面薄雾与残荷别有画意，杜甫草堂博物馆兼具人文与自然园林之美，为旅程画上宁静句号。",
+        "activities": [
+          {
+            "id": null,
+            "name": "杜甫草堂",
+            "location_name": "",
+            "city": "",
+            "district": "青羊区",
+            "activity_type": "sightseeing",
+            "suggested_start": 540,
+            "suggested_end": 690,
+            "preferred_duration_minutes": 150,
+            "minimum_duration_minutes": 90,
+            "estimated_transfer_from_previous_minutes": 15,
+            "preferred_time_window": {
+              "start": 540,
+              "end": 720
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "漫步茅屋故居、诗史堂、工部祠与大廨书院，冬日竹林幽径配红墙绿瓦，在盆景园和漫樱花园感受园林冬趣",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "午餐",
+            "location_name": "",
+            "city": "",
+            "district": "青羊区",
+            "activity_type": "meal",
+            "suggested_start": 705,
+            "suggested_end": 765,
+            "preferred_duration_minutes": 60,
+            "minimum_duration_minutes": 40,
+            "estimated_transfer_from_previous_minutes": 10,
+            "preferred_time_window": {
+              "start": 690,
+              "end": 810
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "草堂周边或琴台路一带用餐",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "浣花溪公园",
+            "location_name": "",
+            "city": "",
+            "district": "青羊区",
+            "activity_type": "sightseeing",
+            "suggested_start": 795,
+            "suggested_end": 930,
+            "preferred_duration_minutes": 135,
+            "minimum_duration_minutes": 60,
+            "estimated_transfer_from_previous_minutes": 5,
+            "preferred_time_window": {
+              "start": 780,
+              "end": 960
+            },
+            "time_constraint_type": "flexible",
+            "experience_intent": "紧邻草堂南门外，沿溪步道漫步看冬日湿地水禽，诗歌雕塑群点缀林间，为整趟旅程提供轻松的自然收尾",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          },
+          {
+            "id": null,
+            "name": "晚餐",
+            "location_name": "",
+            "city": "",
+            "district": "青羊区",
+            "activity_type": "meal",
+            "suggested_start": 960,
+            "suggested_end": 1050,
+            "preferred_duration_minutes": 90,
+            "minimum_duration_minutes": 45,
+            "estimated_transfer_from_previous_minutes": 10,
+            "preferred_time_window": {
+              "start": 960,
+              "end": 1140
+            },
+            "time_constraint_type": "recommended",
+            "experience_intent": "最后一顿成都晚餐，可选火锅告别之旅",
+            "priority": "normal",
+            "required": false,
+            "reason": ""
+          }
+        ]
+      }
+    ]
+  },
+  "poi_responses": {
+    "kuanzhai": [
+      {
+        "poi_id": "B001C7YCM4",
+        "name": "宽窄巷子景区",
+        "coordinates": [
+          104.053307,
+          30.663869
+        ],
+        "city": "成都",
+        "district": "青羊区",
+        "address": "少城街道金河路口宽窄巷子",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "购物服务;特色商业街;特色商业街|风景名胜;风景名胜相关;旅游景点",
+        "typecode": "061000|110000",
+        "parent_poi": "",
+        "child_pois": [
+          "B001C92KGW",
+          "B0GK47QLKA",
+          "B0HK5HLP1Y",
+          "B0KDOSP5U4"
+        ],
+        "business": {
+          "opentime_today": "24小时营业",
+          "keytag": "特色街区",
+          "rating": "4.8",
+          "business_area": "长顺街",
+          "alias": "宽窄巷子特色商业街",
+          "tel": "028-86259233",
+          "rectag": "老成都最美街道",
+          "opentime_week": "周一，周三至周日 00:00-24:00"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "BV10536811",
+        "name": "宽窄巷子(地铁站)",
+        "coordinates": [
+          104.050679,
+          30.665381
+        ],
+        "city": "成都",
+        "district": "青羊区",
+        "address": "4号线",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "交通设施服务;地铁站;地铁站",
+        "typecode": "150500",
+        "parent_poi": "",
+        "child_pois": [
+          "BX10020341",
+          "BX10020871"
+        ],
+        "business": {
+          "keytag": "地铁站",
+          "tel": "028-61638000",
+          "rectag": "地铁站"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0FFHHHXGE",
+        "name": "宽窄巷子步行街",
+        "coordinates": [
+          104.053517,
+          30.663448
+        ],
+        "city": "成都",
+        "district": "青羊区",
+        "address": "金河路口宽窄巷子景区(宽窄巷子地铁站B口步行320米)",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "购物服务;特色商业街;步行街|地名地址信息;交通地名;道路名",
+        "typecode": "061001|190301",
+        "parent_poi": "B001C7YCM4",
+        "child_pois": [],
+        "business": {
+          "opentime_today": "10:00-22:00",
+          "keytag": "特色商业街",
+          "rating": "4.7",
+          "business_area": "长顺街",
+          "tel": "028-86154758",
+          "rectag": "特色商业街",
+          "opentime_week": "周一至周日 10:00-22:00"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0FFGNEU63",
+        "name": "成都宽窄巷子城际酒店(旗舰店)",
+        "coordinates": [
+          104.054098,
+          30.66716
+        ],
+        "city": "成都",
+        "district": "青羊区",
+        "address": "小通巷1号",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "住宿服务;宾馆酒店;宾馆酒店",
+        "typecode": "100100",
+        "parent_poi": "",
+        "child_pois": [],
+        "business": {
+          "keytag": "豪华型",
+          "rating": "4.7",
+          "business_area": "长顺街",
+          "tel": "028-88901999,0",
+          "rectag": "豪华型"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0LKVS4GXE",
+        "name": "窄巷子",
+        "coordinates": [
+          104.05503,
+          30.662725
+        ],
+        "city": "成都",
+        "district": "青羊区",
+        "address": "宽窄巷子宽巷子3号(人民公园地铁站D口步行420米)",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "餐饮服务;餐饮相关场所;餐饮相关",
+        "typecode": "050000",
+        "parent_poi": "B001C7YCM4",
+        "child_pois": [],
+        "business": {
+          "keytag": "古镇",
+          "rating": "4.0",
+          "business_area": "长顺街",
+          "rectag": "古镇"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0L2J56OCO",
+        "name": "宽窄巷子·宽厂",
+        "coordinates": [
+          104.055147,
+          30.66325
+        ],
+        "city": "成都",
+        "district": "青羊区",
+        "address": "宽巷子1(宽窄巷子地铁站B口步行440米)",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "风景名胜;风景名胜;风景名胜",
+        "typecode": "110200",
+        "parent_poi": "B001C7YCM4",
+        "child_pois": [],
+        "business": {
+          "opentime_today": "09:00-22:00",
+          "keytag": "风景名胜,风景名胜,风景名胜",
+          "rating": "4.1",
+          "business_area": "长顺街",
+          "alias": "宽窄巷子景区-宽一府|宽窄巷子景区-宽巷子1号院",
+          "opentime_week": "周一至周日 09:00-22:00"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B001C8UBZO",
+        "name": "宽窄巷子东广场",
+        "coordinates": [
+          104.055681,
+          30.663117
+        ],
+        "city": "成都",
+        "district": "青羊区",
+        "address": "长顺上街116号(人民公园地铁站D口步行470米)",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "风景名胜;公园广场;城市广场",
+        "typecode": "110105",
+        "parent_poi": "B001C7YCM4",
+        "child_pois": [],
+        "business": {
+          "opentime_today": "10:00-20:00",
+          "keytag": "广场",
+          "rating": "4.6",
+          "business_area": "长顺街",
+          "rectag": "广场",
+          "opentime_week": "周一至周日 10:00-20:00"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B001C92KGW",
+        "name": "宽窄巷子景区西门地下停车场",
+        "coordinates": [
+          104.052624,
+          30.663598
+        ],
+        "city": "成都",
+        "district": "青羊区",
+        "address": "宽窄巷子景区(宽窄巷子地铁站B口步行230米)",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "交通设施服务;停车场;公共停车场",
+        "typecode": "150904",
+        "parent_poi": "B001C7YCM4",
+        "child_pois": [],
+        "business": {
+          "opentime_today": "07:00-18:00",
+          "keytag": "地下停车场",
+          "business_area": "长顺街",
+          "rectag": "地下停车场",
+          "parking_type": "地下",
+          "opentime_week": "周一至周日 07:00-18:00"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0FFHXLNMY",
+        "name": "宽窄巷子(B口)",
+        "coordinates": [
+          104.051291,
+          30.664859
+        ],
+        "city": "成都",
+        "district": "青羊区",
+        "address": "民生里与下同仁路交叉口西20米(宽窄巷子地铁站B口旁)",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "餐饮服务;餐饮相关场所;餐饮相关",
+        "typecode": "050000",
+        "parent_poi": "B001C7YCM4",
+        "child_pois": [],
+        "business": {
+          "keytag": "地铁站出入口",
+          "rating": "4.3",
+          "business_area": "长顺街",
+          "rectag": "地铁站出入口"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0FFMFZMDC",
+        "name": "成都宽窄巷子亚朵酒店",
+        "coordinates": [
+          104.0574,
+          30.660901
+        ],
+        "city": "成都",
+        "district": "青羊区",
+        "address": "东胜街39号(人民公园地铁站D口步行240米)",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "住宿服务;宾馆酒店;宾馆酒店",
+        "typecode": "100100",
+        "parent_poi": "",
+        "child_pois": [],
+        "business": {
+          "keytag": "商务酒店",
+          "rating": "4.7",
+          "business_area": "长顺街",
+          "tel": "028-87655888",
+          "rectag": "商务酒店"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0KDOSP5U4",
+        "name": "宽窄巷子景区服务中心",
+        "coordinates": [
+          104.055913,
+          30.662952
+        ],
+        "city": "成都",
+        "district": "青羊区",
+        "address": "宽巷子27号(人民公园地铁站D口步行440米)",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "生活服务;信息咨询中心;服务中心",
+        "typecode": "070201",
+        "parent_poi": "B001C7YCM4",
+        "child_pois": [],
+        "business": {
+          "opentime_today": "09:00-22:00",
+          "keytag": "生活服务,信息咨询中心,服务中心",
+          "rating": "4.6",
+          "business_area": "长顺街",
+          "tel": "028-86124258",
+          "opentime_week": "周一至周日 09:00-22:00"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0KAYK0W7N",
+        "name": "成都宽窄巷子璞石酒店",
+        "coordinates": [
+          104.045245,
+          30.662996
+        ],
+        "city": "成都",
+        "district": "青羊区",
+        "address": "十二桥路2号附18号(通惠门地铁站E口步行300米)",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "住宿服务;宾馆酒店;宾馆酒店",
+        "typecode": "100100",
+        "parent_poi": "",
+        "child_pois": [
+          "B0LUBC3E48"
+        ],
+        "business": {
+          "keytag": "商务酒店",
+          "rating": "4.8",
+          "business_area": "小南街",
+          "tel": "028-81187888",
+          "rectag": "商务酒店"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0IU1X7309",
+        "name": "成都宽窄巷子希尔顿花园酒店",
+        "coordinates": [
+          104.04655,
+          30.665079
+        ],
+        "city": "成都",
+        "district": "金牛区",
+        "address": "西安南路63号(宽窄巷子地铁站D口步行350米)",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "住宿服务;宾馆酒店;宾馆酒店",
+        "typecode": "100100",
+        "parent_poi": "B001C7X8Y5",
+        "child_pois": [],
+        "business": {
+          "keytag": "高档型",
+          "rating": "4.8",
+          "business_area": "长顺街",
+          "tel": "028-62227666",
+          "rectag": "高档型"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0H33HREBH",
+        "name": "莲花子(宽窄巷子景区店)",
+        "coordinates": [
+          104.054779,
+          30.663587
+        ],
+        "city": "成都",
+        "district": "青羊区",
+        "address": "宽窄巷子宽巷子8号(宽窄巷子地铁站B口步行390米)",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "购物服务;购物相关场所;购物相关场所",
+        "typecode": "060000",
+        "parent_poi": "B001C7YCM4",
+        "child_pois": [],
+        "business": {
+          "opentime_today": "09:00-22:30",
+          "keytag": "购物服务,购物相关场所,购物相关场所",
+          "rating": "3.5",
+          "business_area": "长顺街",
+          "tel": "[PHONE]",
+          "opentime_week": "周一至周日 09:00-22:30"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0K12CD4L9",
+        "name": "宽窄巷子小吃",
+        "coordinates": [
+          104.053575,
+          30.663675
+        ],
+        "city": "成都",
+        "district": "青羊区",
+        "address": "宽窄巷子景区(宽窄巷子地铁站B口步行300米)",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "餐饮服务;中餐厅;中餐厅",
+        "typecode": "050100",
+        "parent_poi": "B001C7YCM4",
+        "child_pois": [],
+        "business": {
+          "opentime_today": "24小时营业",
+          "cost": "76.00",
+          "keytag": "小吃快餐",
+          "rating": "4.0",
+          "business_area": "长顺街",
+          "rectag": "小吃快餐",
+          "opentime_week": "周一至周日 00:00-24:00"
+        },
+        "business_status": "unknown"
+      }
+    ],
+    "qingcheng": [
+      {
+        "poi_id": "B001C06ESL",
+        "name": "青城山景区",
+        "coordinates": [
+          103.563817,
+          30.9044
+        ],
+        "city": "成都",
+        "district": "都江堰市",
+        "address": "青城山镇青城山路168号",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "风景名胜;风景名胜;世界遗产",
+        "typecode": "110201",
+        "parent_poi": "",
+        "child_pois": [
+          "B0KAJUV0LJ",
+          "B0H2VCVHC5",
+          "B0FFI8X2TF",
+          "B0FFFQ20DZ",
+          "B0FFFQ2060"
+        ],
+        "business": {
+          "keytag": "5A景区",
+          "rating": "4.7",
+          "tel": "028-87111907",
+          "rectag": "古老道教的发源地",
+          "opentime_week": "11月1日-次年3月31日:08:30-17:00(16:30分停售当日票)"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0FFI8X2TF",
+        "name": "青城山景区前山售票处",
+        "coordinates": [
+          103.574547,
+          30.895651
+        ],
+        "city": "成都",
+        "district": "都江堰市",
+        "address": "青城山镇",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "生活服务;售票处;公园景点售票处",
+        "typecode": "070306",
+        "parent_poi": "B001C06ESL",
+        "child_pois": [],
+        "business": {
+          "opentime_today": "08:30-17:30",
+          "keytag": "售票处",
+          "rectag": "售票处",
+          "opentime_week": "周一至周日 08:30-17:30"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B001C8SBIF",
+        "name": "青城山青城前山",
+        "coordinates": [
+          103.57292,
+          30.897272
+        ],
+        "city": "成都",
+        "district": "都江堰市",
+        "address": "青城山内",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "风景名胜;风景名胜相关;旅游景点",
+        "typecode": "110000",
+        "parent_poi": "B001C06ESL",
+        "child_pois": [
+          "B0JDUKJB1S"
+        ],
+        "business": {
+          "keytag": "名山大川",
+          "rating": "4.7",
+          "tel": "028-87111907",
+          "rectag": "名山大川",
+          "opentime_week": "4月至10月 08:00-17:30；1月至3月,11月至12月 08:30-17:00"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0FFFZISQA",
+        "name": "青城山前山景区原石滩酒店(青城山高铁站店)",
+        "coordinates": [
+          103.604547,
+          30.888827
+        ],
+        "city": "成都",
+        "district": "都江堰市",
+        "address": "青城山镇东软大道5号",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "住宿服务;宾馆酒店;宾馆酒店",
+        "typecode": "100100",
+        "parent_poi": "",
+        "child_pois": [
+          "B0I6A736AM"
+        ],
+        "business": {
+          "keytag": "高档型",
+          "rating": "4.7",
+          "tel": "028-87132999",
+          "rectag": "高档型"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0HRVR0TPO",
+        "name": "青城山前山景区观光车售票处",
+        "coordinates": [
+          103.605164,
+          30.892486
+        ],
+        "city": "成都",
+        "district": "都江堰市",
+        "address": "",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "生活服务;售票处;售票处",
+        "typecode": "070300",
+        "parent_poi": "B001C06ESL",
+        "child_pois": [],
+        "business": {
+          "opentime_today": "24小时营业",
+          "keytag": "售票处",
+          "rectag": "售票处",
+          "opentime_week": "周一至周日 00:00-24:00"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0FFFA7VE3",
+        "name": "青城山索道",
+        "coordinates": [
+          103.569567,
+          30.902718
+        ],
+        "city": "成都",
+        "district": "都江堰市",
+        "address": "青城山镇青城山路168号青城山景区内(东侧)",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "风景名胜;风景名胜;风景名胜",
+        "typecode": "110200",
+        "parent_poi": "B001C06ESL",
+        "child_pois": [],
+        "business": {
+          "opentime_today": "08:00-17:00",
+          "keytag": "风景名胜,风景名胜,风景名胜",
+          "rating": "4.3",
+          "tel": "028-87288458",
+          "opentime_week": "周一至周日 08:00-17:00"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0JDUKJB1S",
+        "name": "青城前山景区售票处",
+        "coordinates": [
+          103.572711,
+          30.89715
+        ],
+        "city": "成都",
+        "district": "都江堰市",
+        "address": "道青源(青城山店)西南侧",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "生活服务;售票处;公园景点售票处",
+        "typecode": "070306",
+        "parent_poi": "B001C8SBIF",
+        "child_pois": [],
+        "business": {
+          "opentime_today": "08:00-17:30",
+          "keytag": "售票处",
+          "rectag": "售票处",
+          "opentime_week": "周一至周日 08:00-17:30"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0FFHNQZKE",
+        "name": "青城山前山景区观光车",
+        "coordinates": [
+          103.605132,
+          30.892467
+        ],
+        "city": "成都",
+        "district": "都江堰市",
+        "address": "青城山镇青城山路168号青城山景区",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "风景名胜;风景名胜;风景名胜",
+        "typecode": "110200",
+        "parent_poi": "B001C06ESL",
+        "child_pois": [],
+        "business": {
+          "keytag": "摆渡车",
+          "rating": "4.5",
+          "tel": "028-87111907",
+          "rectag": "摆渡车"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0FFHMFDAU",
+        "name": "青城前山-观光车上客处",
+        "coordinates": [
+          103.574611,
+          30.895722
+        ],
+        "city": "成都",
+        "district": "都江堰市",
+        "address": "青城山镇青城山路168号青城山景区(东南角)",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "风景名胜;风景名胜相关;旅游景点",
+        "typecode": "110000",
+        "parent_poi": "B001C06ESL",
+        "child_pois": [],
+        "business": {
+          "keytag": "游览车乘车点",
+          "rating": "4.1",
+          "tel": "028-87111907",
+          "rectag": "游览车乘车点",
+          "opentime_week": "4月至10月 08:00-17:30 最晚进入17:30；1月至3月,11月至12月 08:30-17:00 最晚进入17:00, 具体开放时间以现场公示为准"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0FFHNQRVE",
+        "name": "青城前山-大赤天宫",
+        "coordinates": [
+          103.56166,
+          30.908599
+        ],
+        "city": "成都",
+        "district": "都江堰市",
+        "address": "青城山",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "风景名胜;风景名胜相关;旅游景点",
+        "typecode": "110000",
+        "parent_poi": "B001C06ESL",
+        "child_pois": [],
+        "business": {
+          "keytag": "文物古迹",
+          "rating": "3.7",
+          "tel": "028-87111907",
+          "rectag": "文物古迹",
+          "opentime_week": "1月至3月,11月至12月 周一至周日 08:30-17:00 16:30停止售票；4月至10月 周一至周日 08:00-17:30 17:00停止售票"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0LDO7139Z",
+        "name": "青城前山景区-休息亭",
+        "coordinates": [
+          103.582975,
+          30.895025
+        ],
+        "city": "成都",
+        "district": "都江堰市",
+        "address": "青城山青城前山内(东侧)",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "生活服务;生活服务场所;生活服务场所",
+        "typecode": "070000",
+        "parent_poi": "B001C8SBIF",
+        "child_pois": [],
+        "business": {
+          "opentime_today": "08:00-17:30",
+          "keytag": "景点附属设施",
+          "rating": "3.3",
+          "rectag": "景点附属设施",
+          "opentime_week": "周一至周日 08:00-17:30"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0FFJSSJ0Z",
+        "name": "青城山筑梦青城(青城山前山景区店)",
+        "coordinates": [
+          103.594332,
+          30.877998
+        ],
+        "city": "成都",
+        "district": "都江堰市",
+        "address": "青城山镇桃花社区问道巷25-27号",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "住宿服务;宾馆酒店;宾馆酒店",
+        "typecode": "100100",
+        "parent_poi": "",
+        "child_pois": [],
+        "business": {
+          "keytag": "度假酒店",
+          "rating": "4.3",
+          "business_area": "青城山房",
+          "tel": "[PHONE]",
+          "rectag": "度假酒店"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0IRX4Z35X",
+        "name": "青城山青山伴居(青城山前山店)",
+        "coordinates": [
+          103.596775,
+          30.903325
+        ],
+        "city": "成都",
+        "district": "都江堰市",
+        "address": "青城山镇青城社区14组青雨一巷41号",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "住宿服务;旅馆招待所;旅馆招待所",
+        "typecode": "100200",
+        "parent_poi": "",
+        "child_pois": [],
+        "business": {
+          "keytag": "经济型",
+          "rating": "4.4",
+          "tel": "[PHONE]",
+          "rectag": "经济型"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0FFKR07NE",
+        "name": "青城山前山旅游观光车停放处",
+        "coordinates": [
+          103.574982,
+          30.89564
+        ],
+        "city": "成都",
+        "district": "都江堰市",
+        "address": "青城前山景区-观光车终点站东侧",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "交通设施服务;停车场;专用停车场",
+        "typecode": "150905",
+        "parent_poi": "B001C06ESL",
+        "child_pois": [],
+        "business": {
+          "keytag": "地面停车场",
+          "rectag": "地面停车场",
+          "parking_type": "地面"
+        },
+        "business_status": "unknown"
+      },
+      {
+        "poi_id": "B0FFFQ1ZBN",
+        "name": "青城前山P2停车点",
+        "coordinates": [
+          103.606813,
+          30.894569
+        ],
+        "city": "成都",
+        "district": "都江堰市",
+        "address": "106省道青城山站",
+        "source": "amap",
+        "freshness": "online",
+        "poi_type": "交通设施服务;停车场;公共停车场",
+        "typecode": "150904",
+        "parent_poi": "B001C93HJG",
+        "child_pois": [],
+        "business": {
+          "opentime_today": "24小时营业",
+          "keytag": "地面停车场",
+          "rectag": "地面停车场",
+          "parking_type": "地面",
+          "opentime_week": "周一至周日 00:00-24:00"
+        },
+        "business_status": "unknown"
+      }
+    ]
+  }
+}

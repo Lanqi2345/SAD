@@ -1,5 +1,7 @@
 # TripWise System Design Report
 
+> 2026-12-19运行架构修订：以下双来源RAG/候选白名单/自动攻略章节属于历史设计。当前ADR-01采用AI自主规划、逐日事实验证和有限集中修复；ADR-02改为结构化证据保留与按需网络补充，本地向量检索退出生成链路。当前实现、API增量与验收边界见[AI自主规划重构说明](AI自主规划重构-20261219.md)。
+
 **Project Name:** TripWise—Intelligent Travel Itinerary Planning and Guide Generation System  
 
 **Project Team:** course project 5  

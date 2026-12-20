@@ -130,7 +130,7 @@ def test_tavily_discovery_requires_original_quote_and_source(monkeypatch):
                               {"name":"虚构馆","source":"https://example.test/a","quote":"原文不存在的内容"}]}
     async def run():
         async with httpx.AsyncClient(transport=httpx.MockTransport(lambda request: httpx.Response(
-                200,json={"results":[{"url":"https://example.test/a","raw_content":"甲馆建议游览时长：40分钟。"}]}))) as client:
+                200,json={"results":[{"url":"https://example.test/a","raw_content":"杭州甲馆建议游览时长：40分钟。"}]}))) as client:
             result, notice = await discover(client, AI(), inputs(), ["知识不足"])
         assert notice is None and len(result) == 1
         assert result[0]["visit_advice"]["suggested_stay"] == 40
@@ -184,14 +184,15 @@ def test_ai_framework_is_before_concrete_planning_and_uses_verified_ids():
             calls.append(purpose)
             if purpose == "framework":
                 return {"days":[{"date":str(trip.first),"theme":"馆藏与城市漫步","area":"城区",
-                                  "core_ids":["p0"],"reason":"符合文化兴趣"}]}
+                                  "core_ids":["p0", "p1"],"activities":[{"id":"p0","start":540,"end":720}, {"id":"p1","start":840,"end":960}],"reason":"符合文化兴趣"}]}
             return {"days":[{"date":str(trip.first),"activities":[{"id":"p0","start":600,"end":750}]}]}
     async def run():
         frame, notice = await design(AI(), trip, records, [], [])
         result, report = await generate(Map(), AI(), trip, records, opening(trip,records),
                                        [], [], [], hits, framework=frame)
         assert result and notice is None
-        assert calls[0] == "framework" and "planning" in calls
+        assert calls == ["framework"]
+        assert report["generation_mode"] == "ai_plan"
     asyncio.run(run())
 
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { routeText, trafficIssueCodes, routeTone } from '../utils/itinerary'
 import { computed, ref, watch } from 'vue'
 import { api } from '../api'
 import { type Day, type Document, type Report } from '../types'
@@ -21,6 +22,13 @@ function routeAfter(index:number) {
   const first=stops.value[index], next=stops.value[index+1]
   return first && next ? props.report?.routes[`${props.day?.date}/${first.id}/${next.id}`] : undefined
 }
+function legWarning(index:number) {
+  const next=stops.value[index+1]
+  if(!next)return undefined
+  const issues=props.report?.issues.filter(i=>i.date===props.day?.date&&i.place_id===next.id&&trafficIssueCodes.has(i.code))??[]
+  const issue=issues.find(i=>i.severity==='error')??issues.find(i=>i.code==='long_transfer')
+  return issue?{severity:issue.severity,text:issue.code==='travel'?'交通间隔不足，请调整两站时间':issue.code==='long_transfer'?'路程较长，请预留充足时间':'请检查本段交通安排'}:undefined
+}
 </script>
 
 <template>
@@ -32,6 +40,6 @@ function routeAfter(index:number) {
         <p>{{ doc.content }}</p>
         <a v-if="/^https:\/\//.test(doc.source)" :href="doc.source" rel="noopener noreferrer" target="_blank">查看资料来源</a>
       </details>
-      <p class="activity-next" v-if="routeAfter(stops.findIndex(item=>item.id===stop.id))">下一站 {{ name(stops[stops.findIndex(item=>item.id===stop.id)+1].id) }} · 高德{{ routeAfter(stops.findIndex(item=>item.id===stop.id))?.mode==='walking' ? '步行' : '' }}预计 {{ routeAfter(stops.findIndex(item=>item.id===stop.id))?.minutes }} 分钟</p>
+      <p :class="routeTone(routeAfter(stops.findIndex(item=>item.id===stop.id)),legWarning(stops.findIndex(item=>item.id===stop.id))?.severity)" v-if="stops.findIndex(item=>item.id===stop.id)<stops.length-1">下一站 {{ name(stops[stops.findIndex(item=>item.id===stop.id)+1].id) }} · {{ routeText(routeAfter(stops.findIndex(item=>item.id===stop.id))) }}<span v-if="legWarning(stops.findIndex(item=>item.id===stop.id))"> · {{ legWarning(stops.findIndex(item=>item.id===stop.id))?.text }}</span></p>
   </div>
 </template>

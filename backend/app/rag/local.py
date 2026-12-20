@@ -1,3 +1,4 @@
+from app.services.generation_trace import emit, traced
 from functools import lru_cache
 import os
 import re
@@ -36,6 +37,7 @@ def latest_documents():
         Knowledge.place_id, Knowledge.source).subquery()
 
 
+@traced('local.retrieve', 'city', 'query', 'place_ids', 'category', 'limit')
 def retrieve(db, city, query, *, place_ids=(), category=None, limit=10):
     vector = model().encode("为这个句子生成表示以用于检索相关文章：" + query,
                             normalize_embeddings=True).tolist()

@@ -42,7 +42,7 @@ async function submit() {
       <a-alert v-if="error" :message="error" type="error" show-icon/>
       <div class="pair">
         <label>旅行名称<a-input v-model:value="form.name" :maxlength="60" required/></label>
-        <label>目的地<a-select v-model:value="form.city" :options="supportedCities.map(value=>({value}))"/></label>
+        <label>目的地<a-input v-model:value="form.city" :maxlength="40" placeholder="请输入目的地城市" required/></label>
       </div>
       <div class="pair">
         <label>出发日期<input type="date" v-model="form.first" required></label>

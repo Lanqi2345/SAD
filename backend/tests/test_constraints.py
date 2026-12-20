@@ -18,7 +18,8 @@ def day(*activities):
 
 
 def codes(report):
-    return {item["code"] for item in report["issues"]}
+    # These tests isolate execution/evidence constraints; pace policy has separate tests.
+    return {item["code"] for item in report["issues"] if not item["key"].startswith("experience:")}
 
 
 def test_unknown_evidence_does_not_pass():
@@ -198,7 +199,7 @@ def test_initial_generation_fills_toward_selected_pace():
     import asyncio
     from app.agents.planning import generate
 
-    catalog = {key: {**places()["a"], "id": key} for key in "abcd"}
+    catalog = {key: {**places()["a"], "id": key, "name": "独立公园"+key} for key in "abcd"}
     locations = {key: {"coordinates": [120, 30]} for key in catalog}
 
     class Map:

@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { activityName, activityOptions, trafficTotal, activityNotices, dayTitle } from '../utils/itinerary'
+import { saveDayPayload, preserveDirtyDays, canGenerateGuide } from '../utils/dayEditing'
+import { Modal } from 'ant-design-vue'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { message } from '../stores/notice'
-import { api, errorMessage, query } from '../api'
+import { ApiError, api, errorMessage, query } from '../api'
 import ReferenceGuide from '../components/ReferenceGuide.vue'
 import RouteMap from '../components/RouteMap.vue'
 import { account, accountReady } from '../stores/account'
@@ -20,9 +23,22 @@ const tab = ref('draft')
 const busy = ref(false)
 const job = ref<Job>()
 const guideProblem = ref(false)
+const guideBusy=ref(false)
+const guideJob=ref<Job>()
 const jobRunning = computed(() => !!job.value && ['queued','planning','guide'].includes(job.value.status))
 const error = ref('')
-const dirty = ref(false)
+const requestIssues = ref<Issue[]>([])
+const editingDates=ref<Record<string,boolean>>({})
+const dirtyDates=ref<Record<string,boolean>>({})
+const editOriginals=ref<Record<string,Day>>({})
+const linkedEdits=ref<Record<string,string[]>>({})
+const dirty=computed({get:()=>!!dirtyDates.value[selected.value],set:(value:boolean)=>{dirtyDates.value[selected.value]=value}})
+const hasUnsavedChanges=computed(()=>Object.values(dirtyDates.value).some(Boolean))
+const isDayEditing=computed(()=>tab.value==='draft'&&!!editingDates.value[selected.value])
+const removedPlaces = ref<Record<string,string[]>>({})
+const editReports=ref<Record<string,Report>>({})
+const editingReport=computed({get:()=>editReports.value[selected.value],set:(value:Report|undefined)=>{if(value)editReports.value[selected.value]=value;else delete editReports.value[selected.value]}})
+const paceLabel = (value?:string) => ({relaxed:'轻松',balanced:'适中',packed:'紧凑',deep:'深度'}[value??''] ?? '适中')
 const targetDate = ref('')
 const moving = ref<Activity>()
 const editing = ref<Activity>()
@@ -35,16 +51,27 @@ const searchTerm = ref('')
 const searchResults = ref<POI[]>([])
 const searchedTerm = ref('')
 const searching = ref(false)
-const checked = ref<string[]>([])
+const confirmationNote = ref('')
 const confirmOpen = ref(false)
-const manualOpen = ref(false)
-const manualRows = ref<ManualOpening[]>([])
-const manualNote = ref('')
 let disposed = false
 onUnmounted(() => { disposed = true })
-const snapshot = computed(() => tab.value === 'formal' ? trip.value?.formal : trip.value?.draft)
+const snapshot = computed<Snapshot|undefined>(() => {
+  if (tab.value==='formal') return trip.value?.formal??undefined
+  if (trip.value?.draft) {
+    const base=editingReport.value??trip.value.draft.report
+    const all=[trip.value.draft.report,...Object.values(editReports.value)]
+    const report={...base,activity_places:Object.assign({},...all.map(r=>r.activity_places??{})),locations:Object.assign({},...all.map(r=>r.locations))}
+    return {...trip.value.draft,report}
+  }
+  if (editingReport.value && trip.value) return {revision:0,input_revision:trip.value.input_revision,days:days.value,
+    report:editingReport.value,guide:null,confirmed_at:null}
+  return undefined
+})
 const showExistingPlan = ref(false)
-const editingPreview = ref(false)
+const previewJobIds=ref<Record<string,string>>({})
+const editingPreviewJobId=computed({get:()=>previewJobIds.value[selected.value],set:(value:string|undefined)=>{if(value)previewJobIds.value[selected.value]=value;else delete previewJobIds.value[selected.value]}})
+const clonePlan = <T,>(value:T):T => JSON.parse(JSON.stringify(value))
+const editingPreview=computed({get:()=>!!previewJobIds.value[selected.value],set:(value:boolean)=>{if(!value)delete previewJobIds.value[selected.value]}})
 const previewDate = ref('')
 const preview = computed(() => {
   const state = job.value
@@ -54,16 +81,24 @@ const preview = computed(() => {
 })
 watch(preview, candidate => { previewDate.value = candidate?.scope?.[0] ?? candidate?.days.find(day=>day.activities.length)?.date ?? '' })
 const previewDay = computed(() => preview.value?.days.find(day=>day.date===previewDate.value))
-const previewUnknown = computed(() => new Set(preview.value?.report.issues
-  .filter(issue=>issue.code==='opening_unknown' && issue.date===previewDate.value).map(issue=>issue.place_id)))
 const day = computed(() => (tab.value === 'formal' ? snapshot.value?.days : days.value)?.find(item=>item.date===selected.value))
 const orderedActivities = computed(() => [...(day.value?.activities ?? [])].sort((a,b)=>a.start-b.start))
 const stopNumbers = (items: Activity[]) => new Map(items.filter(item=>item.kind==='visit').map((item,index)=>[item.id,index+1]))
 const visitNumbers = computed(() => stopNumbers(orderedActivities.value))
 const dailyFramework = computed(() => {
-  const report = preview.value?.report ?? snapshot.value?.report
-  const date = preview.value ? previewDate.value : selected.value
-  return report?.framework?.days.find(day=>day.date===date)
+  const current=preview.value?previewDay.value:day.value
+  const report=preview.value?.report??snapshot.value?.report
+  if(!current)return undefined
+  const districts=[...new Set(current.activities.filter(a=>a.kind==='visit').map(a=>report?.locations[a.id]?.district).filter(Boolean))]
+  return {theme:dayTitle(current,places.value,report),area:districts.join('、')||trip.value?.city||''}
+})
+const dailyOverview = computed(() => {
+  const current=preview.value?previewDay.value:day.value
+  const report=preview.value?.report??snapshot.value?.report
+  const stops=(current?.activities??[]).filter(a=>a.kind==='visit'&&!report?.activity_intents?.some(i=>i.id===a.id&&i.activity_type==='meal'))
+  const meals=report?.meal_arrangements??[]
+  const visit=stops.reduce((sum,a)=>sum+a.end-a.start-meals.filter(b=>b.embedded&&b.activity_id===a.id).reduce((n,b)=>n+Math.max(0,Math.min(a.end,b.end)-Math.max(a.start,b.start)),0),0)
+  return {count:stops.length,visit,traffic:trafficTotal(current,report,!!trip.value?.accommodation)}
 })
 const previewNumbers = computed(() => stopNumbers(previewDay.value?.activities ?? []))
 const missingRouteLines = computed(() => {
@@ -103,45 +138,76 @@ function visitReferences(citations: string[], quotes: Record<string,string> = {}
     return ids.length ? [{number:index+1,quote:ids.map(id=>quotes[id]).filter(Boolean).join('、')}] : []
   })
 }
-const todayIssues = computed(() => tab.value==='draft' && dirty.value ? [] :
-  snapshot.value?.report.issues.filter(issue=>!issue.date || issue.date===selected.value) ?? [])
-const warnings = computed(() => snapshot.value?.report.issues.filter(issue=>issue.severity==='warning') ?? [])
-const options = computed(() => places.value.map(place=>({value:place.id,label:place.name})))
-const name = (key: string) => key.startsWith('rest-free-') ? '自由活动' : key.startsWith('rest-lunch-') ? '午餐' : key.startsWith('rest-dinner-') ? '晚餐' : key.startsWith('rest-') ? '休息' : places.value.find(place=>place.id===key)?.name ?? snapshot.value?.report.locations[key]?.name ?? preview.value?.report.locations[key]?.name ?? key
-function visitDuration(item: Activity, report?: Report) {
-  const advice = report?.locations[item.id]?.visit_advice
-  if (advice?.duration_quote) return `计划停留 ${item.end-item.start} 分钟 · 景点资料：${advice.duration_quote}`
-  const duration=item.end-item.start
-  const place=places.value.find(place=>place.id===item.id)
-  if (!place) return `计划停留 ${duration} 分钟`
-  if (duration<place.minimum_stay) return `计划停留 ${duration} 分钟 · 建议至少 ${place.minimum_stay} 分钟`
-  return `计划停留 ${duration} 分钟 · 估算游览约 ${place.suggested_stay >= 120 ? +(place.suggested_stay / 60).toFixed(1) + " 小时" : place.suggested_stay + " 分钟"}`
+const todayIssues = computed(() => tab.value==='draft' && dirty.value && !editingReport.value ? [] :
+  visitorIssues([...(snapshot.value?.report.issues??[]),...requestIssues.value].filter(issue=>!issue.date||issue.date===selected.value)))
+const warnings = computed(() => visitorIssues(snapshot.value?.report.issues.filter(issue=>issue.severity!=='error') ?? []))
+const options = computed(() => activityOptions(places.value,days.value,preview.value?.report??snapshot.value?.report))
+const name = (key:string) => activityName(key,places.value,preview.value?.report??snapshot.value?.report)
+function visitDuration(item:Activity) { return `计划停留 ${item.end-item.start} 分钟` }
+function durationReference(item:Activity) {
+  const p=places.value.find(p=>p.id===item.id)??snapshot.value?.report.activity_places?.[item.id]
+  return p?`参考停留约${p.suggested_stay}分钟，可按自己的偏好调整`:''
 }
 function mealNote(item: Activity) {
-  if (item.kind==='rest') return ''
-  return [[720,'午餐'],[1080,'晚餐']].filter(([at])=>item.start<=Number(at)+30 &&
-    item.end>=Math.max(item.start,Number(at))+40).map(([,label])=>label+'可在此站安排，预留约 40 分钟').join(' · ')
+  const embedded=(preview.value?.report??snapshot.value?.report)?.meal_arrangements?.filter(b=>b.activity_id===item.id&&b.embedded)
+  if (embedded?.length) return embedded.map(b=>`${b.label}：${clock(b.start)}—${clock(b.end)}，建议在景点内或附近解决（已预留用餐时间）`).join('；')
+  return ''
+}
+function cardAdvice(item:Activity) {
+  const advice=mealNote(item)
+  return advice?[advice]:[]
+}
+function visitorMessage(issue: Partial<Issue>) {
+  if(issue.severity==='error'&&issue.message) return issue.message
+  if(issue.code==='duplicate' && issue.message && /\d{4}-\d{2}-\d{2}/.test(issue.message)) return issue.message
+  const labels: Record<string,string> = {
+    opening_unknown:'开放时间尚未确认，请在出发前查看景点公告',business_unknown:'营业情况请以景点最新公告为准',
+    location:'地点位置尚待确认，地图暂不显示',place_verification:'地点信息尚待确认，请检查名称及所在区域',
+    route_unknown:'这段交通尚待确认，请预留机动时间',route_reference:'交通时间为参考估计，出发前请确认',
+    travel:'两站之间的交通时间可能不足，请调整时间或路线',route_alternative:'本段建议步行，请结合体力安排',
+    long_transfer:'本段路程较长，建议预留充足时间',long_transfer_quality:'本段路程较长，可以考虑附近的替代安排',
+    booking:'请提前查看是否需要预约',underfilled:'当天安排较宽松，可以补充附近体验',transfer_burden:'当天路途较多，可以减少跨区域安排',
+    schedule:'当天时间不足，请检查活动时长和固定时段',scope:'调整超出了指定日期，请检查',activity_scope:'部分活动超出调整范围，请检查',candidate:'部分景点资料缺失，请重新选择或更新信息',dates:'旅行日期与日程不一致，请检查',empty:'请先添加旅行活动',fixed:'安排与固定时间有冲突，请检查',locked:'安排与锁定活动有冲突，请检查',overlap:'活动时间有重叠，请调整',
+    stay:'请检查活动是否在当天可用时间内，并预留合适的游览时间',opening:'安排可能不符合景点开放时间，请检查',
+    meal_missing:'请预留合理的用餐时间',meal_conflict:'锁定安排附近难以留出用餐时间，请检查',time_intent:issue.message??'', time_constraint:issue.message??'',
+    required:'请检查必去景点是否已安排',excluded:'安排中包含你已排除的景点',duplicate:'存在重复活动，请检查',
+    nearby_split:'相邻景点分散在不同日期，可考虑集中游览',place_quality:'请确认这项活动是否适合本次旅行',
+    accommodation_unknown:'住宿往返交通尚待确认，请预留时间',accommodation:'请为住宿往返预留时间'
+  }
+  return labels[issue.code??''] ?? ''
+}
+function visitorReason(text:string) {
+  if (/AI|修复|锁定|约束|规划策略|定位证据|综合质量目标|质量阈值|rule_seed|pending-/.test(text)) return ''
+  return text.replace(!trip.value?.accommodation ? /[，,；;]?住宿往返\s*0\s*分钟/g : /$^/g,'')
+    .replace(/\bpreferred\b/g,'意向景点').replace(/\brequired\b/g,'必去景点').replace(/[；;]{2,}/g,'；')
+}
+function visitorIssues(issues: Issue[]) {
+  const seen=new Set<string>()
+  return issues.filter(issue=>!!visitorMessage(issue)&&!['quality_score','quality_requires_repair','theme','underfilled','nearby_split','transfer_burden','long_transfer_quality'].includes(issue.code)).filter(issue=>{
+    const family=['opening_unknown','business_unknown'].includes(issue.code)?'opening':['route_unknown','route_reference'].includes(issue.code)?'route':['place_verification','location'].includes(issue.code)?'place':['fixed','locked'].includes(issue.code)?'fixed':visitorMessage(issue)
+    const key=[issue.date,issue.place_id,family].join('|')
+    if (seen.has(key)) return false
+    seen.add(key); return true
+  })
 }
 function warningLabel(issue: Partial<Issue> & {message:string}) {
-  if (issue.code && ['route_alternative','long_transfer','travel','route_unknown'].includes(issue.code) && issue.evidence && typeof issue.evidence==='object') {
-    const {from,to,minutes}=issue.evidence as {from?:string;to?:string;minutes?:number}
-    if (from && to) {
-      const detail = issue.code==='route_alternative' && typeof minutes==='number'
-        ? `高德步行约 ${minutes} 分钟（暂无公交路线）` : issue.message
-      return [issue.date,`${name(from)} → ${name(to)}`,detail].filter(Boolean).join(' · ')
-    }
-  }
-  return [issue.date,issue.place_id ? name(issue.place_id) : '',issue.message].filter(Boolean).join(' · ')
+  return [issue.date,issue.place_id ? name(issue.place_id) : '',visitorMessage(issue)].filter(Boolean).join(' · ')
 }
 const version = () => ({input_revision:trip.value!.input_revision,revision:trip.value!.draft?.revision??0})
 async function loadPlaces() {
-  if (trip.value?.city) places.value = await api<Place[]>('/places' + query({city:trip.value.city}))
+  if (trip.value?.city) {
+    const params = new URLSearchParams({city: trip.value.city})
+    const ids = new Set([...Object.keys(trip.value.choices), ...[trip.value.draft, trip.value.formal].flatMap(s => s?.days.flatMap(d => d.activities.filter(a => a.kind !== 'rest').map(a => a.id)) ?? [])])
+    for (const id of ids) params.append('include_ids', id)
+    places.value = await api<Place[]>('/places?' + params)
+  }
 }
 async function load() {
   const result = await api<Trip>(path)
   if (disposed || !account.value) return
+  const local=clonePlan(days.value)
   trip.value = result
-  if (result.draft) days.value = structuredClone(result.draft.days)
+  if (result.draft) days.value = preserveDirtyDays(result.draft.days,local,dirtyDates.value)
   else {
     days.value = []
     const start = Date.parse(result.first), end = Date.parse(result.last)
@@ -151,7 +217,7 @@ async function load() {
   }
   const visibleDays = tab.value==='formal' ? result.formal?.days : days.value
   if (!visibleDays?.some(item=>item.date===selected.value)) selected.value=visibleDays?.[0]?.date??''
-  checked.value = []; editing.value=undefined; moving.value=undefined; dirty.value = false
+  editing.value=undefined; moving.value=undefined
   await loadPlaces()
 }
 watch(account, async user => {
@@ -160,10 +226,9 @@ watch(account, async user => {
     await load()
     if (typeof route.query.job === 'string') {
       tab.value='draft'
-      await execute(async () => { await followJob(route.query.job as string); await ensureGuide() })
+      await execute(async () => { await followJob(route.query.job as string) })
     } else {
       tab.value=trip.value?.formal ? 'formal' : 'draft'
-      if (tab.value==='draft') await execute(() => ensureGuide())
     }
   }
   catch (cause) { error.value=errorMessage(cause) }
@@ -230,6 +295,7 @@ async function selectSearchResult(hit: POI) {
 }
 function removeActivity(item: Activity) {
   if (!day.value || busy.value || item.locked || isFixed(item)) return
+  if (item.kind==='visit') removedPlaces.value[selected.value]=[...new Set([...(removedPlaces.value[selected.value]??[]),item.id])]
   day.value.activities=day.value.activities.filter(activity=>activity!==item)
   if (editing.value === item) editing.value=undefined
   if (moving.value === item) moving.value=undefined
@@ -239,6 +305,10 @@ function moveActivity() {
   const item = moving.value
   const next = days.value.find(value=>value.date===targetDate.value)
   if (!item || !next || item.locked || isFixed(item) || moving.value === undefined) return
+  const source=selected.value
+  if(!editingDates.value[next.date]){editingDates.value[next.date]=true;editOriginals.value[next.date]=clonePlan(next)}
+  const group=[...new Set([source,next.date,...(linkedEdits.value[source]??[]),...(linkedEdits.value[next.date]??[])])]
+  group.forEach(d=>{linkedEdits.value[d]=group;dirtyDates.value[d]=true})
   removeActivity(item)
   next.activities.push(item)
   selected.value=next.date
@@ -248,13 +318,26 @@ function isFixed(item: Activity) { return trip.value?.fixed.some(fixed=>fixed.id
 async function execute(action: () => Promise<void>) {
   if (busy.value) return
   busy.value=true; error.value=''
-  try { await action() } catch (cause) { error.value=errorMessage(cause) }
+  requestIssues.value=[]
+  try { await action() } catch (cause) {
+    if (cause instanceof ApiError && cause.detail && typeof cause.detail==='object') {
+      const detail=cause.detail as {issues?:Issue[]}
+      requestIssues.value=Array.isArray(cause.detail)?cause.detail:detail.issues??[]
+      const blocker=requestIssues.value.find(i=>i.severity==='error')
+      error.value=blocker ? warningLabel(blocker) : requestIssues.value.length ? '' : '暂时未能完成操作，请稍后重试。'
+      if(requestIssues.value.length&&!blocker)message.warning('安排已保留，请留意当天的补充提醒。')
+    } else error.value=errorMessage(cause)
+  }
   finally { busy.value=false }
 }
-async function followJob(id: string, guideOnly = false) {
+async function followJob(id: string, guideOnly = false, preserveDraft = false) {
   if (!guideOnly) {
     showExistingPlan.value = false
-    editingPreview.value = false
+    if (!preserveDraft) {
+      editingPreview.value = false
+      editingPreviewJobId.value=undefined
+      editingReport.value=undefined
+    }
   }
   const endpoint = path + '/jobs/' + id
   while (!disposed) {
@@ -262,7 +345,7 @@ async function followJob(id: string, guideOnly = false) {
     job.value = state
     if (!['queued','planning','guide'].includes(state.status)) {
       if (!disposed) {
-        await load()
+        if (!preserveDraft) await load()
         if (state.status==='completed' && !guideOnly) message.success('行程内容已更新')
         if (state.status==='cancelled') message.warning('已取消生成')
       }
@@ -271,46 +354,51 @@ async function followJob(id: string, guideOnly = false) {
     await new Promise(resolve=>setTimeout(resolve,850))
   }
 }
-function needsGuide(draft?: Snapshot | null) {
-  return !!draft && draft.input_revision===trip.value?.input_revision && draft.report.status==='valid'
-    && draft.days.some(day=>day.activities.some(item=>item.kind!=='rest'))
-    && (!draft.guide || !!draft.guide.stale_dates?.length)
+function needsGuide(plan?:Snapshot|null) {
+  return !!plan?.confirmed_at && (!plan.guide||!!plan.guide.stale_dates?.length||plan.guide.days.length<plan.days.length)
 }
-async function ensureGuide(retry = false) {
-  if (disposed || preview.value || dirty.value) return
-  if (!needsGuide(trip.value?.draft)) { guideProblem.value=false; return }
-  guideProblem.value=false
+async function generateGuide() {
+  const plan=trip.value?.formal
+  if(guideBusy.value||!plan||!needsGuide(plan))return
+  guideBusy.value=true;guideProblem.value=false
   try {
-    const state=await api<Job>(path+'/guide'+(retry?'':'?automatic=true'),'POST',version())
-    const result=['queued','planning','guide'].includes(state.status) ? await followJob(state.id,true) : state
-    if (!disposed && state.status==='completed') await load()
-    if (!disposed) guideProblem.value=result?.status!=='completed' || needsGuide(trip.value?.draft)
-  } catch {
-    if (!disposed) guideProblem.value=true
-  }
+    let state=await api<Job>(path+'/guide','POST',{input_revision:plan.input_revision,revision:plan.revision})
+    guideJob.value=state
+    while(!disposed&&['queued','guide'].includes(state.status)) {
+      await new Promise(resolve=>setTimeout(resolve,850))
+      state=await api<Job>(path+'/jobs/'+state.id)
+      guideJob.value=state
+    }
+    const result=state
+    await load()
+    guideProblem.value=result?.status!=='completed'
+  } catch {guideProblem.value=true}
+  finally{guideBusy.value=false}
 }
 async function continueEditing() {
   tab.value='draft'
-  await execute(() => ensureGuide())
 }
 async function replanDay() {
   await execute(async () => {
-    const date = selected.value
-    const activityIds = editableActivities.value.map(item=>item.id)
-    if (!date || (orderedActivities.value.length && !activityIds.length)) throw new Error('当天没有可重排的活动')
-    if (dirty.value || !trip.value?.draft || trip.value.draft.input_revision!==trip.value.input_revision) {
-      await persistDays()
-    }
-    const state = await api<Job>(path+'/generate','POST',{...version(),scope:[date],activity_ids:activityIds})
-    await followJob(state.id)
-    if (preview.value) {
-      previewDate.value=date
+    const date=selected.value
+    if((linkedEdits.value[date]??[]).length>1)throw new Error('请先保存跨日移动，再重新规划当天')
+    if (!date || !trip.value?.draft || !day.value) throw new Error('请先保存初始行程，再重新规划当天')
+    const current=clonePlan(days.value)
+    const currentReport=editingReport.value
+    const edited=trip.value.draft.days.map(saved=>saved.date===date ? clonePlan(day.value!) : clonePlan(saved))
+    const removed=new Set([...(removedPlaces.value[date]??[]),...(trip.value.draft.days.find(d=>d.date===date)?.activities??[])
+      .filter(a=>a.kind==='visit'&&!day.value!.activities.some(now=>now.id===a.id)).map(a=>a.id)])
+    showExistingPlan.value=false
+    const state=await api<Job>(path+'/generate','POST',{...version(),scope:[date],activity_ids:[],draft_days:edited,excluded_place_ids:[...removed].filter(id=>!day.value!.activities.some(a=>a.id===id)),preview_job_id:editingPreviewJobId.value})
+    const result=await followJob(state.id,false,true)
+    if (result?.status==='preview' && preview.value) {
       editPreview()
-      message.success('已自动调整当天时段，请检查后保存草稿')
-    } else if (job.value?.status==='unchanged') {
-      message.warning('未找到更合适的时段，已保留当天安排')
-    } else if (job.value?.status==='guide_failed') {
-      await ensureGuide()
+      selected.value=date
+      message.success('当天新草稿已展示，请检查后保存修改')
+    } else {
+      days.value=current
+      editingReport.value=currentReport
+      message.warning('未完成当天重排，已保留你的修改')
     }
   })
 }
@@ -330,70 +418,74 @@ function editPreview() {
   } else {
     days.value=candidate.days.map(copy)
   }
+  selected.value=date
+  if(!editingDates.value[date])enterDayEdit()
+  editingReport.value=candidate.report
   editingPreview.value=true
+  editingPreviewJobId.value=job.value?.id
   showExistingPlan.value=true
   tab.value='draft'
   selected.value=date
   dirty.value=true
 }
-async function persistDays(manual?: ManualOpening[]) {
-  const saved=await api<Snapshot>(path+'/draft','PUT',{...version(),days:days.value,manual_opening:manual})
+function enterDayEdit() {
+  if(!day.value)return
+  editingDates.value[selected.value]=true
+  editOriginals.value[selected.value]=clonePlan(day.value)
+}
+async function leaveDayEdit() {
+  const when=selected.value
+  const group=linkedEdits.value[when]??[when]
+  const discard=()=>{
+    group.forEach(date=>{
+      const saved=trip.value?.draft?.days.find(d=>d.date===date)??editOriginals.value[date]
+      if(saved)days.value=days.value.map(d=>d.date===date?clonePlan(saved):d)
+      delete editingDates.value[date];delete dirtyDates.value[date];delete editReports.value[date];delete previewJobIds.value[date];delete linkedEdits.value[date]
+    })
+    editing.value=undefined
+  }
+  if(group.some(d=>dirtyDates.value[d]))Modal.confirm({title:'放弃未保存的修改？',content:'该日期的修改将恢复为保存版本。跨日移动涉及的日期会一并恢复。',okText:'放弃修改',cancelText:'继续编辑',onOk:discard})
+  else discard()
+}
+async function persistDays(manual?: ManualOpening[], refresh=false, selectedOnly?:string) {
+  const scope=selectedOnly?(linkedEdits.value[selectedOnly]??[selectedOnly]):[]
+  const payload=scope.length&&trip.value?.draft?saveDayPayload(trip.value.draft.days,days.value,scope):clonePlan(days.value)
+  const saved=await api<Snapshot>(path+'/draft','PUT',{...version(),days:payload,manual_opening:manual,refresh_routes:refresh,preview_job_id:editingPreviewJobId.value})
+  const changed=scope.length?scope:days.value.map(d=>d.date)
+  for(const date of changed){delete dirtyDates.value[date];delete editingDates.value[date];delete editReports.value[date];delete previewJobIds.value[date];delete linkedEdits.value[date]}
   editingPreview.value=false
   await load()
   return saved
 }
 async function saveDays() {
-  await execute(async () => { await persistDays(); message.success('草稿已保存'); await ensureGuide() })
+  await execute(async () => { await persistDays(undefined,false,selected.value);message.success('修改已保存') })
 }
 async function refreshRoutes() {
   await execute(async () => {
-    await persistDays()
+    await persistDays(undefined,true,selected.value)
     if (missingRouteLines.value) message.warning('部分路段暂未取得高德轨迹')
     else message.success('已更新高德路线')
-    await ensureGuide()
   })
 }
-async function reviewDraft(draft: Snapshot) {
-  const issues=draft.report.issues.filter(issue=>['error','unverified'].includes(issue.severity))
-  const blocker=issues.find(issue=>issue.code!=='opening_unknown')
-  if (blocker) {
-    throw new Error([blocker.date, blocker.place_id ? name(blocker.place_id) : '', (blocker.code==='location' ? '暂未取得高德定位，请稍后再点「确认整趟行程」重试。' : blocker.message)].filter(Boolean).join(' · '))
-  }
-  if (issues.length) {
-    manualRows.value=draft.days.flatMap(day=>day.activities
-      .filter(item=>issues.some(issue=>issue.date===day.date && issue.place_id===item.id))
-      .map(item=>({date:day.date,place_id:item.id,start:item.start,end:item.end,source:''})))
-    manualNote.value=''
-    manualOpen.value=true
-    return
-  }
-  await ensureGuide()
-  if (disposed) return
-  if (!warnings.value.length) {
-    await confirm()
-    return
-  }
+async function reviewDraft(draft:Snapshot) {
+  const blocker=draft.report.issues.find(i=>i.severity==='error')
+  if (blocker) throw new Error(warningLabel(blocker))
+  confirmationNote.value=''
   confirmOpen.value=true
 }
 async function beginConfirmation() {
+  if(hasUnsavedChanges.value){message.warning('请先保存或退出各日期的未保存修改');return}
   if (preview.value) editPreview()
   await execute(async () => reviewDraft(await persistDays()))
 }
-async function saveManualOpening() {
-  if (!manualRows.value.length) return
-  await execute(async()=>{
-    const reviews=manualRows.value.map(row=>({...row,source:manualNote.value.trim()}))
-    const saved=await persistDays([...(trip.value?.draft?.report.manual_opening ?? []), ...reviews])
-    manualOpen.value=false
-    await reviewDraft(saved)
-  })
-}
 async function confirm() {
   await execute(async () => {
-    const draft=trip.value?.draft
-    if (!draft || dirty.value) throw new Error('请先保存最新草稿')
+    let draft=trip.value?.draft
+    if (!draft || hasUnsavedChanges.value) throw new Error('请先保存所有日期的修改')
+    const blocker=draft.report.issues.find(i=>i.severity==='error')
+    if(blocker)throw new Error(warningLabel(blocker))
     await api(path+'/confirm','POST',{...version(),key:crypto.randomUUID(),report_digest:draft.report.digest,
-      acknowledged:checked.value,replace:!!trip.value?.formal})
+      acknowledge_all:true,note:confirmationNote.value.trim(),replace:!!trip.value?.formal})
     confirmOpen.value=false
     await load()
     tab.value='formal'
@@ -401,6 +493,7 @@ async function confirm() {
     message.success('正式方案已保存')
   })
 }
+const stageLabels: Record<string,string> = {initial_plan:'正在设计初步行程',verify_places:'正在验证景点信息',calculate_routes:'正在计算交通路线',schedule:'正在调整具体时间',daily_check:'正在检查每日行程质量',repair:'正在修复部分日期',global_check:'正在检查整体行程',completed:'行程处理完成'}
 const statusLabels: Record<string,string> = {failed:'行程生成失败',interrupted:'行程生成中断'}
 </script>
 
@@ -431,22 +524,19 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
             </div>
             <RouteMap :key="trip.city" :city="trip.city" :day="preview ? previewDay : dirty&&tab==='draft'?undefined:day" :report="preview?.report ?? snapshot?.report"/>
           </div>
-          <p v-if="preview" class="planner-preview-note">已安排建议时段。标为「开放待核实」的景点请在确认行程时统一核实。</p>
+          <p v-if="tab==='formal' && snapshot?.report.status==='unverified'" class="planner-preview-note">行程已确认，部分地点或交通仍待核实，请在出发前查看活动提醒。</p>
+          <p v-if="preview" class="planner-preview-note">已安排建议时段。部分信息仍需确认，请查看对应日期和活动提示。</p>
           <a-alert v-if="job && ['failed','interrupted'].includes(job.status) && !guideProblem" closable @close="job=undefined" :message="statusLabels[job.status]" type="warning">
             <template #description>
-              <p v-if="job.result.message">{{ job.result.message }}</p>
-              <p v-for="(issue,index) in job.result.report?.issues.filter(item=>item.code!=='opening_unknown' && item.severity!=='warning')" :key="index">
-                {{ issue.code==='empty' ? '当前日期和时间窗内没有可安排的景点。可以减少必游地点或调整游玩时间。' : warningLabel(issue) }}
-              </p>
+              <p>本次未能生成可用方案，已保留你的原行程和修改。可以稍后重试。</p>
             </template>
           </a-alert>
           <section v-if="dailyFramework" class="stack">
-            <h3>{{ dailyFramework.theme }}</h3>
-            <small>{{ dailyFramework.area }} · {{ dailyFramework.intensity }}</small>
-            <p>{{ dailyFramework.reason }}</p>
-            <p v-if="dailyFramework.experiences.length">{{ dailyFramework.experiences.join(' · ') }}</p>
-            <small v-if="dailyFramework.flexible">{{ dailyFramework.flexible }}</small>
+            <h3 v-if="visitorReason(dailyFramework.theme)">{{ visitorReason(dailyFramework.theme) }}</h3>
+            <small>{{ dailyFramework.area }}</small>
+
           </section>
+          <small class="muted">{{ dailyOverview.count }} 个景点 · 计划游览 {{ dailyOverview.visit }} 分钟 · {{ dirty&&!editingReport ? '交通待更新' : dailyOverview.traffic.unknown ? '交通时间待确认' : `预计交通 ${dailyOverview.traffic.total} 分钟${dailyOverview.traffic.estimated?'（含估算）':''}` }} · 旅行节奏 {{ paceLabel(trip.style) }}</small>
           <template v-if="preview">
             <a-radio-group v-model:value="previewDate">
               <a-radio-button v-for="item in preview.days" :key="item.date" :value="item.date">{{ item.date }}</a-radio-button>
@@ -455,16 +545,12 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
             <article v-for="item in previewDay?.activities" :key="item.id" class="day-activity-card preview-activity">
               <div class="day-activity-summary">
               <span><span v-if="previewNumbers.has(item.id)" class="map-stop-number">{{ previewNumbers.get(item.id) }}</span> {{ clock(item.start) }}–{{ clock(item.end) }} · {{ name(item.id) }}</span>
-              <small v-if="item.kind!=='rest'" class="activity-time muted">{{ visitDuration(item, preview.report) }}</small>
-              <small v-if="preview.report?.locations[item.id]?.recommendation_reason">{{ preview.report?.locations[item.id]?.recommendation_reason }}</small>
-              <small v-if="preview.report?.locations[item.id]?.included_experiences?.length">沿途体验 · {{ preview.report?.locations[item.id]?.included_experiences?.join('、') }}</small>
-              <small v-if="item.note">{{ item.note }}</small>
-              <small v-if="mealNote(item)">{{ mealNote(item) }}</small>
+              <small v-if="item.kind!=='rest'" class="activity-time muted">{{ visitDuration(item) }}</small>
+              <small v-for="note in cardAdvice(item)" :key="note">{{ note }}</small>
               <small v-if="preview.report?.locations[item.id]?.visit_advice" class="muted">
-                <a v-if="preview.report?.locations[item.id]?.visit_advice?.duration_source" :href="preview.report?.locations[item.id]?.visit_advice?.duration_source" target="_blank" rel="noopener noreferrer">游览时长出处</a>
                 <a v-if="preview.report?.locations[item.id]?.visit_advice?.time_source" :href="preview.report?.locations[item.id]?.visit_advice?.time_source" target="_blank" rel="noopener noreferrer">{{ preview.report?.locations[item.id]?.visit_advice?.time_quote }}</a>
               </small>
-              <a-tag v-if="previewUnknown.has(item.id)" color="orange">开放待核实</a-tag>
+              <p v-for="notice in activityNotices(visitorIssues(preview.report.issues),item.id,visitorMessage)" :key="notice.key" :class="notice.severity==='error'?'activity-error':notice.severity==='warning'?'activity-issue':'muted'">{{ notice.text }}</p>
               </div>
               <ReferenceGuide v-if="item.kind!=='rest'" :day="previewDay" :report="preview.report" :name="name" :activity-id="item.id"/>
             </article>
@@ -477,9 +563,9 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
           <a-alert v-if="editingPreview" message="当前显示建议时段，保存草稿时会重新校验。" type="info"/>
           <a-empty v-if="tab==='formal' && !snapshot" description="尚未确认正式方案"/>
           <template v-else>
-            <div v-if="!dirty && needsGuide(trip?.draft) && (tab==='draft' || snapshot?.revision===trip?.draft?.revision)" class="day-toolbar">
-              <small class="muted">{{ guideProblem ? 'AI 攻略尚未生成成功，可以重试。' : '正在等待生成当前行程的 AI 攻略。' }}</small>
-              <a-button :disabled="busy" @click="execute(() => ensureGuide(true))">生成 AI 攻略</a-button>
+            <div v-if="canGenerateGuide(trip.formal,trip.input_revision,tab)" class="day-toolbar">
+              <small class="muted">{{ guideBusy ? `已完成${guideJob?.result.completed_days??0}/${guideJob?.result.total_days??trip.formal?.days.length??0}天` : guideProblem ? '部分日期攻略尚未完成，可继续生成；已有内容已保留。' : needsGuide(trip.formal) ? '可为已确认行程补充详细攻略。' : '详细攻略已生成。' }}</small>
+              <a-button :loading="guideBusy" :disabled="guideBusy||!needsGuide(trip.formal)" @click="generateGuide">生成详细攻略</a-button>
             </div>
             <a-radio-group v-model:value="selected" :disabled="busy">
               <a-radio-button v-for="item in (tab==='draft'?days:snapshot?.days)" :key="item.date" :value="item.date">{{ item.date }}</a-radio-button>
@@ -488,13 +574,15 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
             <div v-if="tab==='draft' && day" class="day-toolbar">
               <div>
                 <strong>{{ day.date }} · {{ orderedActivities.length }} 项活动</strong>
-                <small class="muted">{{ dirty ? '有未保存的修改' : editableActivities.length ? `可调整 ${editableActivities.length} 项 · 固定和锁定时段会保留` : '固定和锁定的活动会保留' }}</small>
+
+              <small class="muted">{{ dirty ? '当前日期有未保存修改' : isDayEditing ? '正在编辑当前日期' : '' }}</small>
               </div>
-              <a-space wrap>
-                <a-button :disabled="busy || !dirty" @click="saveDays">保存草稿</a-button>
-                <a-button :disabled="busy || (orderedActivities.length > 0 && !editableActivities.length)" @click="replanDay">
-                  {{ !orderedActivities.length ? '推荐当天行程' : '自动调整当天时间' }}
-                </a-button>
+              <a-button v-if="!isDayEditing" :disabled="busy" @click="enterDayEdit">手动调整行程</a-button>
+              <a-space v-else wrap>
+                <a-button :disabled="busy" @click="replanDay()">重新规划当天</a-button>
+                <a-button :disabled="busy || !dirty" @click="saveDays">保存修改</a-button>
+                <a-button :disabled="busy" @click="leaveDayEdit">退出编辑</a-button>
+
               </a-space>
             </div>
             <a-empty v-if="!orderedActivities.length" description="当天暂无活动"/>
@@ -504,14 +592,15 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
                 <a-space wrap>
                   <a-tag v-if="isFixed(item)" color="green">固定</a-tag>
                   <a-tag v-else-if="item.locked">已锁定</a-tag>
-                  <template v-if="tab==='draft' && !isFixed(item)">
+                  <template v-if="isDayEditing && !isFixed(item)">
                     <a-button size="small" :disabled="busy" @click="item.locked=!item.locked; dirty=true; if(item.locked) {editing=undefined; moving=undefined}">{{ item.locked ? '解锁' : '锁定' }}</a-button>
                     <a-button v-if="!item.locked" size="small" :disabled="busy" @click="editing=editing===item?undefined:item;moving=undefined">{{ editing===item?'收起':'编辑' }}</a-button>
                   </template>
                 </a-space>
               </div>
-              <div v-if="tab==='draft' && editing===item && !item.locked && !isFixed(item)" class="activity-editor fields">
+              <div v-if="isDayEditing && editing===item && !item.locked && !isFixed(item)" class="activity-editor fields">
                 <label v-if="item.kind!=='rest'">景点<a-select v-model:value="item.id" aria-label="替换活动地点" :disabled="busy" :options="options" @change="dirty=true"/></label>
+                <small v-if="item.kind!=='rest'" class="muted">{{ durationReference(item) }}</small>
                 <div class="pair">
                   <label>开始时间<input type="time" :value="clock(item.start)" :disabled="busy" @change="setTime(item,'start',$event)"></label>
                   <label>结束时间<input type="time" :value="clock(item.end)" :disabled="busy" @change="setTime(item,'end',$event)"></label>
@@ -527,18 +616,14 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
                 </a-space>
               </div>
               <div v-if="editing!==item" class="activity-card-details">
-              <small v-if="item.kind!=='rest'" class="muted">{{ visitDuration(item, snapshot?.report) }}</small>
-              <small v-if="snapshot?.report?.locations[item.id]?.recommendation_reason">{{ snapshot?.report?.locations[item.id]?.recommendation_reason }}</small>
-              <small v-if="snapshot?.report?.locations[item.id]?.included_experiences?.length">沿途体验 · {{ snapshot?.report?.locations[item.id]?.included_experiences?.join('、') }}</small>
-              <small v-if="item.note">{{ item.note }}</small>
-              <small v-if="mealNote(item)">{{ mealNote(item) }}</small>
+              <small v-if="item.kind!=='rest'" class="muted">{{ visitDuration(item) }}</small>
+              <small v-for="note in cardAdvice(item)" :key="note">{{ note }}</small>
               <small v-if="snapshot?.report?.locations[item.id]?.visit_advice" class="muted">
-                <a v-if="snapshot?.report?.locations[item.id]?.visit_advice?.duration_source" :href="snapshot?.report?.locations[item.id]?.visit_advice?.duration_source" target="_blank" rel="noopener noreferrer">游览时长出处</a>
                 <a v-if="snapshot?.report?.locations[item.id]?.visit_advice?.time_source" :href="snapshot?.report?.locations[item.id]?.visit_advice?.time_source" target="_blank" rel="noopener noreferrer">{{ snapshot?.report?.locations[item.id]?.visit_advice?.time_quote }}</a>
               </small>
-              <a-tag v-if="todayIssues.some(issue=>issue.place_id===item.id && issue.code==='opening_unknown')" color="orange">开放待核实</a-tag>
+
               <a-tag v-if="snapshot?.report.manual_opening?.some(check=>check.date===selected && check.place_id===item.id && check.start===item.start && check.end===item.end)" color="green">已人工核实</a-tag>
-              <p v-for="issue in todayIssues.filter(issue=>issue.place_id===item.id && issue.code!=='opening_unknown')" :key="issue.key" class="activity-issue">{{ issue.code==='location' ? '高德定位待重试' : issue.message }}</p>
+              <p v-for="notice in activityNotices(todayIssues,item.id,visitorMessage)" :key="notice.key" :class="notice.severity==='error'?'activity-error':notice.severity==='warning'?'activity-issue':'muted'">{{ notice.text }}</p>
               <section v-for="visit in currentGuide?.visits.filter(visit=>visit.id===item.id)" :key="visit.id" class="activity-tip">
                 <strong>AI 游玩攻略</strong>
                 <p>{{ visit.suggestion }}
@@ -548,7 +633,7 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
               <ReferenceGuide v-if="item.kind!=='rest'" :day="day" :report="snapshot?.report" :name="name" :activity-id="item.id"/>
               </div>
             </article>
-            <template v-if="tab==='draft'">
+            <template v-if="isDayEditing">
               <div class="day-footer">
                 <template v-for="mode in (['visit','rest'] as const)" :key="mode">
                   <div><a-button :disabled="busy || !day" @click="openAdd(mode)">{{ mode==='visit' ? '＋ 添加景点活动' : '＋ 添加休息' }}</a-button></div>
@@ -571,7 +656,7 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
               </div>
             </template>
             <template v-if="snapshot">
-              <a-alert v-for="issue in todayIssues.filter(issue=>!issue.place_id)" :key="issue.key" :message="issue.message" :type="issue.severity==='error'?'error':'warning'"/>
+              <template v-for="issue in todayIssues.filter(issue=>!issue.place_id)" :key="issue.key"><p v-if="issue.severity==='unverified'" class="muted">{{ visitorMessage(issue) }}</p><a-alert v-else :message="visitorMessage(issue)" :type="issue.severity==='error'?'error':'warning'"/></template>
               <details v-if="snapshot.report.omitted.length"><summary>未安排的可选景点</summary>
                 <p v-for="item in snapshot.report.omitted" :key="item.place_id">{{ name(item.place_id) }} · {{ item.reason }}</p>
               </details>
@@ -593,29 +678,21 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
           </template>
         </section>
       </div>
-      <a-modal :open="jobRunning" :title="job?.status==='guide'?'正在整理游玩攻略':'正在安排旅行行程'"
+      <a-modal :open="jobRunning && job?.status!=='guide' && job?.result.task_type!=='guide'" :title="job?.status==='guide'?'正在整理游玩攻略':'正在安排旅行行程'"
         :footer="null" :closable="false" :mask-closable="false" :keyboard="false" centered>
-        <div class="planning-dialog"><a-spin/><p role="status">正在准备结果，请稍等片刻。</p></div>
+        <div class="planning-dialog"><a-spin/><p role="status">{{ stageLabels[job?.result.stage ?? 'initial_plan'] ?? '正在处理行程' }}</p></div>
         <a-button @click="cancel">取消生成</a-button>
-      </a-modal>
-      <a-modal v-model:open="manualOpen" title="核实景点开放时间" :confirm-loading="busy"
-        ok-text="全部已核实，保存并继续" cancel-text="取消" @ok="saveManualOpening">
-        <p>请核对以下 {{ manualRows.length }} 个开放时段，全部可以游览后统一确认。</p>
-        <div class="manual-opening-list">
-          <p v-for="item in manualRows" :key="item.date+'/'+item.place_id">
-            {{ item.date }} · {{ name(item.place_id) }} · {{ clock(item.start) }}–{{ clock(item.end) }}
-          </p>
-        </div>
-        <a-textarea v-model:value="manualNote" :maxlength="300" aria-label="统一核实备注（选填）" placeholder="统一核实备注（选填）"/>
       </a-modal>
       <a-modal v-model:open="confirmOpen" :title="trip.formal?'替换正式方案':'保存正式方案'" :confirm-loading="busy"
         ok-text="确认保存" cancel-text="返回检查"
-        :ok-button-props="{disabled:!warnings.every(issue=>checked.includes(issue.key))}" @ok="confirm">
+        @ok="confirm">
         <p>{{ trip.formal?'本次确认将替换现有正式方案。':'请核对日期、日程与攻略后确认。' }}</p>
         <ul>
           <li v-for="item in trip.draft?.days" :key="item.date">{{ item.date }} · {{ item.activities.length }} 项活动</li>
         </ul>
-        <a-checkbox-group v-model:value="checked" class="confirmation-warnings" :options="warnings.map(issue=>({value:issue.key,label:warningLabel(issue)}))"/>
+        <details v-if="warnings.length"><summary>{{ warnings.length }} 项风险提示（统一确认）</summary><ul><li v-for="issue in warnings" :key="issue.key">{{ warningLabel(issue) }}</li></ul></details>
+        <p>点击确认保存，表示已查看当前安排及待核实提醒；未核实信息将继续保留。</p>
+        <a-textarea v-model:value="confirmationNote" :maxlength="300" aria-label="确认备注（选填）" placeholder="备注（选填）"/>
       </a-modal>
     </template>
   </main>

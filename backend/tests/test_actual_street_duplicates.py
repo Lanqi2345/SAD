@@ -23,7 +23,7 @@ def test_actual_chunxi_variants_are_one_walk_and_internet_cafe_is_excluded(rever
         for field in ("group_id", "area_id", "experience_id"):
             hit.pop(field, None)
     result, excluded = prepare(places, data["locations"], inputs())
-    assert len(result) == 2  # One street walk plus an independently located restaurant.
+    assert len(result) == 1  # Ordinary restaurants are supporting options, not automatic core visits.
     walk = [key for key, place in result.items() if street_experience(place, data["locations"][key])]
     assert len(walk) == 1
     assert any("拂晓" in places[item["place_id"]]["name"] for item in excluded)

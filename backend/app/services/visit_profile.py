@@ -9,7 +9,9 @@ def visit_profile(place, location=None):
     code = str(location.get("typecode") or "")
     stop = "visit"
     minimum, suggested = place["minimum_stay"], place["suggested_stay"]
-    imported = place.get("category") == "高德地点" or bool(place.get("details"))
+    details = place.get("details") or {}
+    imported = (place.get("category") == "高德地点" or details.get("origin") in {"online_cache", "legacy_online_cache"}
+                or details.get("origin") not in {"seed", "curated"} and any(details.get(k) for k in ("poi_type", "coordinates", "typecode")))
     facility = re.search("入口|出口|停车场|售票|服务中心|接待中心|游客中心|地铁站|公交站|火车站|索道站|检票", name)
     street = re.search("美食街|小吃街|风情街|街区|古街|广场|夜市|古镇", name)
     if not street and not facility:

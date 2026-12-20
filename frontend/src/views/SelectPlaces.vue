@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onUnmounted } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import { Modal } from 'ant-design-vue'
 import { api, errorMessage, query } from '../api'
@@ -8,6 +8,8 @@ import { message } from '../stores/notice'
 import RouteMap from '../components/RouteMap.vue'
 import type { Choice, Job, Place, POI, Trip } from '../types'
 
+let disposed=false
+onUnmounted(()=>{disposed=true})
 const router = useRouter()
 const path = '/trips/' + String(useRoute().params.id)
 const trip = ref<Trip>()
@@ -35,17 +37,13 @@ const selectedPlaces = computed(() => (trip.value?.choice_order ?? []).flatMap(i
   const place = places.value.find(item => item.id === id)
   return place ? [place] : []
 }))
-const popularIds: Record<string,string[]> = {
-  '成都': ['cd-panda','cd-kuanzhai','cd-wuhou','cd-jinli','cd-dufu','cd-people-park'],
-  '上海': ['sh-bund','sh-yuyuan','sh-museum','sh-eastpearl','sh-wukang','sh-xintiandi'],
-}
 function move(index: number, delta: number) {
   const order = trip.value?.choice_order
   if (!order || index + delta < 0 || index + delta >= order.length) return
   order.splice(index + delta, 0, ...order.splice(index, 1))
 }
 const recommendedPlaces = computed(() => places.value.filter(place =>
-  (filterFavorites.value ? favorites.value.includes(place.id) : (keyword.value.trim() ? !place.id.startsWith('amap-') : popularIds[trip.value?.city ?? '']?.includes(place.id)))
+  (filterFavorites.value ? favorites.value.includes(place.id) : (keyword.value.trim() ? !place.id.startsWith('amap-') : place.details?.origin==='seed'))
   && !trip.value?.choices[place.id]
   && (place.name + place.category).includes(keyword.value.trim())))
 const pins = computed(() => {
@@ -63,8 +61,10 @@ watch(account, async user => {
   if (!user) { trip.value=undefined; return }
   try {
     const result=await api<Trip>(path)
+    const catalogParams = new URLSearchParams({city: result.city})
+    for (const id of Object.keys(result.choices)) catalogParams.append('include_ids', id)
     const [catalog, savedFavorites]=await Promise.all([
-      api<Place[]>('/places'+query({city:result.city})), api<string[]>('/favorites'),
+      api<Place[]>('/places?'+catalogParams), api<string[]>('/favorites'),
     ])
     const originalChoices=choiceState(result)
     for (const id of result.choice_order) result.choices[id]="preferred"
@@ -81,10 +81,18 @@ watch(account, async user => {
 }, {immediate:true})
 
 async function loadSuggestions() {
+  if(loadingSuggestions.value)return
   loadingSuggestions.value=true
-  try { suggestions.value=await api<(POI & {keyword: string})[]>(path+'/place-recommendations') }
-  catch (cause) { message.warning(errorMessage(cause)) }
-  finally { loadingSuggestions.value=false }
+  try {
+    for(const phase of ['database','map','web']) {
+      if(disposed)return
+      try {
+        const batch=await api<(POI & {keyword:string})[]>(path+'/place-recommendations?phase='+phase)
+        if(disposed)return
+        suggestions.value=[...new Map([...suggestions.value,...batch].map(h=>[h.poi_id,h])).values()]
+      } catch { /* Keep existing recommendations, search and generation available. */ }
+    }
+  } finally {loadingSuggestions.value=false}
 }
 
 function choice(id: string, value: Choice | '') {
@@ -220,7 +228,7 @@ async function generate() {
             <h3>高德搜索结果 <span>{{ mapHits.length }}</span></h3>
             <div v-if="mapHits.length" class="place-list">
               <div v-for="hit in mapHits" :key="hit.poi_id" class="place-row">
-                <div><button class="place-map-link" @click="focus=hitSelected(hit) && locations[placeForHit(hit)!] ? placeForHit(hit)! : hit.poi_id">{{ hit.name }}</button><small v-if="hit.address">{{ hit.address }}</small></div>
+                <div><button class="place-map-link" @click="focus=hitSelected(hit) && locations[placeForHit(hit)!] ? placeForHit(hit)! : hit.poi_id">{{ hit.name }}</button><small v-if="hit.address">{{ hit.address }}</small><small v-if="hit.access_notice" class="muted">{{ hit.access_notice }}</small></div>
                 <a-button size="small" :disabled="busy || importing || hitSelected(hit)" @click="usePoi(hit)">
                   {{ hitSelected(hit) ? '已选' : '加入' }}
                 </a-button>
@@ -232,9 +240,9 @@ async function generate() {
           <section v-if="showSuggestions" class="place-group" aria-label="按旅行需求推荐">
             <h3>按旅行需求推荐</h3>
             <a-spin v-if="loadingSuggestions"/>
-            <div v-else-if="suggestions.length" class="place-list">
+            <div v-if="suggestions.length" class="place-list">
               <div v-for="hit in suggestions" :key="hit.poi_id" class="place-row">
-                <div><button class="place-map-link" @click="focus=hitSelected(hit) && locations[placeForHit(hit)!] ? placeForHit(hit)! : hit.poi_id">{{ hit.name }}</button><small v-if="hit.address">{{ hit.address }}</small></div>
+                <div><button class="place-map-link" @click="focus=hitSelected(hit) && locations[placeForHit(hit)!] ? placeForHit(hit)! : hit.poi_id">{{ hit.name }}</button><small v-if="hit.address">{{ hit.address }}</small><small v-if="hit.access_notice" class="muted">{{ hit.access_notice }}</small></div>
                 <a-button size="small" :disabled="busy || importing || hitSelected(hit)" @click="usePoi(hit,hit.keyword)">{{ hitSelected(hit) ? '已选' : '加入' }}</a-button>
               </div>
             </div>

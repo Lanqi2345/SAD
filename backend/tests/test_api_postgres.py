@@ -74,11 +74,11 @@ def test_draft_edit_confirm_isolated_snapshots_and_revision_conflicts():
         days = [{"date":"2027-04-03","activities":[{"id":key,"start":540,"end":600}]}]
         first = client.put(path+"/draft", json={"revision":0,"input_revision":1,"days":days})
         assert first.status_code == 200, first.text
-        warning = first.json()["report"]["issues"][0]["key"]
+        warnings = [issue["key"] for issue in first.json()["report"]["issues"] if issue["severity"] == "warning"]
         confirmation = dict(revision=1, input_revision=1, key="first-confirm",
                             report_digest=first.json()["report"]["digest"], acknowledged=[])
         assert client.post(path+"/confirm", json=confirmation).status_code == 409
-        confirmation["acknowledged"] = [warning]
+        confirmation["acknowledged"] = warnings
         formal = client.post(path+"/confirm", json=confirmation)
         assert formal.status_code == 200, formal.text
         assert client.post(path+"/confirm", json=confirmation).json() == formal.json()
@@ -124,7 +124,7 @@ def test_real_bge_vectors_rank_different_interests():
 
 
 
-@pytest.mark.parametrize("verified, expected", [(True, "guide_failed"), (False, "preview")])
+@pytest.mark.parametrize("verified, expected", [(True, "completed"), (False, "preview")])
 def test_job_repairs_candidate_and_separates_verified_drafts_from_previews(monkeypatch, verified, expected):
     from time import monotonic, sleep
 
@@ -135,36 +135,35 @@ def test_job_repairs_candidate_and_separates_verified_drafts_from_previews(monke
     key = "planning-" + uuid4().hex
     when = date(2027, 4, 3)
     with SessionLocal.begin() as db:
-        db.add(Place(id=key, city=city, category="模型测试", name="模拟地点", suggested_stay=60))
+        db.add(Place(id=key, city=city, category="历史文化", name="模拟地点", suggested_stay=60))
         db.flush()
         db.add(Knowledge(place_id=key, title="模型测试资料", content="验证规划任务使用的输入资料",
                          source="https://example.test/planning", version=1, verified=verified,
                          valid_from=when, valid_to=when, facts={"hours":{"5":[{"start":540,"end":1080}]},
                                                              "closed_dates":[], "booking_required":False}))
 
-    async def mocked_location(place):
-        return {"poi_id":"mock", "coordinates":[120,30], "source":"amap", "freshness":"online"}
-
-    async def mocked_retrieval(*args, **kwargs):
-        return [dict(id="reference", place_id=key, text="验收资料", source="https://example.test/planning",
-                     verified=True, score=.9)]
-
     calls = []
 
     async def mocked_model(purpose, prompt, data, **kwargs):
         calls.append(purpose)
-        if purpose == "guide":
-            raise ProviderError("模拟攻略服务失败")
-        activities = [] if purpose == "planning" else [{"id":key,"start":540,"end":600}]
-        return {"days":[{"date":str(when),"activities":activities}]}
+        return {"days":[{"date":str(when),"theme":"历史文化探索","main_area":"城区","activities":[
+            {"id":key,"name":"模拟地点","city":city,"activity_type":"sightseeing",
+             "suggested_start":540,"suggested_end":780,"preferred_duration_minutes":240,"minimum_duration_minutes":60},
+            {"name":"午餐","activity_type":"meal","suggested_start":780,"suggested_end":820,
+             "preferred_duration_minutes":40,"minimum_duration_minutes":30}]}]}
 
-    monkeypatch.setattr(trips, "collect_local", mocked_retrieval)
+    async def resolve(amap, inputs, item, specified):
+        return specified[key], {"poi_id":"mock", "name":"模拟地点", "coordinates":[120,30], "source":"amap", "poi_type":"风景名胜"}
+
+    async def no_network(*args, **kwargs):
+        return [], None
+    monkeypatch.setattr(trips.web, "search", no_network)
+    monkeypatch.setattr(trips, "resolve_proposed_place", resolve)
     with TestClient(app) as client:
         register(client, "planning")
-        app.state.amap.locate = mocked_location
         app.state.ai.invoke = mocked_model
         result = client.post("/api/trips", json={
-            "name":"规划测试","city":city,"first":str(when),"last":str(when),"choices":{key:"required"}})
+            "name":"规划测试","city":city,"first":str(when),"last":str(when),"style":"relaxed","choices":{key:"required"}})
         assert result.status_code == 201, result.text
         path = "/api/trips/" + result.json()["id"]
         request = {"revision":0,"input_revision":1}
@@ -177,12 +176,12 @@ def test_job_repairs_candidate_and_separates_verified_drafts_from_previews(monke
         assert status["status"] == expected, status
         draft = client.get(path).json()["draft"]
         if verified:
-            assert calls == ["planning","repair","guide"]
+            assert calls == ["initial_plan"]
             assert draft["report"]["status"] == "valid"
             assert draft["days"][0]["activities"][0]["id"] == key
             assert draft["guide"] is None
         else:
-            assert calls == ["planning","repair"]
+            assert calls == ["initial_plan"]
             assert draft is None
             preview = status["result"]["preview"]
             assert preview["days"][0]["activities"][0]["id"] == key
