@@ -10,17 +10,24 @@ from app.services.service_cache import PublicCache
 from app.integrations.providers import ProviderError,poi_name
 
 CACHE=PublicCache()
-PATTERNS=[(r'历史|文化|人文|古迹|博物',('博物馆','历史街区'),r'博物馆|美术馆|纪念馆|古迹|历史|寺|祠|古镇|文化遗产'),
+PATTERNS=[(r'日落|夕阳|观景',('观景台','滨江公园'),r'观景|公园|山|风景名胜'),(r'历史|文化|人文|古迹|博物|古建筑',('博物馆','历史建筑'),r'博物馆|美术馆|纪念馆|古迹|历史|寺|祠|古镇|文化遗产'),
  (r'茶|美食|小吃',('茶馆','特色美食街'),r'茶馆|茶社|茶艺|美食街|小吃街|老字号|非遗'),
  (r'自然|生态|山水|观鸟',('城市公园','湿地公园'),r'公园|湿地|植物园|森林|山|风景名胜'),
  (r'漫步|散步|街区',('历史街区','城市公园'),r'公园|历史街区|古街|步行街|特色商业街'),
- (r'大学|校园|高校',('大学','高校博物馆'),r'高等院校|大学|学院|高校博物馆'),
+ (r'大学|校园|高校',('大学','大学 校区','高校博物馆'),r'高等院校|大学|学院|高校博物馆'),
  (r'艺术|摄影|美术',('美术馆','艺术展馆'),r'美术馆|艺术|展馆|历史建筑|风景名胜')]
 
 
+def excluded_terms(request):
+    return re.findall(r'(?:不想去|不要去|不去|不喜欢|避免)([^，。；,;！!]{1,30})', request)
+
+
 def preference_topics(interests,request):
-    topics=list(dict.fromkeys(str(i).strip() for i in interests if str(i).strip()))
-    if request.strip():topics.append(request.strip())
+    topics=[]
+    for text in [*interests,*re.split(r'[，。；,;！!]|同时|另外',request)]:
+        text=str(text).strip()
+        if not text or re.search(r'不想去|不要去|不去|不喜欢|避免|少走路|不想走路|轮椅|行动不便|预算|晚起|早起',text):continue
+        if text not in topics:topics.append(text)
     return topics
 
 
@@ -38,12 +45,13 @@ def acceptable(hit,topics):
     return not re.search('暂停开放|临时关闭',hit['name']+str(hit.get('business_status',''))) and not unsuitable(hit) and (tourism_status(hit,hit)=='eligible' or bool(campus)),bool(campus)
 
 
-def rank_results(city,hits,topics,limit=12):
+def rank_results(city,hits,topics,limit=12,exclusions=()):
     classics=[p for p in popular_catalog().values() if p['city']==city]
     classic_names={poi_name(n,city) for p in classics for n in [p['name'],*p.get('aliases',[])]}
     classic_pois={p.get('map_poi') for p in classics}
     records={};locations={}
     for hit in hits:
+        if any(t in hit.get('name','')+' '+hit.get('poi_type','') for t in exclusions):continue
         if hit.get('city') and hit['city'].removesuffix('市')!=city.removesuffix('市'):
             emit('recommendations.rejected',name=hit['name'],reason='wrong_city');continue
         good,campus=acceptable(hit,topics)
@@ -90,6 +98,7 @@ async def web_pages(state,city,topic):
 
 async def recommend(state,city,interests,request,local,phase='all'):
     topics=preference_topics(interests,request);started=time.monotonic()
+    def ranked(hits):return rank_results(city,hits,topics,exclusions=excluded_terms(request))
     if not topics:return []
     emit('recommendations.preferences',city=city,interests=interests,request=request,topics=topics,keywords={t:keywords(t) for t in topics},phase=phase)
     db_hits=[]
@@ -98,13 +107,15 @@ async def recommend(state,city,interests,request,local,phase='all'):
         if p.get('map_poi') and d.get('coordinates') and d.get('source')=='amap':
             db_hits.append({**d,'name':p['name'],'poi_id':p['map_poi'],'source':'amap','freshness':'database_cache','matched_interests':[t for t in topics if relevant({**p,**d},t)]})
     if phase=='database':
-        result=rank_results(city,db_hits,topics);emit('recommendations.completed',phase=phase,ai_calls=0,results=result);return result
+        result=ranked(db_hits);emit('recommendations.completed',phase=phase,ai_calls=0,results=result);return result
     semaphore=asyncio.Semaphore(3)
     async def search(topic,word):
         async with semaphore:
             try:
                 async def fetch():
-                    try:return await asyncio.wait_for(state.amap.search(city,word),timeout=7)
+                    try:
+                        params={'poi_types':'高等院校'} if re.search('大学|校园|高校',topic) and word!='高校博物馆' else {}
+                        return await asyncio.wait_for(state.amap.search(city,word,**params),timeout=7)
                     except (ProviderError,TimeoutError) as error:
                         emit('recommendations.search_failed',topic=topic,keyword=word,reason=str(error));return []
                 hits,cached=await CACHE.get(('amap',city,word),fetch,1800)
@@ -114,10 +125,10 @@ async def recommend(state,city,interests,request,local,phase='all'):
                 emit('recommendations.search_failed',topic=topic,reason=str(e));return []
     map_hits=[]
     if phase in ('map','web','all'):
-        existing=rank_results(city,db_hits,topics)
+        existing=ranked(db_hits)
         jobs=[search(t,w) for t in topics if sum(t in h['matched_interests'] for h in existing)<2 for w in keywords(t)[:2]]
         map_hits=[h for group in await asyncio.gather(*jobs) for h in group]
-    combined=rank_results(city,[*db_hits,*map_hits],topics)
+    combined=ranked([*db_hits,*map_hits])
     if phase=='map':
         emit('recommendations.completed',phase=phase,ai_calls=0,results=combined,elapsed_ms=round((time.monotonic()-started)*1000));return combined
     gaps=[t for t in topics if sum(t in h['matched_interests'] for h in combined)<2]
@@ -161,6 +172,6 @@ async def recommend(state,city,interests,request,local,phase='all'):
                 pages=[p for t,p in unresolved if t==item.get('topic') and item.get('name','') in p['text']]
                 if pages:extras.extend(await verify_names(item['topic'],[item['name']],pages))
         except (ProviderError,TimeoutError):pass
-    result=rank_results(city,[*combined,*extras],topics)
+    result=ranked([*combined,*extras])
     emit('recommendations.completed',phase=phase,ai_calls=ai_calls,elapsed_ms=round((time.monotonic()-started)*1000),results=result)
     return result

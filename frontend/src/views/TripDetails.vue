@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { api, errorMessage } from '../api'
 import { account, accountReady } from '../stores/account'
 import PreferencesForm from '../components/PreferencesForm.vue'
-import { clock, minutes, supportedCities, type Place, type Trip, type TripInput } from '../types'
+import { clock, minutes, supportedCities, tripPayload, type Place, type Trip, type TripInput } from '../types'
 
 const router=useRouter()
 const path='/trips/'+String(useRoute().params.id)
@@ -59,7 +59,7 @@ async function save() {
   busy.value=true
   error.value=''
   try {
-    await api(path,'PUT',{...form.value,choices:cityChanged.value?{}:form.value.choices,choice_order:cityChanged.value?[]:form.value.choice_order,input_revision:revision.value})
+    await api(path,'PUT',{...tripPayload(form.value),choices:cityChanged.value?{}:form.value.choices,choice_order:cityChanged.value?[]:form.value.choice_order,input_revision:revision.value})
     await router.push(path)
   } catch(cause) { error.value=errorMessage(cause) }
   finally { busy.value=false }
@@ -83,11 +83,6 @@ async function save() {
         <label>结束日期<input type="date" v-model="form.last" :min="form.first" required></label>
       </div>
       <PreferencesForm :value="form"/>
-        <div class="pair">
-          <label>首日可开始游览（选填）<input type="time" :value="form.arrival == null ? '' : clock(form.arrival)" @change="form.arrival=($event.target as HTMLInputElement).value ? minutes(($event.target as HTMLInputElement).value) : null"></label>
-          <label>末日需结束游览（选填）<input type="time" :value="form.departure == null ? '' : clock(form.departure)" @change="form.departure=($event.target as HTMLInputElement).value ? minutes(($event.target as HTMLInputElement).value) : null"></label>
-        </div>
-        <label>住宿地点名称（选填）<a-input v-model:value="form.accommodation" :maxlength="120" placeholder="输入完整酒店或住宿地点名称"/></label>
       <details class="planner-details">
         <summary>固定活动{{ form.fixed.length ? ' · ' + form.fixed.length + ' 项' : '' }}</summary>
         <div class="fields">

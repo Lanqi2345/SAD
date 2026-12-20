@@ -28,11 +28,11 @@ def test_panda_morning_experience_can_extend_beyond_window_and_embed_lunch():
     assert compressed==day and not problems
 
 
-@pytest.mark.parametrize('homeward,locked_dinner',[(0,False),(15,False),(15,True)])
-def test_one_minute_dinner_overrun_is_fixed_locally_with_full_reservations(homeward,locked_dinner):
+@pytest.mark.parametrize('locked_dinner',[False,True])
+def test_one_minute_dinner_overrun_is_fixed_locally_with_full_reservations(locked_dinner):
     t=trip().model_copy(update={'end':1080})
     first=record('宽窄巷子');park=record('人民公园')
-    dinner_start=1080-homeward-45
+    dinner_start=1080-45
     p=ProposedDay.model_validate(dict(date=str(t.first),theme='老城漫步',activities=[
         {**activity('宽窄巷子'),'suggested_start':570,'suggested_end':705,'preferred_duration_minutes':135,'minimum_duration_minutes':90},
         dict(name='午餐',activity_type='meal',suggested_start=710,suggested_end=760,
@@ -46,21 +46,22 @@ def test_one_minute_dinner_overrun_is_fixed_locally_with_full_reservations(homew
     dinner=Activity(id='rest-dinner',kind='rest',start=dinner_start,end=dinner_start+45,locked=True,note='晚餐')
     base=[Day(date=t.first,activities=[dinner])] if locked_dinner else []
     routes={f'{t.first}/{first[0]["id"]}/{park[0]["id"]}':dict(minutes=16,buffer_minutes=10,source='amap')}
-    boundary={'homeward':dict(minutes=homeward)}
+    boundary={}
     original,problems=schedule_day(t,p,{0:first,2:park},routes,{},base,boundary=boundary)
-    assert any(i['severity']=='error' for i in problems)
+    assert not any(i['severity']=='error' for i in problems)
     fixed,problems=schedule_day(t,p,{0:first,2:park},routes,{},base,compressed=True,boundary=boundary)
     assert not any(i['severity']=='error' for i in problems)
     assert fixed.activities[1].end-fixed.activities[1].start==50
     assert fixed.activities[-1].end-fixed.activities[-1].start==45
-    assert fixed.activities[-1].end+homeward<=1080
+    assert fixed.activities[-1].end<=1080
     assert fixed.activities[2].start-fixed.activities[1].end==26
     assert 120<=fixed.activities[2].end-fixed.activities[2].start<250
     if locked_dinner:
         assert fixed.activities[-1]==dinner
     else:
-        assert (original.activities[2].start,original.activities[2].end)==(786,1036)
-        assert original.activities[-1].end==1081
+        assert (original.activities[2].start,original.activities[2].end)==(786,1035)
+        assert original.activities[-1].end==1080
+    assert fixed==original
 
 
 def test_ordinary_window_is_not_binding_but_explicit_hard_time_is():

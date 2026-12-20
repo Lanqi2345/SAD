@@ -1,14 +1,13 @@
 export type Choice = 'required' | 'preferred'
 export type Mode = 'walking' | 'transit' | 'taxi'
-export type Style = 'relaxed' | 'balanced' | 'packed' | 'deep'
+export type Style = 'relaxed' | 'balanced' | 'packed'
 export interface Preferences {
-  start: number; end: number; mode: Mode; style: Style; interests: string[]; request: string; travelers?: number; budget?: number | null; excluded?: string[]; alternative_modes?: (Mode | 'cycling')[]
+  start: number; end: number; mode: Mode; style: Style; interests: string[]; request: string; excluded?: string[]; alternative_modes?: (Mode | 'cycling')[]
 }
 export interface Activity { id: string; kind?: 'visit' | 'rest'; start: number; end: number; locked: boolean; note?: string }
 export interface Day { date: string; activities: Activity[] }
 export interface TripInput extends Preferences {
   name: string; city: string; first: string; last: string; choices: Record<string, Choice>
-  arrival?: number | null; departure?: number | null; accommodation?: string
   choice_order: string[]
   fixed: (Activity & {date: string})[]
 }
@@ -35,3 +34,15 @@ export const clock = (minute: number) => [Math.floor(minute / 60), minute % 60].
 export const minutes = (value: string) => { const [hours, mins] = value.split(':').map(Number); return hours * 60 + mins }
 export const categories = ['自然风光', '历史文化', '茶与美食', '城市漫步']
 export const supportedCities = ['成都', '上海']
+
+// Request whitelist: legacy arrival/hotel/traveler fields never leak from cached profiles.
+export function publicPreferences(value:Partial<Preferences>):Preferences {
+  return {...defaults,start:value.start??defaults.start,end:value.end??defaults.end,
+    style:['relaxed','balanced','packed'].includes(value.style??'')?value.style!:defaults.style,
+    interests:[...(value.interests??[])],request:value.request??''}
+}
+export function tripPayload(value:TripInput):TripInput {
+  return {...publicPreferences(value),name:value.name,city:value.city,first:value.first,last:value.last,
+    choices:value.choices,choice_order:value.choice_order,fixed:value.fixed,mode:value.mode??defaults.mode,
+    excluded:value.excluded??[],alternative_modes:value.alternative_modes??[]}
+}

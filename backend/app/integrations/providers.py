@@ -142,9 +142,9 @@ class Amap:
         return body, "online"
 
     @traced("amap.search", "city", "keyword")
-    async def search(self, city, keyword):
+    async def search(self, city, keyword, *, poi_types=None):
         body, freshness = await self.get("/v5/place/text", dict(keywords=keyword, region=city,
-                                                               city_limit="true", page_size="15", show_fields="business,children"))
+                                                               city_limit="true", page_size="15", show_fields="business,children", **({"types":poi_types} if poi_types else {})))
         return self.city_hits(body, freshness, city)
 
     @traced("amap.nearby", "city", "coordinates", "keyword")

@@ -31,3 +31,15 @@ test('guide entry requires the confirmed matching formal version and formal view
  assert.equal(canGenerateGuide({confirmed_at:'confirmed',input_revision:1},2,'formal'),false)
  assert.equal(canGenerateGuide({confirmed_at:'confirmed',input_revision:1},1,'draft'),false)
 })
+
+test('simplified request payload excludes old hotel and boundary preferences',async()=>{
+ const {tripPayload}=await load('../src/types/index.ts')
+ const payload=tripPayload({name:'成都旅行',city:'成都',first:'2026-12-20',last:'2026-12-21',
+   start:540,end:1200,style:'packed',interests:['历史文化','校园'],request:'逛大学',
+   choices:{park:'preferred'},choice_order:['park'],fixed:[],arrival:1190,departure:545,
+   travelers:8,budget:50,accommodation:'旧酒店'})
+ assert.deepEqual(payload.interests,['历史文化','校园'])
+ assert.equal(payload.request,'逛大学');assert.equal(payload.style,'packed')
+ assert.equal(payload.choices.park,'preferred')
+ for(const key of ['arrival','departure','travelers','budget','accommodation'])assert.ok(!(key in payload))
+})

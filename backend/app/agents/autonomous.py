@@ -8,7 +8,7 @@ import time
 from pydantic import ValidationError
 
 from app.agents.framework import Framework, FrameworkDay, experience_score, QUALITY_THRESHOLD, describe_experience
-from app.agents.planning import accommodation_evidence, distance_km
+from app.agents.planning import distance_km
 from app.integrations.providers import ProviderError, TaskBudgetError, failure_kind
 from app.schemas import Activity, Day, ProposedPlan, ProposedDay, ProposedActivity
 from app.services.candidates import prepare, needs_visit
@@ -39,7 +39,6 @@ FORMAT_PROMPT = PLAN_PROMPT + '''
 根据structure_errors与invalid_days补齐字段、纠正类型，保留原有地点及体验意图。不要因格式修复重新设计正常日期。'''
 
 
-REPAIR_CODES = {"time_intent", "meal_missing", "meal_conflict", "duplicate"}
 
 
 def normalized(value):
@@ -112,7 +111,7 @@ def normalize_day(proposal, trip, specified):
 
 
 def schedule_day(trip, proposal, resolved, routes, opening, base, *, compressed=False, boundary=None, mutable_ids=()):
-    """Preserve AI order and time intent; bounded duration compression, no place replacement."""
+    """Single scheduling policy: preserve order/anchors and fit flexible visits to capacity."""
     cursor, end = trip.window(proposal.date)
     pinned = {(when, a.id): a for when, a, _ in anchors(trip, base)}
     pinned.update({(d.date, a.id): a for d in base for a in d.activities if mutable_ids and a.id not in mutable_ids})
@@ -131,15 +130,13 @@ def schedule_day(trip, proposal, resolved, routes, opening, base, *, compressed=
             duration = max(duration, record[0]["minimum_stay"])
         if visit and previous:
             cursor += planning_minutes(routes[leg_key(proposal.date, previous, key)]) + routes[leg_key(proposal.date, previous, key)].get("buffer_minutes",10)
-        if visit and previous is None:
-            cursor += ((boundary or {}).get("outward") or {}).get("minutes", 0)
         fixed = pinned.get((proposal.date, key))
         if suggested.time_constraint_type == "hard" and not fixed:
             # An AI hard-time intention is protected locally but never a verified fact.
             fixed = Activity(id=key, start=suggested.suggested_start, end=suggested.suggested_end)
         start = fixed.start if fixed else max(cursor, suggested.suggested_start)
-        if compressed and not fixed and suggested.time_constraint_type != "hard":
-            deadline = end - ((boundary or {}).get("homeward") or {}).get("minutes", 0)
+        if not fixed and suggested.time_constraint_type != "hard":
+            deadline = end
             # Work backwards from the hard daily limit, reserving real capacity.
             # Partial coverage of a suggested window is a quality rule, not a duration.
             following_slots = []
@@ -204,8 +201,6 @@ def schedule_day(trip, proposal, resolved, routes, opening, base, *, compressed=
         cursor = start+duration
         if visit:
             previous = key
-    if cursor+((boundary or {}).get("homeward") or {}).get("minutes", 0) > end:
-        problems.append(dict(code="accommodation", date=str(proposal.date), message="未留足返回住宿时间", severity="error", place_id=None))
     # Check preferred windows again after opening adjustments.
     for suggested, actual in zip([a for a in proposal.activities if a.activity_type != "transport"], items):
         problem = time_intent_problem(suggested.model_dump(), actual.start, actual.end)
@@ -270,9 +265,8 @@ async def generate_autonomous(amap, ai, trip, specified, base, scope, resolve, l
     places = {**previous_report.get("activity_places", {}), **specified}
     locations = dict(previous_report.get("locations", {}))
     route_cache = dict(previous_report.get("routes", {}))
-    boundaries = dict(previous_report.get("accommodation_routes", {}))
+    boundaries = {}  # Historical hotel data never participates in planning.
     resolved_cache, results = {}, {}
-    errors_by_date = {}
     api_calls = 0
     api_limit = max(8, min(150, int(os.getenv("TRIPWISE_GENERATION_API_LIMIT", "90"))))
     repair_limit = max(0, min(2, int(os.getenv("TRIPWISE_AI_REPAIR_ROUNDS", "2"))))
@@ -422,7 +416,6 @@ async def generate_autonomous(amap, ai, trip, specified, base, scope, resolve, l
                 severe = any(v in str(error) for v in ("城市与旅行目的地不符", "排除景点", "类型不适合", "身份冲突"))
                 issues.append(dict(code="place_verification", severity="error" if severe else "unverified", date=str(proposal.date), place_id=key, activity_index=index, field="name/id/city/district", message=str(error)))
                 emit("place.verification_failed", date=str(proposal.date), proposal=item, reason=str(error))
-        errors_by_date[proposal.date] = issues
         await stage("calculate_routes")
         routes, previous = {}, None
         previous_end = trip.window(proposal.date)[0]
@@ -441,127 +434,66 @@ async def generate_autonomous(amap, ai, trip, specified, base, scope, resolve, l
                         distance=None,lines=[],source="ai_estimate" if item.estimated_transfer_from_previous_minutes and item.estimated_transfer_from_previous_minutes>0 else "unknown",verified=False,mode=trip.mode,buffer_minutes=10,reason=str(error))
                     issues.append(dict(code="route_unknown", severity="unverified", date=str(proposal.date), place_id=key, message=str(error)))
             previous, previous_end = key, item.suggested_end
-        preliminary = Day(date=proposal.date, activities=[Activity(id=resolved[i][0]["id"], start=a.suggested_start, end=a.suggested_end) for i,a in enumerate(proposal.activities) if i in resolved])
-        if trip.accommodation and all(a.id in locations for a in preliminary.activities):
-            boundaries.update(await accommodation_evidence(amap, trip, [preliminary], locations, boundaries, [proposal.date]))
         await stage("schedule")
         opening = opening_for_places()
-        compressed = False
-        day, scheduling = schedule_day(trip, proposal, resolved, routes, opening, base, boundary=boundaries.get(str(proposal.date)), mutable_ids=mutable_ids)
-        if scheduling:
-            smaller, smaller_issues = schedule_day(trip, proposal, resolved, routes, opening, base, compressed=True, boundary=boundaries.get(str(proposal.date)), mutable_ids=mutable_ids)
-            if len(smaller_issues) < len(scheduling):
-                emit("schedule.local_adjustment", date=str(proposal.date), reason="bounded flexible duration compression", before=day, after=smaller)
-                day, scheduling = smaller, smaller_issues
-                compressed = True
-        # Stabilize departure-sensitive legs with at most two local recalculations.
-        for iteration in range(2):
-            visits = [a for a in day.activities if a.kind == "visit"]
-            for first, second in zip(visits, visits[1:]):
-                try:
-                    existing_leg = routes[leg_key(day.date, first.id, second.id)]
-                    if existing_leg.get("verified") is False or existing_leg.get("source") == "same_poi":
-                        continue
-                    routes[leg_key(day.date, first.id, second.id)] = await route(day.date, first.id, second.id, first.end)
-                except ProviderError as error:
-                    scheduling.append(dict(code="route_unknown", date=str(day.date), place_id=second.id, severity="unverified", message=str(error)))
-            adjusted, recalculated = schedule_day(trip, proposal, resolved, routes, opening, base, compressed=compressed, boundary=boundaries.get(str(proposal.date)), mutable_ids=mutable_ids)
-            scheduling = [i for i in scheduling if i["code"] == "route_unknown"] + recalculated
-            if adjusted == day:
-                break
-            day = adjusted
-        if any(v.get("verified") is False for v in routes.values()) and any(i["severity"] == "error" for i in scheduling):
-            # An unverified transfer estimate must not manufacture a hard daily-window failure.
-            # Preserve AI timestamps where feasible; final overlap/bounds/locks still validate strictly.
-            provisional_routes = {k:({**v,"minutes":0,"buffer_minutes":0} if v.get("verified") is False else v) for k,v in routes.items()}
-            retained, retained_issues = schedule_day(trip,proposal,resolved,provisional_routes,opening,base,
-                boundary=boundaries.get(str(proposal.date)),mutable_ids=mutable_ids)
-            if sum(i["severity"]=="error" for i in retained_issues) < sum(i["severity"]=="error" for i in scheduling):
-                emit("schedule.local_adjustment",date=str(proposal.date),reason="unverified_transfer_cannot_override_original_times",before=day,after=retained)
-                day,scheduling = retained,retained_issues
-                issues.append(dict(code="route_reference",severity="unverified",date=str(proposal.date),place_id=None,
-                    message="未验证交通估计导致排程越界，暂保留原建议时间；实际交通与可执行性待核实"))
-        for first, second in zip([a for a in day.activities if a.kind == "visit"], [a for a in day.activities if a.kind == "visit"][1:]):
-            if routes[leg_key(day.date, first.id, second.id)].get("source") not in {"ai_estimate","unknown","same_poi"} and routes[leg_key(day.date, first.id, second.id)].get("request", {}).get("departure") != first.end:
-                scheduling.append(dict(code="route_unknown", date=str(day.date), place_id=second.id, severity="error", message="交通时刻两次调整后仍未稳定，需AI修复"))
-        if trip.accommodation and all(a.id in locations for a in day.activities if a.kind == "visit"):
-            boundaries.update(await accommodation_evidence(amap, trip, [day], locations, boundaries, [day.date]))
+        day, scheduling = schedule_day(trip, proposal, resolved, routes, opening, base, mutable_ids=mutable_ids)
+        # Refresh only materially shifted transit departures, once; retain conservative facts.
+        changed = False
+        visits = [a for a in day.activities if a.kind == "visit"]
+        for first, second in zip(visits, visits[1:]):
+            key = leg_key(day.date, first.id, second.id)
+            old = routes[key]
+            departure = old.get("request", {}).get("departure", first.end)
+            if old.get("verified") is False or old.get("mode", trip.mode) != "transit" or abs(departure-first.end) < 15:
+                continue
+            try:
+                fresh = await route(day.date, first.id, second.id, first.end)
+                routes[key] = {**fresh, "minutes": max(old["minutes"], fresh["minutes"])}
+                changed = changed or routes[key]["minutes"] != old["minutes"]
+            except ProviderError as error:
+                emit("route.refresh_failed", date=str(day.date), leg=key, reason=str(error), retained=old)
+        if changed:
+            day, scheduling = schedule_day(trip, proposal, resolved, routes, opening, base, mutable_ids=mutable_ids)
         await stage("daily_check")
-        check = validate(trip, [day], places, opening, routes, locations, base, scope, generation=False, boundary_routes=boundaries, provisional=True)
-        local = [i for i in check["issues"] if i.get("date") == str(day.date)]
-        issues.extend(scheduling)
-        issues.extend(i for i in local if i["severity"] == "error" or i["code"] in {"underfilled", "long_transfer_quality", "transfer_burden"})
-        if not any(b["label"]=="午餐" for b in meal_breaks(day)) and trip.window(day.date)[0] <= 720 and trip.window(day.date)[1] >= 840:
-            issues.append(dict(code="meal_missing", date=str(day.date), place_id=None, severity="warning", message="跨午间的完整旅行日缺少用餐安排", auto_repair=any(a.id not in protected_by_id for a in day.activities)))
+        # All constraint/experience checks run once on the merged actual itinerary below.
+        issues.extend(i for i in scheduling if i["severity"] == "error")
         results[proposal.date] = dict(status="needs_repair" if issues else "passed", proposal=proposal, resolved=resolved, day=day, routes=routes, issues=issues)
         emit("schedule.day_diff", date=str(day.date), before=proposal, after=day, reasons=compact_issues(issues))
         emit("planning.day_result", date=str(day.date), result=results[proposal.date])
 
-    report = None
-    best_feasible = None
-    for repair_round in range(repair_limit+1):
-        pending = [d for d in dates if d not in results]
-        for when in pending:
-            await process(proposals[when])
-        await stage("global_check")
-        final_days = [results[d]["day"] if d in results and results[d]["day"] else next((x for x in base if x.date == d), Day(date=d, activities=[])) for d in trip.dates]
-        active_routes = {key: value for result in results.values() for key, value in result["routes"].items()}
-        for key, value in previous_report.get("routes", {}).items():
-            if date.fromisoformat(key.split("/")[0]) not in dates:
-                active_routes[key] = value
-        opening = opening_for_places()
-        prepare(places, locations, trip)
-        report = validate(trip, final_days, places, opening, active_routes, locations, base, scope, mutable_ids=mutable_ids, generation=True, boundary_routes=boundaries, provisional=True)
-        score_frame = Framework(days=[FrameworkDay(date=d.date,
-            theme=proposals[d.date].theme[:80] if d.date in proposals else "", area="") for d in final_days])
-        for old in previous_report.get("framework",{}).get("days",[]):
-            if date.fromisoformat(old["date"]) not in dates:
-                score_frame.days = [FrameworkDay.model_validate(old) if str(d.date)==old["date"] else d for d in score_frame.days]
-        report["experience_score"] = experience_score(trip,final_days,
-            {k:{**p,"coordinates":locations.get(k,{}).get("coordinates")} for k,p in places.items()},
-            active_routes,score_frame,boundaries)
-        extra = [i for result in results.values() for i in result["issues"]]
-        extra.extend(dict(code="theme",severity="warning",date=str(d),place_id=None,message="主题使用原始POI分类，需要自然语言修复")
-            for d in dates if re.search(r"高德地点|服务;|风景名胜;|科教文化服务",proposals[d].theme))
-        emit("planning.identity_check",round=repair_round,issues=[i for i in report["issues"] if i["code"] in {"duplicate","requested_repeat"}])
+    def check_current():
+        final_days = [results[d]["day"] if d in results else next((x for x in base if x.date == d), Day(date=d, activities=[])) for d in trip.dates]
+        active_routes = {k:v for result in results.values() for k,v in result["routes"].items()}
+        active_routes.update({k:v for k,v in previous_report.get("routes", {}).items() if date.fromisoformat(k.split("/")[0]) not in dates})
         intents = [dict(date=str(d), id=a.id, **p.model_dump(exclude={"id"})) for d,result in results.items()
-                   if result["day"] for p,a in zip([x for x in result["proposal"].activities if x.activity_type != "transport"], result["day"].activities)]
-        intents.extend(i for i in previous_report.get("activity_intents", []) if date.fromisoformat(i["date"]) not in dates)
-        extra.extend(intent_issues(trip, final_days, intents, scope))
-        extra.extend(i for d in final_days if d.date in dates for i in meal_issues(trip,d))
-        emit("planning.meals",arrangements=[b for d in final_days for b in meal_breaks(d)])
-        extra.extend(regional_issues(trip, final_days, places, locations, base, scope))
-        if report["experience_score"]["total"] < QUALITY_THRESHOLD:
-            extra.append(dict(code="quality_score", severity="warning", date=None, place_id=None,
-                message="综合体验低于质量目标，需要定向改善", evidence=None))
-        report["activity_intents"] = intents
-        report["issues"].extend({**i, "key": f"autonomous:{i['code']}:{i.get('date')}:{i.get('place_id')}"} for i in extra)
-        if scope:
-            for issue in report["issues"]:
-                historical_required = issue["code"]=="required" and not any(a.id==issue.get("place_id") for d in base if d.date in dates for a in d.activities)
-                if issue.get("date") and date.fromisoformat(issue["date"]) not in dates or historical_required:
-                    issue["original_severity"] = issue["severity"]
-                    issue["severity"] = "warning"
-                    issue["outside_scope"] = True
+            for p,a in zip([x for x in result["proposal"].activities if x.activity_type != "transport"],result["day"].activities)]
+        intents.extend(i for i in previous_report.get("activity_intents",[]) if date.fromisoformat(i["date"]) not in dates)
+        report = validate(trip,final_days,places,opening_for_places(),active_routes,locations,base,scope,
+            mutable_ids=mutable_ids,generation=True,provisional=True,activity_intents=intents)
+        for result in results.values():
+            for issue in result["issues"]:
+                # Bounds/overlap/opening errors already have one canonical validator issue.
+                if issue["code"] in {"schedule","fixed","opening"} and any(i["severity"]=="error" and i.get("date")==issue.get("date") and i.get("place_id")==issue.get("place_id") for i in report["issues"]):
+                    continue
+                if scope and issue.get("date") not in {str(d) for d in scope}:continue
+                report["issues"].append({**issue,"key":f"planning:{issue['code']}:{issue.get('date')}:{issue.get('place_id')}"})
         classify_report(report)
-        conflicts = [i for i in report["issues"] if i["severity"] == "error" or (i["code"] in REPAIR_CODES and i.get("auto_repair", True) and places.get(i.get("place_id"),{}).get("details",{}).get("source") != "ai_proposal")]
+        return final_days,active_routes,report
+
+    report = None
+    for repair_round in range(repair_limit+1):
+        for when in dates:
+            if when not in results: await process(proposals[when])
+        await stage("global_check")
+        final_days,active_routes,report = check_current()
+        conflicts = [i for i in report["issues"] if i["severity"] == "error"]
         bad_dates = {date.fromisoformat(i["date"]) for i in conflicts if i.get("date") and date.fromisoformat(i["date"]) in dates}
         if any(i for i in conflicts if not i.get("date") and i["code"] != "quality_score") and not bad_dates:
             # Missing global requirements need a destination day, not a full-trip rewrite.
             candidate = min((d for d in final_days if d.date in dates), key=lambda d:sum(a.end-a.start for a in d.activities))
             bad_dates.add(candidate.date)
-        elif not bad_dates and any(i["code"] == "quality_score" for i in conflicts):
-            # A low aggregate score must not expand an already localized failure to good days.
-            worst = min((d for d in final_days if d.date in dates), key=lambda d:
-                experience_score(trip, [d], places, {k:v for k,v in active_routes.items() if k.startswith(str(d.date)+"/")})["total"])
-            bad_dates.add(worst.date)
         emit("planning.classification", round=repair_round, passed=[str(d) for d in dates if d not in bad_dates], abnormal=list(map(str, sorted(bad_dates))))
         emit("planning.global_check", round=repair_round, conflicts=compact_issues(conflicts), report_status=report["status"])
-        if not any(i["severity"] == "error" for i in report["issues"]):
-            rank = report["experience_score"]["total"]
-            if best_feasible is None or rank > best_feasible[0]:
-                from copy import deepcopy
-                best_feasible = (rank, deepcopy((final_days, report, proposals, results)))
         if supplement and not supplemented:
             gaps = [i for i in report["issues"] if i["code"] in {"opening_unknown", "opening"}]
             if gaps:
@@ -573,9 +505,15 @@ async def generate_autonomous(amap, ai, trip, specified, base, scope, resolve, l
         repair_context = {"trip": context["trip"], "dates": list(map(str, sorted(bad_dates))), "specified_places": context["specified_places"],
             "mutable_ids": list(mutable_ids), "protected": [dict(date=str(d), **a.model_dump()) for d,a,_ in anchors(trip,base)],
             "passed_days": [{"date": str(d.date), "theme": proposals[d.date].theme if d.date in proposals else "保留原安排", "places": [places.get(a.id, {}).get("name", a.id) for a in d.activities if a.kind == "visit"], "visits":[dict(id=a.id,name=places.get(a.id,{}).get("name",a.id),poi_id=locations.get(a.id,{}).get("poi_id"),aliases=places.get(a.id,{}).get("aliases",[])) for a in d.activities if a.kind=="visit"]} for d in final_days if d.date not in bad_dates],
-            "current": [proposals[d].model_dump(mode="json") for d in sorted(bad_dates)], "conflicts": compact_issues(conflicts),
+            "current": [proposals[d].model_dump(mode="json") for d in sorted(bad_dates)],
+            "actual_schedule": encode([d for d in final_days if d.date in bad_dates]),
+            "capacity": [dict(date=str(d.date),available_minutes=trip.end-trip.start,
+                overrun_minutes=max(0,max((a.end for a in d.activities),default=trip.start)-trip.end),
+                remaining_minutes=max(0,trip.end-max((a.end for a in d.activities),default=trip.start))) for d in final_days if d.date in bad_dates],
+            "priorities": {k:("required" if trip.choices.get(k)=="required" else "locked" if any(a.id==k for _,a,_ in anchors(trip,base)) else "preferred" if k in trip.choices else "ai_supplement") for k in places},
+            "conflicts": compact_issues(conflicts),
             "verified_places": [{"id": p["id"], "name": p["name"], "coordinates": locations.get(p["id"], {}).get("coordinates"), "minimum_stay": p["minimum_stay"]} for p in places.values()],
-            "routes": {k: {f:v[f] for f in ("minutes","distance","mode") if f in v} for k,v in active_routes.items() if date.fromisoformat(k.split('/')[0]) in bad_dates}, "facts": facts[:8]}
+            "verified_routes": {k: {f:v[f] for f in ("minutes","distance","mode","verified","buffer_minutes") if f in v} for k,v in active_routes.items() if date.fromisoformat(k.split('/')[0]) in bad_dates}, "facts": facts[:8]}
         try:
             repaired = ProposedPlan.model_validate(await ai.invoke("targeted_repair", REPAIR_PROMPT, repair_context))
             errors = structural_issues(repaired, trip, sorted(bad_dates), places, final_days, mutable_ids)
@@ -595,18 +533,57 @@ async def generate_autonomous(amap, ai, trip, specified, base, scope, resolve, l
             failure_history.append(dict(stage="targeted_repair", kind=failure_kind(error), dates=list(map(str,sorted(bad_dates))), message=str(error)))
             emit("planning.repair_failed", round=repair_round+1, kind=failure_kind(error), reason=str(error), original_conflicts=compact_issues(conflicts))
             # Preserve successfully checked days; no rule fallback.
-    current_conflicts = [i for i in report["issues"] if i["severity"] == "error" or (i["code"] in REPAIR_CODES and i.get("auto_repair", True) and places.get(i.get("place_id"),{}).get("details",{}).get("source") != "ai_proposal")]
-    if best_feasible and (any(i["severity"] == "error" for i in report["issues"]) or current_conflicts and report["experience_score"]["total"] < best_feasible[0]):
-        final_days, report, proposals, results = best_feasible[1]
-        active_routes = report["routes"]
-        emit("planning.repair_rollback", reason="preserve higher-quality feasible AI proposal")
+    # Last resort: bounded omissions from the AI plan, never a new rule-built itinerary.
+    adjustments = []
+    def blocking_rank(value):
+        ds,_,r = value
+        errors = [i for i in r["issues"] if i["severity"] == "error"]
+        overrun = sum(max(0,max((a.end for a in d.activities),default=trip.start)-trip.end) for d in ds)
+        return len(errors),overrun
+    for _ in range(2):
+        if mutable_ids or not any(i["severity"]=="error" for i in report["issues"]):break
+        bad = {i.get("date") for i in report["issues"] if i["severity"]=="error"}
+        protected_ids = {a.id for _,a,_ in anchors(trip,base)} | {k for k,v in trip.choices.items() if v=="required"}
+        candidates = []
+        for when,result in results.items():
+            if str(when) not in bad and None not in bad:continue
+            visits = [a for a in result["day"].activities if a.kind=="visit"]
+            if len(visits)<=1:continue
+            for index,(suggested,actual) in enumerate(zip([a for a in result["proposal"].activities if a.activity_type!="transport"],result["day"].activities)):
+                identity = places.get(actual.id,{}).get("canonical_place_id",actual.id)
+                if actual.kind!="visit" or actual.id in protected_ids or identity in protected_ids or suggested.required:continue
+                cost = max((planning_minutes(v) for k,v in result["routes"].items() if actual.id in k.split('/')[1:]),default=0)
+                point = locations.get(actual.id,{}).get("coordinates")
+                isolation = min((distance_km(point,locations[a.id]["coordinates"]) for a in visits if a.id!=actual.id and a.id in locations),default=0) if point else 0
+                candidates.append((0 if identity in trip.choices else 1,cost,isolation,when,index,actual.id))
+        if not candidates:break
+        _,_,_,when,index,key = max(candidates)
+        from copy import deepcopy
+        old_proposal,old_result = proposals[when],deepcopy(results[when])
+        current_rank = blocking_rank((final_days,active_routes,report))
+        current = results[when]["proposal"]
+        proposed_items = [a for a in current.activities if a.activity_type!="transport"]
+        proposed_items.pop(index)
+        proposals[when] = current.model_copy(update={"activities":proposed_items})
+        await process(proposals[when])
+        candidate = check_current()
+        if blocking_rank(candidate) >= current_rank:
+            proposals[when],results[when] = old_proposal,old_result
+            break
+        final_days,active_routes,report = candidate
+        adjustments.append(dict(date=str(when),place_id=key,reason="真实交通及每日时间无法容纳，最小移除非必去地点，保留其他安排"))
+        emit("planning.optional_omission",adjustment=adjustments[-1])
+    report["adjustments"] = adjustments
+    for item in report["omitted"]:
+        if any(a["place_id"]==item["place_id"] for a in adjustments):
+            item["reason"] = "当天交通与游览时间无法容纳，优先保留了其他安排"
     hard_errors = [i for i in report["issues"] if i["severity"] == "error"]
     frame = Framework(days=[FrameworkDay(date=d.date, theme=proposals[d.date].theme[:80] if d.date in proposals else "", area=proposals[d.date].main_area[:100] if d.date in proposals else "",
         reason=proposals[d.date].reason if d.date in proposals else "", core_ids=[a.id for a in d.activities if a.kind == "visit"], activities=d.activities) for d in final_days])
     for old in previous_report.get("framework", {}).get("days", []):
         if date.fromisoformat(old["date"]) not in dates:
             frame.days = [FrameworkDay.model_validate(old) if str(d.date) == old["date"] else d for d in frame.days]
-    quality = [i for i in report["issues"] if i["code"] in REPAIR_CODES | {"underfilled","quality_score"}]
+    quality = [i for i in report["issues"] if i["severity"] == "warning"]
     report["status"] = "invalid" if hard_errors else "unverified" if any(i["severity"] == "unverified" for i in report["issues"]) else "valid"
     report["quality_status"] = "needs_repair" if quality else "acceptable"
     report["generation_mode"] = "ai_repaired" if repair_round else "ai"
@@ -629,13 +606,12 @@ async def generate_autonomous(amap, ai, trip, specified, base, scope, resolve, l
     report["meal_arrangements"] = [b for d in final_days for b in meal_breaks(d)]
     report["daily_metrics"] = daily_metrics(trip, final_days, places, active_routes, boundaries)
     report["sources"] = facts
-    report["budget_check"] = {"requested": trip.budget, "status": "unverified" if trip.budget is not None else "not_requested", "reason": "未取得覆盖全程的可靠费用信息，不推测总价"}
     report["experience_score"] = experience_score(trip, final_days, {k:{**p, "coordinates": locations.get(k,{}).get("coordinates")} for k,p in places.items()}, active_routes, frame, boundaries)
     report["activity_places"] = {k:p for k,p in places.items() if k.startswith(("pending-","segment-")) or p.get("details",{}).get("source")=="ai_proposal"}
     report["manual_removed_places"] = previous_report.get("manual_removed_places",{})
     report["initial_proposal"] = initial_proposal
     report["autonomous"] = dict(repair_rounds=repair_round, format_repairs=attempt, route_attempts=api_calls, no_rule_fallback=True,
-        transport_scope="包含住宿往返" if trip.accommodation else "仅计算景点间交通", elapsed_seconds=round(time.monotonic()-started,2),
+        transport_scope="仅计算景点间交通", elapsed_seconds=round(time.monotonic()-started,2),
         proposals=[proposals[d].model_dump(mode="json") for d in sorted(proposals)])
     report["digest"] = digest({k:v for k,v in report.items() if k != "digest"})
     emit("planning.selected", days=final_days, report=report)

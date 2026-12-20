@@ -19,7 +19,7 @@ def test_multiple_presets_and_custom_campus_are_matched_separately_without_ai():
     async def run():
         calls=[]
         class Map:
-            async def search(self,city,word):
+            async def search(self,city,word,**kwargs):
                 calls.append(word)
                 return {'博物馆':[hit('museum','地方博物馆')],'历史街区':[hit('street','老城历史街区')],
                     '茶馆':[hit('tea','百年茶社','餐饮服务;茶艺馆')],'特色美食街':[hit('food','地方美食街')],
@@ -51,7 +51,7 @@ def test_high_total_does_not_hide_a_custom_interest_gap(monkeypatch):
             assert '昆虫' in kwargs['json']['query']
             return SimpleNamespace(raise_for_status=lambda:None,json=lambda:{'results':[dict(url='https://example.test/nature',title='成都昆虫体验',content='成都推荐自然博物馆，提供昆虫主题展示及观察体验。')]})
     class Map:
-        async def search(self,city,word):return [hit(f'h{i}',f'历史博物馆{i}') for i in range(5)]
+        async def search(self,city,word,**kwargs):return [hit(f'h{i}',f'历史博物馆{i}') for i in range(5)]
         async def verify_proposal(self,city,name,**kwargs):return hit('insects','自然博物馆')
     class AI:
         async def invoke(self,*args,**kwargs):raise AssertionError('可提取名称时不调用AI')

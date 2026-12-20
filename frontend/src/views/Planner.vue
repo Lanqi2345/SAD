@@ -38,7 +38,7 @@ const isDayEditing=computed(()=>tab.value==='draft'&&!!editingDates.value[select
 const removedPlaces = ref<Record<string,string[]>>({})
 const editReports=ref<Record<string,Report>>({})
 const editingReport=computed({get:()=>editReports.value[selected.value],set:(value:Report|undefined)=>{if(value)editReports.value[selected.value]=value;else delete editReports.value[selected.value]}})
-const paceLabel = (value?:string) => ({relaxed:'轻松',balanced:'适中',packed:'紧凑',deep:'深度'}[value??''] ?? '适中')
+const paceLabel = (value?:string) => ({relaxed:'轻松',balanced:'适中',packed:'紧凑'}[value??''] ?? '适中')
 const targetDate = ref('')
 const moving = ref<Activity>()
 const editing = ref<Activity>()
@@ -98,7 +98,7 @@ const dailyOverview = computed(() => {
   const stops=(current?.activities??[]).filter(a=>a.kind==='visit'&&!report?.activity_intents?.some(i=>i.id===a.id&&i.activity_type==='meal'))
   const meals=report?.meal_arrangements??[]
   const visit=stops.reduce((sum,a)=>sum+a.end-a.start-meals.filter(b=>b.embedded&&b.activity_id===a.id).reduce((n,b)=>n+Math.max(0,Math.min(a.end,b.end)-Math.max(a.start,b.start)),0),0)
-  return {count:stops.length,visit,traffic:trafficTotal(current,report,!!trip.value?.accommodation)}
+  return {count:stops.length,visit,traffic:trafficTotal(current,report)}
 })
 const previewNumbers = computed(() => stopNumbers(previewDay.value?.activities ?? []))
 const missingRouteLines = computed(() => {
@@ -172,13 +172,12 @@ function visitorMessage(issue: Partial<Issue>) {
     meal_missing:'请预留合理的用餐时间',meal_conflict:'锁定安排附近难以留出用餐时间，请检查',time_intent:issue.message??'', time_constraint:issue.message??'',
     required:'请检查必去景点是否已安排',excluded:'安排中包含你已排除的景点',duplicate:'存在重复活动，请检查',
     nearby_split:'相邻景点分散在不同日期，可考虑集中游览',place_quality:'请确认这项活动是否适合本次旅行',
-    accommodation_unknown:'住宿往返交通尚待确认，请预留时间',accommodation:'请为住宿往返预留时间'
   }
   return labels[issue.code??''] ?? ''
 }
 function visitorReason(text:string) {
   if (/AI|修复|锁定|约束|规划策略|定位证据|综合质量目标|质量阈值|rule_seed|pending-/.test(text)) return ''
-  return text.replace(!trip.value?.accommodation ? /[，,；;]?住宿往返\s*0\s*分钟/g : /$^/g,'')
+  return text.replace(/[，,；;]?住宿往返\s*\d+\s*分钟/g,'')
     .replace(/\bpreferred\b/g,'意向景点').replace(/\brequired\b/g,'必去景点').replace(/[；;]{2,}/g,'；')
 }
 function visitorIssues(issues: Issue[]) {

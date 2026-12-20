@@ -42,7 +42,7 @@ def get_input(db, trip):
 
 def apply_input(db, trip, data):
     trip.city, trip.name, trip.first, trip.last = data.city, data.name, data.first, data.last
-    trip.preferences = data.model_dump(mode="json", include={*Preferences.model_fields, "fixed", "choice_order", "arrival", "departure", "accommodation"})
+    trip.preferences = data.model_dump(mode="json", include={*Preferences.model_fields, "fixed", "choice_order"})
     required_ids = {*data.choices, *(item.id for item in data.fixed)}
     if required_ids:
         matching = set(db.scalars(select(Place.id).where(Place.city == data.city, Place.id.in_(required_ids))))

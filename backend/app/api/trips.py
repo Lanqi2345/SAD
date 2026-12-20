@@ -15,7 +15,7 @@ from app.services.candidates import prepare, unsuitable, public_candidate, popul
 from app.services.meals import meal_breaks
 from app.services.travel_quality import tourism_status, intent_issues, regional_issues, daily_metrics
 from app.agents.guide import generate_guide
-from app.agents.planning import locate, route_evidence, accommodation_evidence
+from app.agents.planning import locate, route_evidence
 from app.agents.autonomous import generate_autonomous
 from datetime import datetime, timedelta
 from sqlalchemy.exc import OperationalError
@@ -140,12 +140,12 @@ async def evidence_report(db, amap, inputs, days, base=(), *, edit=False, manual
     curated, _ = prepare(places, locations, inputs)
     places.update(curated)
     routes = await route_evidence(amap, inputs, days, locations, previous_routes, reuse=edit and not refresh)
-    bounds = await accommodation_evidence(amap, inputs, days, locations, previous_boundaries, refresh=not edit)
+    bounds = {}
     active_legs={f"{day.date}/{a.id}/{b.id}" for day in days for stops in [[a for a in day.activities if a.kind=="visit"]] for a,b in zip(stops,stops[1:])}
     for k,v in (previous_routes or {}).items():
         if k in active_legs and k not in routes and v.get("source") in {"ai_estimate","unknown","same_poi"}:
             routes[k] = v
-    report = validate(inputs, days, places, opening, routes, locations, base, draft=edit, boundary_routes=bounds, provisional=True)
+    report = validate(inputs, days, places, opening, routes, locations, base, draft=edit, provisional=True, activity_intents=previous_intents or ())
     report["activity_places"] = {k:places[k] for k in (activity_places or {}) if k in places}
     report["meal_arrangements"] = [b for d in days for b in meal_breaks(d)]
     report["daily_metrics"] = daily_metrics(inputs, days, places, routes, bounds)
@@ -157,16 +157,6 @@ async def evidence_report(db, amap, inputs, days, base=(), *, edit=False, manual
             report["experience_score"] = experience_score(inputs, days, places, routes, frame, bounds)
         except ValidationError:
             pass
-    if previous_intents is not None:
-        report["activity_intents"] = previous_intents
-        extra = intent_issues(inputs, days, previous_intents) + regional_issues(inputs, days, places, locations, base)
-        report["experience_issues"].extend(extra)
-        report["issues"].extend({**i, "key": f"intent:{i['code']}:{i['date']}:{i['place_id']}"} for i in extra)
-    if previous_intents is not None and report["experience_score"]["total"] < QUALITY_THRESHOLD:
-        quality = dict(key="quality_score", code="quality_score", severity="warning", date=None, place_id=None,
-            message="综合体验仍低于质量目标", evidence=None)
-        report["issues"].append(quality)
-        report["experience_issues"].append(quality)
     by_slot = {(str(day.date), item.id, item.start, item.end) for day in days for item in day.activities
                if item.kind == "visit"}
     reviewed = {(item["date"], item["place_id"]): item for item in manual_opening

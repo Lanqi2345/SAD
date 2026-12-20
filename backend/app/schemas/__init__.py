@@ -25,14 +25,22 @@ class Register(Credentials):
 class Preferences(Input):
     start: Minute = 540
     end: Minute = 1080
-    style: Literal["relaxed", "balanced", "packed", "deep"] = "balanced"
+    style: Literal["relaxed", "balanced", "packed"] = "balanced"
     mode: Literal["transit", "walking", "taxi"] = "transit"
     interests: list[Annotated[str, Field(min_length=1, max_length=40)]] = Field(default_factory=list, max_length=12)
     request: str = Field(default="", max_length=1000)
-    travelers: int = Field(default=1, ge=1, le=50)
-    budget: int | None = Field(default=None, ge=0, le=10000000)
+    travelers: int = Field(default=1, exclude=True)
+    budget: int | None = Field(default=None, exclude=True)
     excluded: list[Annotated[str, Field(min_length=1, max_length=120)]] = Field(default_factory=list, max_length=40)
     alternative_modes: list[Literal["walking", "transit", "taxi", "cycling"]] = Field(default_factory=list, max_length=4)
+
+    @model_validator(mode="before")
+    @classmethod
+    def legacy_preferences(cls, value):
+        if isinstance(value, dict):
+            value = {**value, "travelers": 1, "budget": None}
+            if value.get("style") == "deep": value["style"] = "balanced"
+        return value
 
     @model_validator(mode="after")
     def time_window(self):
@@ -73,15 +81,20 @@ class TripInput(Preferences):
     last: date
     choices: dict[Id, Literal["required", "preferred"]] = Field(default_factory=dict, max_length=40)
     choice_order: list[Id] = Field(default_factory=list, max_length=40)
-    arrival: Minute | None = None
-    departure: Minute | None = None
-    accommodation: str = Field(default="", max_length=120)
+    arrival: Minute | None = Field(default=None, exclude=True)
+    departure: Minute | None = Field(default=None, exclude=True)
+    accommodation: str = Field(default="", exclude=True)
     fixed: list[Anchor] = Field(default_factory=list, max_length=24)
 
+    @model_validator(mode="before")
+    @classmethod
+    def ignore_legacy_boundaries(cls, value):
+        if isinstance(value, dict):
+            return {**value, "arrival": None, "departure": None, "accommodation": ""}
+        return value
+
     def window(self, day):
-        start = max(self.start, self.arrival) if day == self.first and self.arrival is not None else self.start
-        end = min(self.end, self.departure) if day == self.last and self.departure is not None else self.end
-        return start, end
+        return self.start, self.end
 
     @property
     def dates(self):
@@ -93,7 +106,7 @@ class TripInput(Preferences):
         if not 0 <= (self.last - self.first).days <= 6:
             raise ValueError("请选择连续 1–7 天")
         if any(self.window(day)[1] <= self.window(day)[0] for day in self.dates):
-            raise ValueError("抵达与返程时间必须留出可用游览时间")
+            raise ValueError("每日活动时间必须有效")
         if len({item.id for item in self.fixed}) != len(self.fixed):
             raise ValueError("固定活动地点不能重复")
         if any(item.date not in self.dates or not self.window(item.date)[0] <= item.start < item.end <= self.window(item.date)[1]
