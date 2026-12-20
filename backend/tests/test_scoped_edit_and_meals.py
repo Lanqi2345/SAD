@@ -93,7 +93,8 @@ def test_all_locked_preserves_records_and_reuses_verified_route():
         assert days and a in days[0].activities and b in days[0].activities
         assert not amap.calls
         assert any(x.kind=='rest' and 720<=x.start<x.end<=795 for x in days[0].activities)
-        assert any(x.kind=='rest' and 1020<=x.start<x.end<=1095 for x in days[0].activities)
+        # At the 18:00 day boundary dinner can be taken outside the itinerary.
+        assert not any(b['label']=='晚餐' for b in meal_breaks(days[0],t()))
     asyncio.run(run())
 
 

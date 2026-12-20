@@ -4,7 +4,7 @@ import ts from 'typescript'
 import {readFileSync} from 'node:fs'
 const source=readFileSync(new URL('../src/utils/itinerary.ts',import.meta.url),'utf8')
 const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ES2022,target:ts.ScriptTarget.ES2022}}).outputText
-const {activityOptions,activityName,routeText,trafficTotal,hasVerifiedCoordinates,activityNotices,routeTone,placeFacts,cachedLocations}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
+const {activityOptions,activityName,routeText,trafficTotal,hasVerifiedCoordinates,activityNotices,routeTone,placeFacts,cachedLocations,otherVisitDates}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'))
 const day={date:'2027-04-03',activities:[{id:'pending-123',kind:'visit',start:540,end:660},{id:'park',kind:'visit',start:720,end:840}]}
 const report={activity_places:{'pending-123':{id:'pending-123',name:'人民公园·鹤鸣茶社'}},routes:{}}
 test('temporary activity has a named select option and keeps its identity when moved or locked',()=>{
@@ -78,7 +78,38 @@ test('cached hours are merged only for the same Amap POI and do not verify openi
 test('building hours are not shown as the opening hours of an internal observation deck',()=>{
  const facts={locations:{park:{source:'amap',name:'城市大厦',poi_id:'building',business:{opentime_week:'全天'}}},
   activity_intents:[{id:'park',date:day.date,name:'城市大厦88层观光厅夜景'}]}
- assert.equal(placeFacts('park',day,facts).opening,'暂无开放时间信息')
+ assert.match(placeFacts('park',day,facts).opening,/具体场所开放时间待核实.*关联建筑.*全天.*不一定适用于具体场所/)
  facts.locations.park.name='城市大厦88层观光厅'
  assert.equal(placeFacts('park',day,facts).opening,'参考开放时间（高德）：全天')
+})
+
+
+test('temporary closure remains a risk notice, not a declaration about the travel date',()=>{
+ const facts={locations:{park:{source:'amap',name:'城市纪念馆(暂停开放)',poi_id:'museum',coordinates:[121,31],business:{opentime_week:'09:00-17:00'}}},opening:{}}
+ const display=placeFacts('park',day,facts)
+ assert.match(display.opening,/参考开放时间（高德）/)
+ assert.match(display.risk,/暂停开放.*实际旅行日期.*核实/)
+ assert.equal(display.position,true)
+ assert.deepEqual(facts.opening,{})
+})
+
+test('reference positioning identifies the parent without asserting the venue is verified',()=>{
+ const facts={locations:{park:{source:'amap',name:'城市之巅观光厅',poi_id:'',position_reference:true,reference_name:'城市大厦',reference_poi_id:'building',venue_verified:false,coordinates:[121,31],reference_business:{opentime_today:'08:30-22:00'}}}}
+ const display=placeFacts('park',day,facts)
+ assert.match(display.opening,/具体场所开放时间待核实.*查询当日营业时间参考.*不一定适用于具体场所/)
+ assert.match(display.positionNote,/参考坐标.*身份尚待核实/)
+ assert.equal(display.position,true)
+ assert.equal(facts.locations.park.venue_verified,false)
+})
+
+
+test('editing warns immediately about visits on other dates by activity ID or known POI',()=>{
+ const days=[{date:'2027-04-03',activities:[{id:'park',kind:'visit'},{id:'rest',kind:'rest'}]},
+  {date:'2027-04-04',activities:[{id:'other',kind:'visit'}]}]
+ const places=[{id:'park',map_poi:'same-poi'},{id:'alias',map_poi:'same-poi'}]
+ assert.deepEqual(otherVisitDates('park','2027-04-04',days,places),['2027-04-03'])
+ assert.deepEqual(otherVisitDates('alias','2027-04-04',days,places),['2027-04-03'])
+ assert.deepEqual(otherVisitDates('park','2027-04-03',days,places),[])
+ assert.deepEqual(otherVisitDates('rest','2027-04-04',days,places),[])
+ assert.deepEqual(otherVisitDates('new-place','2027-04-04',days,places),[])
 })

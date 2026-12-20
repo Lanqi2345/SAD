@@ -1,5 +1,6 @@
 from app.services.generation_trace import emit, generation_task, input_receipt
 import asyncio
+from hashlib import sha256
 from copy import deepcopy
 import logging
 import os
@@ -436,9 +437,10 @@ async def execute_job(app, owner, trip_id, job_id, data, guide_only):
 async def resolve_proposed_place(amap, inputs, item, specified):
     standard=item.location_name or item.name
     # A floor/venue inside a building is the actual destination, not the whole building.
-    if (not item.id and item.location_name and poi_name(item.name,inputs.city).startswith(poi_name(standard,inputs.city))
+    if (not item.id and item.location_name
             and re.search(r"观光厅|观景台|[0-9一二三四五六七八九十]+层|校区|分馆", item.name[len(standard):])):
         standard=location_names(item.name)[-1]
+    reference_name=item.location_name if standard!=item.location_name and item.location_name and re.search("大厦|大楼|建筑|场馆",item.location_name) else ""
     names=location_names(standard,inputs.city)
     known = specified.get(item.id)
     if known and known.get("details",{}).get("source")=="ai_proposal":known=None
@@ -494,7 +496,9 @@ async def resolve_proposed_place(amap, inputs, item, specified):
         try:
             hit = await amap.verify_proposal(inputs.city, known["name"] if known else standard, item.district,
                 list(dict.fromkeys([*(known or {}).get("aliases", []), *([item.name] if standard!=item.name else [])])),
-                (known or {}).get("map_poi"), district_strict=False, allow_contextual=True)
+                (known or {}).get("map_poi"), district_strict=False, allow_contextual=True,
+                activity_intent=item.name+" "+item.experience_intent,
+                **({"reference_name":reference_name} if reference_name else {}))
             break
         except ProviderError as error:
             emit("place.verify_retry", name=item.name, attempt=attempt+1, reason=str(error))
@@ -502,6 +506,16 @@ async def resolve_proposed_place(amap, inputs, item, specified):
                 raise
     if not hit:
         raise ProviderError("景点未匹配：" + item.name)
+    if hit.get("position_reference"):
+        parent=hit.pop("_reference_parent")
+        with SessionLocal() as db:
+            store_hit(db,inputs.city,parent)  # Cache only the real, verified parent POI.
+        key="pending-ref-"+sha256(f"{inputs.city}/{standard}/{parent['poi_id']}".encode()).hexdigest()[:24]
+        place=dict(id=key,name=standard,city=inputs.city,category="待核实",aliases=[],map_poi=None,
+                   minimum_stay=item.minimum_duration_minutes,suggested_stay=item.preferred_duration_minutes,
+                   _task_tourism=True,details=dict(source="ai_proposal",reference_poi_id=parent["poi_id"]))
+        emit("place.reference_location",place_id=key,parent_poi=parent["poi_id"],venue_verified=False)
+        return place,hit
     status = tourism_status(hit, hit)
     if not identity_eligible(hit,True):
         raise ProviderError("地点缺少有效名称或坐标：" + hit["name"])

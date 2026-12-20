@@ -29,8 +29,49 @@ class TaskBudgetError(ProviderError):
         self.details = details
 
 
+STATUS_TEXT = r"暂停开放|暂不开放|临时闭馆|临时关闭|暂停营业|暂时关闭|维修闭馆"
+
+
+def identity_name(value):
+    value = unicodedata.normalize("NFKC", value).strip()
+    value = re.sub(r"\((?:" + STATUS_TEXT + r")[^)]*\)", "", value)
+    return re.sub(r"\s*[-·]?\s*(?:" + STATUS_TEXT + r")$", "", value).strip()
+
+
+def equivalent_pois(first, second, city):
+    """Conservative representation deduplication, not geographic clustering."""
+    from app.services.candidates import distance
+    if (not first.get("city") or first.get("city") != second.get("city")
+            or first["city"].removesuffix("市") != city.removesuffix("市")):
+        return False
+    if identity_name(first["name"]) != identity_name(second["name"]):
+        return False
+    if first.get("district") != second.get("district") or distance(first["coordinates"],second["coordinates"]) > .08:
+        return False
+    a,b = first.get("address", "").strip(),second.get("address", "").strip()
+    # Identical numbered addresses corroborate a common venue. Bridges may have two
+    # map representations with a district-only address and different points on the span.
+    numbered = bool(a and a == b and re.search(r"[0-9]+号",a))
+    bridges = all("桥" in h.get("poi_type", "") for h in (first,second))
+    generic = first.get("district", "")
+    nature_a=set(re.split(r"[;|]",first.get("poi_type", ""))) - {""}
+    nature_b=set(re.split(r"[;|]",second.get("poi_type", ""))) - {""}
+    return bool(numbered and nature_a & nature_b) or bool(bridges and generic and a and b and (a == generic or b == generic or a == b))
+
+
+def representative_poi(hits, city):
+    if len(hits)<2 or not all(equivalent_pois(a,b,city) for i,a in enumerate(hits) for b in hits[i+1:]):
+        return None
+    def completeness(h):
+        return (int(bool(re.search(r"[0-9]+号",h.get("address", "")))),
+                sum(bool(v) for v in h.get("business",{}).values()),len(h.get("address", "")),h["poi_id"])
+    chosen=max(hits,key=completeness)
+    emit("amap.equivalent_pois", poi_ids=[h["poi_id"] for h in hits], representative=chosen["poi_id"])
+    return {**chosen,"status_notes":list(dict.fromkeys(m.group() for h in hits for m in re.finditer(STATUS_TEXT,h["name"])))}
+
+
 def poi_name(value, city=""):
-    value = unicodedata.normalize("NFKC", value).casefold().strip()
+    value = identity_name(value).casefold()
     value = re.sub(r"park$", "公园", value, flags=re.I)
     value = re.sub(r"(?:夜景(?:欣赏)?|夜景漫步|夜游体验|川剧晚会|川剧演出|川剧观演|演出体验|观演体验)$", "", value)
     # Keep identifying qualifiers such as branches/campuses; remove experience-only annotations.
@@ -59,7 +100,7 @@ def identity_place_type(hit):
 
 
 def poi_alias_forms(value):
-    value = unicodedata.normalize("NFKC", value).strip()
+    value = identity_name(value)
     forms = [value]
     inside = re.findall(r"\(([^()]+)\)", value)
     # Branches, floors and facilities are identity qualifiers, not interchangeable aliases.
@@ -85,6 +126,12 @@ def name_identity_strength(name, aliases, hit, city, district=""):
         return 3
     if {poi_name(v, city) for v in actual if v} & {poi_name(v, city) for v in wanted if v}:
         return 2
+    target_base=poi_name(name,city)
+    actual_base=poi_name(hit["name"],city)
+    # A formal museum suffix does not identify a separate venue; require spatial context.
+    if (district and district == hit.get("district") and hit.get("address")
+            and re.sub(r"纪念馆$", "", actual_base)==target_base and len(target_base)>=4):
+        return 1
     # Never infer a main attraction from a similarly named gate, stop, or annex.
     if re.search("入口|出口|东门|西门|南门|北门|侧门|售票|停车|公交|地铁|分店", hit["name"]):
         return 0
@@ -102,6 +149,20 @@ def name_identity_strength(name, aliases, hit, city, district=""):
             and SequenceMatcher(None, target, candidate).ratio() >= .90):
         return 1
     return 0
+
+
+def intent_specificity(hit, activity_text):
+    """Rank an intended venue above a same-named broad area; never reject by type."""
+    kind = hit.get("poi_type", "") + " " + str(hit.get("business", {}).get("keytag", ""))
+    labels = (("广场", "广场"), ("观光厅|观景台|登高", "观光厅|观景台"),
+              ("博物|美术|展览", "博物|美术|展览"), ("校园|校区|大学", "高等院校|大学|校区"),
+              ("川剧|观演|剧场|演出", "剧院|剧场|演出"), ("公园|绿道", "公园|绿道"))
+    fit = max((2 for wanted, actual in labels if re.search(wanted, activity_text) and re.search(actual, hit["name"]+" "+kind)), default=0)
+    broad = bool(re.search("热点地名|商圈|行政地名", kind))
+    # The name alone is shared by all candidates; a matching concrete category is
+    # useful corroboration, while a business-area centroid remains a weaker target.
+    concrete = any(re.search(wanted,activity_text) and re.search(actual,kind) for wanted,actual in labels)
+    return int(concrete)*2 + fit - int(broad)
 
 
 def identity_eligible(hit,contextual=False):
@@ -247,6 +308,7 @@ class Amap:
                                    poi_type=item.get("type") or "", typecode=item.get("typecode") or "",
                                    parent_poi=item.get("parent") or "",
                                    child_pois=[child.get("id") for child in (item.get("children") or []) if isinstance(child, dict)],
+                                   child_names=[child["name"] for child in (item.get("children") or []) if isinstance(child,dict) and child.get("name")],
                                    business=dict(item.get("business") or {}),
                                    business_status=(item.get("business") or {}).get("business_status") or "unknown"))
         return result
@@ -264,43 +326,20 @@ class Amap:
                     return hit
             except ProviderError as error:
                 lookup_error = error
-        normalize = lambda name: re.sub(r"[()（）\s]", "", name)
-        names = [place["name"], *place["aliases"]]
-        expected = {normalize(name) for name in names}
-        city = normalize(place["city"]).removesuffix("市")
-        qualified = {prefix + name for name in expected if not name.startswith(city)
-                     for prefix in (city, city + "市")}
-        for name in list(dict.fromkeys(names))[:3]:
-            hits = []
-            try:
-                results = await self.search(place["city"], name)
-            except ProviderError as error:
-                lookup_error = error
-                continue
-            for hit in results:
-                actual = normalize(hit["name"])
-                if place["id"] == "sh-museum" and re.search("东馆|浦东", hit["name"] + str(hit["address"])):
-                    continue
-                if poi_id:
-                    if hit["poi_id"] == poi_id:
-                        emit("amap.match", place_id=place["id"], hit=hit, basis="configured_poi_search_id")
-                        return hit
-                    continue
-                if actual in expected:
-                    emit("amap.match", place_id=place["id"], hit=hit, basis="normalized_name_or_alias")
-                    return hit
-                if actual in qualified or any(actual.endswith(("-" + alias, "·" + alias)) for alias in expected):
-                    hits.append(hit)
-            if hits:
-                emit("amap.match", place_id=place["id"], hit=hits[0], basis="city_qualified_name_or_suffix")
-                return hits[0]
+        try:
+            hit = await self.verify_proposal(place["city"],place["name"],(place.get("details") or {}).get("district", ""),
+                place.get("aliases",[]),poi_id, district_strict=False,allow_contextual=True)
+        except ProviderError:
+            raise
+        if hit:
+            emit("amap.match",place_id=place["id"],hit=hit,basis="shared_identity_policy")
+            return hit
         if lookup_error:
-            emit("amap.match_failed", place=place, basis="provider_error_after_lookup_attempts", message=str(lookup_error))
             raise lookup_error
-        emit("amap.match_failed", place=place, basis="no_city_and_id_or_normalized_name_match")
+        emit("amap.match_failed", place=place, basis="shared_identity_no_match")
         return None
 
-    async def verify_proposal(self, city, name, district="", aliases=(), poi_id=None, *, district_strict=True, allow_contextual=False):
+    async def verify_proposal(self, city, name, district="", aliases=(), poi_id=None, *, district_strict=True, allow_contextual=False, reference_name="", activity_intent=""):
         """Identity first; AI districts are hints, explicit caller restrictions remain strict."""
         from app.services.candidates import unsuitable
         from app.services.travel_quality import tourism_status
@@ -310,7 +349,7 @@ class Amap:
         expected={normalize(v) for v in (name,*aliases)}
         if compound:
             expected={normalize(parts[-1])}
-        queries=list(dict.fromkeys([*location_names(name),*([parts[-1],parts[0]] if compound else aliases)]))[:3 if compound else 2]
+        queries=list(dict.fromkeys([*location_names(name),*([parts[-1],parts[0]] if compound else ([reference_name] if reference_name else aliases))]))[:3 if compound else 2]
         all_hits={};last_error=None
         for query in queries:
             try:
@@ -351,7 +390,7 @@ class Amap:
             if same and parent_ok and (area or not district_strict or poi_id) and eligible:
                 matches[key]={**hit,**({"district_discrepancy":dict(suggested=district,actual=hit.get("district"))} if not area else {}),
                     **({"combined_experience":name,"parent_context_verified":True} if compound else {})}
-                ranks[key]=(int(bool(district) and area),strength,int("道路名" in hit.get("poi_type", "")),2 if not re.search(r"[（(]",hit["name"]) else 1)
+                ranks[key]=(int(bool(district) and area),strength,intent_specificity(hit," ".join([name,*aliases,activity_intent])),int("道路名" in hit.get("poi_type", "")),2 if not re.search(r"[（(]",hit["name"]) else 1)
             else:
                 emit("amap.identity_rejected",name=name,hit=hit,reason="identity" if not same else "parent_context" if not parent_ok else "district" if not area and district_strict else "poi_type")
         if not matches and compound and allow_contextual:
@@ -362,14 +401,38 @@ class Amap:
             if len(primary)==len(secondary)==1 and distance(primary[0]["coordinates"],secondary[0]["coordinates"])<=2:
                 h=primary[0];key=h["poi_id"]
                 matches[key]={**h,"combined_experience":name,"main_place_verified":True}
-                ranks[key]=(1,2,0,2)
+                ranks[key]=(1,2,0,0,2)
         child_ids={k for k,h in matches.items() if h.get("parent_poi") in matches}
         for key in child_ids: matches.pop(key,None)
+        if len(matches)>1:
+            representative=representative_poi(list(matches.values()),city)
+            if representative:
+                matches={representative["poi_id"]:representative}
+        if not district and len({h.get("district") for h in matches.values() if h.get("district")})>1:
+            # Activity intent cannot resolve same-name venues in different districts.
+            ranks={k:(rank[0],rank[1],0,*rank[3:]) for k,rank in ranks.items()}
         if matches:
             best=max(ranks[k] for k in matches)
             matches={k:h for k,h in matches.items() if ranks[k]==best}
         emit("amap.identity_candidates",city=city,name=name,district=district,district_strict=district_strict,
             expected_poi_id=poi_id,matches=list(matches.values()),basis="exact_then_alias_normalized_or_context_backed_fuzzy", strengths={k:ranks[k][1] for k in matches})
+        if not matches and allow_contextual and reference_name and not re.search("校区|分馆|前山|后山", name):
+            parents=[h for h in all_hits.values() if name_identity_strength(reference_name,[],h,city,district)>=2
+                     and identity_eligible(h,True) and (not district or h.get("district")==district)]
+            if len(parents)==1:
+                parent=parents[0]
+                children=parent.get("child_names",[])+[h["name"] for h in all_hits.values() if h.get("parent_poi")==parent["poi_id"]]
+                def related(child):
+                    if re.findall(r"[0-9]+层",name) and re.findall(r"[0-9]+层",child) and re.findall(r"[0-9]+层",name)!=re.findall(r"[0-9]+层",child):
+                        return False
+                    block=SequenceMatcher(None,poi_name(name,city),poi_name(child,city)).find_longest_match()
+                    common=poi_name(name,city)[block.a:block.a+block.size]
+                    return block.size>=4 and bool(re.search("观光厅|观景台|展厅|剧场",common))
+                if any(related(child) for child in children):
+                    emit("amap.parent_reference", name=name, parent=parent["name"], basis="amap_child_relation")
+                    return {**parent,"poi_id":"","name":name,"business":{},"position_reference":True,
+                            "reference_poi_id":parent["poi_id"],"reference_name":parent["name"],
+                            "reference_business":parent.get("business",{}),"venue_verified":False,"_reference_parent":parent}
         if len(matches)>1:
             raise ProviderError("同名景点存在歧义，需要明确行政区或地址")
         if not matches and last_error: raise last_error

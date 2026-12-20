@@ -10,6 +10,13 @@ export function activityOptions(places:Place[],days:Day[],report?:Report) {
   for (const day of days) for (const a of day.activities) if (a.kind!=='rest') entries.set(a.id,{value:a.id,label:activityName(a.id,places,report)})
   return [...entries.values()]
 }
+export function otherVisitDates(id:string,currentDate:string,days:Day[],places:Place[],report?:Report){
+  const poi=(key:string)=>report?.locations[key]?.poi_id||report?.activity_places?.[key]?.map_poi||places.find(p=>p.id===key)?.map_poi
+  const target=poi(id)
+  return days.filter(d=>d.date!==currentDate&&d.activities.some(a=>(a.kind??'visit')==='visit'&&
+    (a.id===id||!!target&&poi(a.id)===target))).map(d=>d.date)
+}
+
 export function routeText(route?:Route) {
   if (!route || route.minutes==null || route.source==='unknown' || route.source==='ai_estimate'&&route.minutes<=0) return '交通时间待确认'
   if (route.source==='same_poi') return '同一地点，无需外部转场'
@@ -67,13 +74,18 @@ export function placeFacts(id:string,day:Day|undefined,report?:Report){
   const closed=records.some(r=>r.facts?.closed_dates?.includes(day?.date??''))
   const intent=report?.activity_intents?.find(i=>i.id===id&&i.date===day?.date)
   const venueParts=intent?.name.match(/[0-9]+层|观光厅|观景台|校区|分馆/g)??[]
-  const sameVenue=venueParts.every(part=>point?.name?.includes(part))
-  const hours=point?.source==='amap'&&sameVenue?point.business:undefined
+  const sameVenue=!point?.position_reference&&venueParts.every(part=>point?.name?.includes(part))
+  const hours=point?.source==='amap'?(sameVenue?point.business:(point.reference_business??point.business)):undefined
   const week=typeof hours?.opentime_week==='string'?hours.opentime_week.trim():''
   const today=typeof hours?.opentime_today==='string'?hours.opentime_today.trim():''
   const checked=point?.checked_at?.slice(0,10)
   const reference=week?`参考开放时间（高德）：${week}`:today?`查询当日营业时间参考（高德${checked?'，记录日期'+checked:''}）：${today}`:''
-  return {opening:closed?'当日不开放':opening||reference||'暂无开放时间信息',address:point?.address??'',position:hasVerifiedCoordinates(point)}
+  const displayReference=(!point||point.source!=='amap'||sameVenue)?reference:`具体场所开放时间待核实${reference?'；关联建筑'+reference+'（不一定适用于具体场所）':''}`
+  const stateText=[point?.name,point?.reference_name,...(point?.status_notes??[]),(point as POI&{business_status?:string})?.business_status].filter(Boolean).join(' ')
+  const state=stateText.match(/暂停开放|暂不开放|临时闭馆|临时关闭|暂停营业|暂时关闭|维修闭馆/)?.[0]
+  return {opening:closed?'当日不开放':opening||displayReference||'暂无开放时间信息',address:point?.address??'',position:hasVerifiedCoordinates(point),
+    positionNote:point?.position_reference?`使用${point.reference_name??'关联建筑'}参考坐标，具体场所身份尚待核实`:'',
+    risk:state?`高德记录标注“${state}”，实际旅行日期的开放情况请核实`:''}
 }
 export function cachedLocations(report:Report,places:Place[]):Report{
   const locations={...report.locations}

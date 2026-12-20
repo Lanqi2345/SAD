@@ -191,7 +191,7 @@ def test_amap_matches_city_qualified_place_without_matching_similar_pois():
     async def search(city, keyword):
         return [{"name": "豫园(地铁站)", "poi_id": "station"},
                 {"name": "上海豫园万丽酒店", "poi_id": "hotel"},
-                {"name": "上海豫园", "poi_id": "garden"}]
+                {"name": "上海豫园", "poi_id": "garden", "city":"上海", "coordinates":[121.4925,31.2277]}]
 
     amap.search = search
     assert asyncio.run(amap.locate(place))["poi_id"] == "garden"

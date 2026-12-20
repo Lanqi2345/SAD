@@ -1,0 +1,92 @@
+{
+  "sources": [
+    "0adddf20-d200-4a9c-8bdc-3664cd3ce928",
+    "4acc7bbf-bae3-4754-9795-ceb162e01caf"
+  ],
+  "same_name_area_pois": [
+    {
+      "parent": "",
+      "address": "人民南路一段86号(天府广场地铁站出入口步行50米)",
+      "business": {
+        "opentime_today": "24小时营业",
+        "keytag": "广场",
+        "rating": "4.8",
+        "business_area": "人民中路",
+        "rectag": "成都的地标和象征",
+        "opentime_week": "周一至周日 00:00-24:00"
+      },
+      "cityname": "成都市",
+      "type": "风景名胜;公园广场;城市广场",
+      "typecode": "110105",
+      "adname": "青羊区",
+      "children": [
+        {
+          "typecode": "150904",
+          "address": "人民东路天府广场B2层",
+          "subtype": "停车场",
+          "sname": " 停车场 ",
+          "name": "天府广场停车场",
+          "location": "104.064416,30.657384",
+          "id": "B001C7X7HB"
+        }
+      ],
+      "name": "天府广场",
+      "location": "104.065861,30.657401",
+      "id": "B001C7WEYU"
+    },
+    {
+      "parent": "",
+      "address": "青羊区",
+      "business": {
+        "keytag": "商圈",
+        "business_area": "人民中路",
+        "rectag": "商圈"
+      },
+      "cityname": "成都市",
+      "type": "地名地址信息;热点地名;热点地名",
+      "typecode": "190700",
+      "adname": "青羊区",
+      "name": "天府广场",
+      "location": "104.065464,30.660116",
+      "id": "B0KUN7FS5U"
+    }
+  ],
+  "edited_day": {
+    "date": "2026-12-21",
+    "activities": [
+      {
+        "id": "cd-panda",
+        "kind": "visit",
+        "start": 540,
+        "end": 765,
+        "locked": true,
+        "note": ""
+      },
+      {
+        "id": "rest-2026-12-21-6271181788",
+        "kind": "rest",
+        "start": 720,
+        "end": 770,
+        "locked": false,
+        "note": "午餐 ·"
+      },
+      {
+        "id": "amap-ed8404b1917615f070fbf1d28bbe1c4d",
+        "kind": "visit",
+        "start": 860,
+        "end": 950,
+        "locked": false,
+        "note": ""
+      },
+      {
+        "id": "rest-2026-12-21-1ba6555313",
+        "kind": "rest",
+        "start": 1050,
+        "end": 1110,
+        "locked": false,
+        "note": "晚餐 ·"
+      }
+    ]
+  },
+  "transfer_minutes": 81
+}

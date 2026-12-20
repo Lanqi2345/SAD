@@ -204,3 +204,70 @@ def test_resolver_keeps_internal_observation_venue_and_uses_returned_poi(monkeyp
         suggested_start=1080,suggested_end=1140,preferred_duration_minutes=60,minimum_duration_minutes=30)
     _,location=asyncio.run(trips.resolve_proposed_place(Map(None),trip(),item,{}))
     assert location['poi_id']=='observation' and len(calls)<=2
+
+
+def test_duplicate_bridge_representations_choose_complete_poi_but_do_not_merge_different_places():
+    bridge=hit('full','古城桥','风景名胜;交通地名;桥',point=[121.49006,31.242896])
+    bridge.update(city='上海',district='黄浦区',address='北苏州路111号',business={'rating':'4.8'})
+    second={**bridge,'poi_id':'basic','coordinates':[121.4902,31.243458],'address':'黄浦区','business':{}}
+    class Map(Amap):
+        async def search(self,*args):return [second,bridge]
+    assert asyncio.run(Map(None).verify_proposal('上海','古城桥','黄浦区',allow_contextual=True))['poi_id']=='full'
+    from app.integrations.providers import representative_poi
+    assert representative_poi([bridge,{**second,'name':'古城公园'}],'上海') is None
+    assert representative_poi([bridge,{**second,'poi_type':'购物服务;商铺'}],'上海') is None
+
+
+def test_status_is_not_identity_and_formal_memorial_suffix_has_spatial_support():
+    class Map(Amap):
+        async def search(self,*args):return [hit('memorial','成都先贤故居纪念馆(暂停开放)','科教文化;纪念馆')]
+    result=asyncio.run(Map(None).verify_proposal('成都','先贤故居','青羊区',allow_contextual=True))
+    assert result['poi_id']=='memorial' and '暂停开放' in result['name']
+    from app.integrations.providers import poi_name
+    assert poi_name('城市博物馆(东馆)(临时闭馆)')==poi_name('城市博物馆(东馆)')
+    assert poi_name('城市博物馆(东馆)')!=poi_name('城市博物馆(西馆)')
+
+
+def test_parent_reference_requires_amap_child_evidence_and_never_borrows_another_campus():
+    parent=hit('building','城市中心大厦','商务住宅;楼宇;商务写字楼')
+    parent['child_names']=['城市之巅观光厅']
+    class Map(Amap):
+        async def search(self,*args):return [parent]
+    ref=asyncio.run(Map(None).verify_proposal('成都','城市中心之巅观光厅','青羊区',allow_contextual=True,reference_name='城市中心大厦'))
+    assert ref['position_reference'] and ref['venue_verified'] is False and not ref['poi_id']
+    assert ref['reference_poi_id']=='building' and ref['name']=='城市中心之巅观光厅'
+    parent['child_names']=[]
+    assert asyncio.run(Map(None).verify_proposal('成都','城市中心之巅观光厅','青羊区',allow_contextual=True,reference_name='城市中心大厦')) is None
+    parent['child_names']=['城市大学西校区']
+    assert asyncio.run(Map(None).verify_proposal('成都','城市大学东校区','青羊区',allow_contextual=True,reference_name='城市中心大厦')) is None
+
+
+def test_different_venues_with_parent_reference_coordinates_keep_distinct_identity():
+    from app.services.identity import same_identity
+    a=Activity(id='ref-a',start=540,end=600);b=Activity(id='ref-b',start=650,end=710)
+    places={'ref-a':dict(name='城市大厦88层观光厅',aliases=[],map_poi=None),
+            'ref-b':dict(name='城市大厦118层展厅',aliases=[],map_poi=None)}
+    locations={k:dict(poi_id='',reference_poi_id='building',position_reference=True,coordinates=[121,31]) for k in places}
+    assert same_identity(a,b,places,locations) is None
+
+
+def test_resolver_stores_only_real_parent_and_preserves_requested_venue_identity(monkeypatch):
+    from app.api import trips
+    stored=[]
+    parent=hit('building','城市中心大厦','商务住宅;楼宇;商务写字楼')
+    parent['child_names']=['城市之巅观光厅']
+    class DB:
+        def __enter__(self):return self
+        def __exit__(self,*args):pass
+        def scalars(self,*args):return []
+    monkeypatch.setattr(trips,'SessionLocal',DB)
+    monkeypatch.setattr(trips,'store_hit',lambda db,city,h:stored.append(h.copy()))
+    class Map(Amap):
+        async def search(self,*args):return [parent]
+    item=ProposedActivity(name='城市中心之巅观光厅夜景',location_name='城市中心大厦',district='青羊区',
+        suggested_start=1080,suggested_end=1140,preferred_duration_minutes=60,minimum_duration_minutes=30)
+    place,location=asyncio.run(trips.resolve_proposed_place(Map(None),trip(),item,{}))
+    assert stored[0]['poi_id']=='building' and len(stored)==1
+    assert place['map_poi'] is None and place['id'].startswith('pending-ref-')
+    assert '观光厅' in place['name'] and place.get('canonical_place_id') is None
+    assert location['position_reference'] and not location['poi_id'] and '_reference_parent' not in location

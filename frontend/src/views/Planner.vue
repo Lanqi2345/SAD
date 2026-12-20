@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { activityName, activityOptions, trafficTotal, activityNotices, dayTitle, sightseeingActivities, cachedLocations, guideNoteVisible } from '../utils/itinerary'
+import { activityName, activityOptions, trafficTotal, activityNotices, dayTitle, sightseeingActivities, cachedLocations, guideNoteVisible, otherVisitDates } from '../utils/itinerary'
 import { saveDayPayload, preserveDirtyDays, canGenerateGuide, activityTimeCheck, replanDayPayload, applyDayReplan } from '../utils/dayEditing'
 import { Modal } from 'ant-design-vue'
 import { computed, onUnmounted, ref, watch } from 'vue'
@@ -269,11 +269,15 @@ function updateAddTime(field: 'start'|'end', event: Event) {
   if (field==='start') addStart.value=value
   else addEnd.value=value
 }
+function otherDayWarning(id:string){
+  const dates=otherVisitDates(id,selected.value,days.value,places.value,snapshot.value?.report)
+  return dates.length?`这个景点已安排在${dates.join('、')}，请留意是否需要重复游览。`:''
+}
 function addActivity() {
   if (!day.value || !trip.value || !addMode.value || (addMode.value==='visit' && !newId.value)) return
   if(addTimeCheck.value.blocking.length)return
   if (addMode.value==='visit' && days.value.some(day=>day.activities.some(item=>item.id===newId.value))) {
-    message.warning('这个景点已经在行程中，可以编辑或移动原活动')
+    message.warning(otherDayWarning(newId.value)||'这个景点已安排在当天，可以直接编辑原活动')
     return
   }
   const id=addMode.value==='rest'?'rest-'+crypto.randomUUID():newId.value
@@ -654,6 +658,7 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
               </div>
               <div v-if="isDayEditing && editing===item && !item.locked && !isFixed(item)" class="activity-editor fields">
                 <label v-if="item.kind!=='rest'">景点<a-select v-model:value="item.id" aria-label="替换活动地点" :disabled="busy" :options="options" @change="dirty=true"/></label>
+                <small v-if="item.kind!=='rest'&&otherDayWarning(item.id)" class="activity-issue">{{ otherDayWarning(item.id) }}</small>
                 <small v-if="item.kind!=='rest'" class="muted">{{ durationReference(item) }}</small>
                 <div class="pair">
                   <label>开始时间<input type="time" :value="clock(item.start)" :disabled="busy" @change="setTime(item,'start',$event)"><small v-for="hint in timeCheck(item).start" :key="hint" class="activity-error">{{ hint }}</small></label>
@@ -690,6 +695,7 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
                     <template v-if="mode==='visit'">
                       <a-select :value="newId||undefined" show-search :filter-option="false" :options="searchOptions" :loading="searching" :disabled="busy"
                         placeholder="搜索或选择景点" @focus="showPlaceOptions" @search="searchPlaces" @change="choosePlace"/>
+                      <small v-if="newId&&otherDayWarning(newId)" class="activity-issue">{{ otherDayWarning(newId) }}</small>
                       <small v-if="newId" class="muted">{{ durationReference({id:newId} as Activity) }}</small>
                     </template>
                     <div class="pair">

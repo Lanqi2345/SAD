@@ -37,7 +37,7 @@ def store_hit(db, city, item):
     poi_id = item["poi_id"]
     existing = db.scalar(select(Place).where(Place.city == city, Place.map_poi == poi_id)
                          .order_by(Place.id.startswith("amap-"), Place.id).limit(1))
-    details = {key: item.get(key) for key in ("address", "coordinates", "city", "district", "poi_type", "typecode", "parent_poi", "child_pois", "business", "business_status")}
+    details = {key: item.get(key) for key in ("address", "coordinates", "city", "district", "poi_type", "typecode", "parent_poi", "child_pois", "business", "business_status", "status_notes")}
     quality = "excluded" if unsuitable(item) else tourism_status(item, item)
     details.update(origin="online_cache", source="amap", checked_at=now().isoformat(),
                    quality_status=quality, quality_version=1, public_candidate=quality == "eligible")
