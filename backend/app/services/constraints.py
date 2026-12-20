@@ -56,6 +56,10 @@ def classify_report(report):
 @traced('constraints.validate', 'trip', 'days', 'places', 'opening', 'routes', 'locations', 'base', 'scope', 'draft', 'mutable_ids', 'generation', 'boundary_routes', 'allow_free_days')
 def validate(trip, days, places, opening, routes, locations, base=(), scope=(), *, draft=False, mutable_ids=(),
              generation=False, boundary_routes=None, allow_free_days=False, provisional=False, activity_intents=()):
+    places = {k:dict(p) for k,p in places.items()}
+    for intent in activity_intents:
+        if intent.get("id") in places:
+            places[intent["id"]]["_activity_type"] = intent.get("activity_type", "sightseeing")
     issues = []
     seen = Counter()
     visits = set()

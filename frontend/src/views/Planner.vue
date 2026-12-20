@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { activityName, activityOptions, trafficTotal, activityNotices, dayTitle } from '../utils/itinerary'
-import { saveDayPayload, preserveDirtyDays, canGenerateGuide } from '../utils/dayEditing'
+import { activityName, activityOptions, trafficTotal, activityNotices, dayTitle, sightseeingActivities, cachedLocations, guideNoteVisible } from '../utils/itinerary'
+import { saveDayPayload, preserveDirtyDays, canGenerateGuide, activityTimeCheck, replanDayPayload, applyDayReplan } from '../utils/dayEditing'
 import { Modal } from 'ant-design-vue'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -31,7 +31,7 @@ const requestIssues = ref<Issue[]>([])
 const editingDates=ref<Record<string,boolean>>({})
 const dirtyDates=ref<Record<string,boolean>>({})
 const editOriginals=ref<Record<string,Day>>({})
-const linkedEdits=ref<Record<string,string[]>>({})
+const editOriginalContexts=ref<Record<string,{report?:Report;previewId?:string}>>({})
 const dirty=computed({get:()=>!!dirtyDates.value[selected.value],set:(value:boolean)=>{dirtyDates.value[selected.value]=value}})
 const hasUnsavedChanges=computed(()=>Object.values(dirtyDates.value).some(Boolean))
 const isDayEditing=computed(()=>tab.value==='draft'&&!!editingDates.value[selected.value])
@@ -39,8 +39,6 @@ const removedPlaces = ref<Record<string,string[]>>({})
 const editReports=ref<Record<string,Report>>({})
 const editingReport=computed({get:()=>editReports.value[selected.value],set:(value:Report|undefined)=>{if(value)editReports.value[selected.value]=value;else delete editReports.value[selected.value]}})
 const paceLabel = (value?:string) => ({relaxed:'轻松',balanced:'适中',packed:'紧凑'}[value??''] ?? '适中')
-const targetDate = ref('')
-const moving = ref<Activity>()
 const editing = ref<Activity>()
 
 const newId = ref('')
@@ -48,23 +46,27 @@ const addMode = ref<'visit'|'rest'>()
 const addStart = ref(540)
 const addEnd = ref(570)
 const searchTerm = ref('')
+const cachedSuggestions=ref<POI[]>([])
+let suggestionsLoaded=false,searchSequence=0
+let searchTimer:ReturnType<typeof setTimeout>|undefined
+const searchCache=new Map<string,POI[]>()
 const searchResults = ref<POI[]>([])
 const searchedTerm = ref('')
 const searching = ref(false)
 const confirmationNote = ref('')
 const confirmOpen = ref(false)
 let disposed = false
-onUnmounted(() => { disposed = true })
+onUnmounted(() => { disposed = true;clearTimeout(searchTimer);searchSequence++ })
 const snapshot = computed<Snapshot|undefined>(() => {
-  if (tab.value==='formal') return trip.value?.formal??undefined
+  if (tab.value==='formal') return trip.value?.formal?{...trip.value.formal,report:cachedLocations(trip.value.formal.report,places.value)}:undefined
   if (trip.value?.draft) {
     const base=editingReport.value??trip.value.draft.report
     const all=[trip.value.draft.report,...Object.values(editReports.value)]
     const report={...base,activity_places:Object.assign({},...all.map(r=>r.activity_places??{})),locations:Object.assign({},...all.map(r=>r.locations))}
-    return {...trip.value.draft,report}
+    return {...trip.value.draft,report:cachedLocations(report,places.value)}
   }
   if (editingReport.value && trip.value) return {revision:0,input_revision:trip.value.input_revision,days:days.value,
-    report:editingReport.value,guide:null,confirmed_at:null}
+    report:cachedLocations(editingReport.value,places.value),guide:null,confirmed_at:null}
   return undefined
 })
 const showExistingPlan = ref(false)
@@ -95,9 +97,9 @@ const dailyFramework = computed(() => {
 const dailyOverview = computed(() => {
   const current=preview.value?previewDay.value:day.value
   const report=preview.value?.report??snapshot.value?.report
-  const stops=(current?.activities??[]).filter(a=>a.kind==='visit'&&!report?.activity_intents?.some(i=>i.id===a.id&&i.activity_type==='meal'))
+  const stops=sightseeingActivities(current,report)
   const meals=report?.meal_arrangements??[]
-  const visit=stops.reduce((sum,a)=>sum+a.end-a.start-meals.filter(b=>b.embedded&&b.activity_id===a.id).reduce((n,b)=>n+Math.max(0,Math.min(a.end,b.end)-Math.max(a.start,b.start)),0),0)
+  const visit=stops.reduce((sum,a)=>sum+a.end-a.start-meals.filter(b=>b.date===current?.date&&b.embedded&&b.activity_id===a.id).reduce((n,b)=>n+Math.max(0,Math.min(a.end,b.end)-Math.max(a.start,b.start)),0),0)
   return {count:stops.length,visit,traffic:trafficTotal(current,report)}
 })
 const previewNumbers = computed(() => stopNumbers(previewDay.value?.activities ?? []))
@@ -216,7 +218,7 @@ async function load() {
   }
   const visibleDays = tab.value==='formal' ? result.formal?.days : days.value
   if (!visibleDays?.some(item=>item.date===selected.value)) selected.value=visibleDays?.[0]?.date??''
-  editing.value=undefined; moving.value=undefined
+  editing.value=undefined;
   await loadPlaces()
 }
 watch(account, async user => {
@@ -232,21 +234,29 @@ watch(account, async user => {
   }
   catch (cause) { error.value=errorMessage(cause) }
 }, {immediate:true})
-watch(selected, () => { moving.value=undefined; editing.value=undefined; addMode.value=undefined; newId.value='' })
+watch(selected, () => { editing.value=undefined; addMode.value=undefined; newId.value='' })
 watch(tab, () => { selected.value=(tab.value==='formal'?snapshot.value?.days:days.value)?.[0]?.date??'' })
 function setTime(item: Activity, key: 'start'|'end', event: Event) {
   const time = minutes((event.target as HTMLInputElement).value)
   if (!Number.isFinite(time)) return
   item[key]=time
-  if (key==='start') item.end=time
   dirty.value=true
 }
+function timeCheck(item:Activity){
+  return activityTimeCheck(item,day.value??{date:selected.value,activities:[]},trip.value?.start??540,trip.value?.end??1080,
+    trip.value?.fixed.filter(a=>a.date===selected.value).map(a=>a.id)??[],snapshot.value?.report.routes??{})
+}
+const invalidDay=computed(()=>day.value?.activities.some(a=>timeCheck(a).blocking.length)??false)
+const invalidSaveDay=computed(()=>day.value?.activities.some(a=>timeCheck(a).saveBlocking.length)??false)
+const inputErrors=computed(()=>[...new Set(day.value?.activities.flatMap(a=>timeCheck(a).blocking)??[])])
+const addTimeCheck=computed(()=>timeCheck({id:'',kind:addMode.value??'rest',start:addStart.value,end:addEnd.value,locked:false}))
 function openAdd(mode: 'visit'|'rest') {
   if (addMode.value===mode) { addMode.value=undefined; return }
   if (!trip.value || !day.value) return
   const afterLast = Math.max(trip.value.start, ...day.value.activities.map(item=>item.end))
   addStart.value=afterLast+30<=trip.value.end ? afterLast : trip.value.start
   addEnd.value=Math.min(trip.value.end,addStart.value+30)
+  clearTimeout(searchTimer);searchSequence++;searching.value=false
   addMode.value=mode
   newId.value=''
   searchTerm.value=''
@@ -256,15 +266,12 @@ function openAdd(mode: 'visit'|'rest') {
 function updateAddTime(field: 'start'|'end', event: Event) {
   const value=minutes((event.target as HTMLInputElement).value)
   if (!Number.isFinite(value)) return
-  if (field==='start') { addStart.value=value; addEnd.value=value }
+  if (field==='start') addStart.value=value
   else addEnd.value=value
 }
 function addActivity() {
   if (!day.value || !trip.value || !addMode.value || (addMode.value==='visit' && !newId.value)) return
-  if (addStart.value<trip.value.start || addEnd.value>trip.value.end || addEnd.value<=addStart.value) {
-    message.warning('请在每日可用时段内选择起止时间，结束时间须晚于开始时间')
-    return
-  }
+  if(addTimeCheck.value.blocking.length)return
   if (addMode.value==='visit' && days.value.some(day=>day.activities.some(item=>item.id===newId.value))) {
     message.warning('这个景点已经在行程中，可以编辑或移动原活动')
     return
@@ -274,46 +281,74 @@ function addActivity() {
   addMode.value=undefined
   dirty.value=true
 }
-async function searchPlaces() {
-  const term=searchTerm.value.trim()
-  if (!trip.value || !term || searching.value) return
-  searching.value=true
-  try {
-    const hits=await api<POI[]>('/map/search'+query({city:trip.value.city,q:term}))
-    if (searchTerm.value.trim()===term) { searchResults.value=hits; searchedTerm.value=term }
-  } catch(cause) { message.error(errorMessage(cause)) }
-  finally { searching.value=false }
+const searchOptions=computed(()=>{
+  const rows: {value:string;label:string;place?:Place;hit?:POI}[]=[]
+  const seen=new Set<string>()
+  const term=searchTerm.value.trim().toLowerCase()
+  for(const option of options.value){
+    const place=places.value.find(p=>p.id===option.value)??snapshot.value?.report.activity_places?.[option.value]
+    const location=snapshot.value?.report.locations[option.value]
+    const detail=[place?.details?.district??location?.district,place?.details?.address??location?.address].filter(Boolean).join(' · ')
+    const label=[option.label,detail].filter(Boolean).join(' · ')
+    if(term&&!label.toLowerCase().includes(term)&&option.value!==newId.value)continue
+    const key=place?.map_poi??option.value
+    if(seen.has(key))continue
+    seen.add(key);rows.push({value:option.value,label,place})
+  }
+  for(const hit of [...cachedSuggestions.value,...searchResults.value]){
+    if(seen.has(hit.poi_id))continue
+    const label=[hit.name,hit.district,hit.address].filter(Boolean).join(' · ')
+    if(term&&!label.toLowerCase().includes(term)&&!searchResults.value.includes(hit))continue
+    seen.add(hit.poi_id);rows.push({value:'poi:'+hit.poi_id,label,hit})
+  }
+  return rows
+})
+async function showPlaceOptions(){
+  if(suggestionsLoaded)return
+  suggestionsLoaded=true
+  try{cachedSuggestions.value=await api<POI[]>(path+'/place-recommendations?phase=database')}catch{/* Optional cached results only. */}
 }
-async function selectSearchResult(hit: POI) {
-  await execute(async()=>{
-    const place=await api<Place>('/map/places','POST',{city:trip.value!.city,keyword:searchedTerm.value,poi_id:hit.poi_id})
-    if (!places.value.some(item=>item.id===place.id)) places.value.push(place)
-    newId.value=place.id
-    searchResults.value=[]
-  })
+function searchPlaces(term:string){
+  searchTerm.value=term;newId.value='';clearTimeout(searchTimer)
+  const sequence=++searchSequence
+  searchResults.value=[];searching.value=false
+  if(!term.trim()||!trip.value)return
+  searchTimer=setTimeout(async()=>{
+    const key=trip.value!.city+'|'+term.trim()
+    searching.value=true
+    try{
+      const hits=searchCache.get(key)??await api<POI[]>('/map/search'+query({city:trip.value!.city,q:term.trim()}))
+      searchCache.set(key,hits)
+      if(searchCache.size>30)searchCache.delete(searchCache.keys().next().value!)
+      if(!disposed&&sequence===searchSequence){searchResults.value=hits;searchedTerm.value=term.trim()}
+    }catch{/* Local choices remain usable if online search fails. */}
+    finally{if(sequence===searchSequence)searching.value=false}
+  },400)
+}
+async function choosePlace(value:string){
+  const option=searchOptions.value.find(o=>o.value===value)
+  if(!option)return
+  if(option.hit){
+    await execute(async()=>{
+      const hit=option.hit!
+      const place=await api<Place>('/map/places','POST',{city:trip.value!.city,keyword:hit.name,poi_id:hit.poi_id})
+      if(!places.value.some(p=>p.id===place.id))places.value.push(place)
+      newId.value=place.id
+      addEnd.value=Math.min(trip.value!.end,addStart.value+place.suggested_stay)
+    })
+  }else{
+    newId.value=option.value
+    if(option.place)addEnd.value=Math.min(trip.value!.end,addStart.value+option.place.suggested_stay)
+  }
 }
 function removeActivity(item: Activity) {
   if (!day.value || busy.value || item.locked || isFixed(item)) return
   if (item.kind==='visit') removedPlaces.value[selected.value]=[...new Set([...(removedPlaces.value[selected.value]??[]),item.id])]
   day.value.activities=day.value.activities.filter(activity=>activity!==item)
   if (editing.value === item) editing.value=undefined
-  if (moving.value === item) moving.value=undefined
   dirty.value=true
 }
-function moveActivity() {
-  const item = moving.value
-  const next = days.value.find(value=>value.date===targetDate.value)
-  if (!item || !next || item.locked || isFixed(item) || moving.value === undefined) return
-  const source=selected.value
-  if(!editingDates.value[next.date]){editingDates.value[next.date]=true;editOriginals.value[next.date]=clonePlan(next)}
-  const group=[...new Set([source,next.date,...(linkedEdits.value[source]??[]),...(linkedEdits.value[next.date]??[])])]
-  group.forEach(d=>{linkedEdits.value[d]=group;dirtyDates.value[d]=true})
-  removeActivity(item)
-  next.activities.push(item)
-  selected.value=next.date
-  moving.value=undefined
-}
-function isFixed(item: Activity) { return trip.value?.fixed.some(fixed=>fixed.id===item.id && fixed.date===selected.value) }
+function isFixed(item:Activity){return trip.value?.fixed.some(f=>f.id===item.id&&f.date===selected.value)}
 async function execute(action: () => Promise<void>) {
   if (busy.value) return
   busy.value=true; error.value=''
@@ -331,7 +366,7 @@ async function execute(action: () => Promise<void>) {
 }
 async function followJob(id: string, guideOnly = false, preserveDraft = false) {
   if (!guideOnly) {
-    showExistingPlan.value = false
+    showExistingPlan.value = !guideOnly&&preserveDraft
     if (!preserveDraft) {
       editingPreview.value = false
       editingPreviewJobId.value=undefined
@@ -380,25 +415,36 @@ async function continueEditing() {
 async function replanDay() {
   await execute(async () => {
     const date=selected.value
-    if((linkedEdits.value[date]??[]).length>1)throw new Error('请先保存跨日移动，再重新规划当天')
-    if (!date || !trip.value?.draft || !day.value) throw new Error('请先保存初始行程，再重新规划当天')
+    if (!date || !trip.value || !day.value) throw new Error('请先载入当前行程')
+    if(invalidDay.value)throw new Error('请先修正时间输入框旁的无效安排')
     const current=clonePlan(days.value)
     const currentReport=editingReport.value
-    const edited=trip.value.draft.days.map(saved=>saved.date===date ? clonePlan(day.value!) : clonePlan(saved))
-    const removed=new Set([...(removedPlaces.value[date]??[]),...(trip.value.draft.days.find(d=>d.date===date)?.activities??[])
+    const previousPreview=editingPreviewJobId.value
+    const baseline=trip.value.draft?.days??current.map(d=>editOriginals.value[d.date]??d)
+    const edited=replanDayPayload(baseline,current,date)
+    const removed=new Set([...(removedPlaces.value[date]??[]),...(baseline.find(d=>d.date===date)?.activities??[])
       .filter(a=>a.kind==='visit'&&!day.value!.activities.some(now=>now.id===a.id)).map(a=>a.id)])
-    showExistingPlan.value=false
-    const state=await api<Job>(path+'/generate','POST',{...version(),scope:[date],activity_ids:[],draft_days:edited,excluded_place_ids:[...removed].filter(id=>!day.value!.activities.some(a=>a.id===id)),preview_job_id:editingPreviewJobId.value})
-    const result=await followJob(state.id,false,true)
-    if (result?.status==='preview' && preview.value) {
-      editPreview()
-      selected.value=date
-      message.success('当天新草稿已展示，请检查后保存修改')
-    } else {
-      days.value=current
-      editingReport.value=currentReport
-      message.warning('未完成当天重排，已保留你的修改')
-    }
+    try{
+      const state=await api<Job>(path+'/generate','POST',{...version(),scope:[date],activity_ids:[],draft_days:edited,excluded_place_ids:[...removed].filter(id=>!day.value!.activities.some(a=>a.id===id)),preview_job_id:previousPreview})
+      const result=await followJob(state.id,false,true)
+      const candidate=result?.status==='preview'?result.result.preview:undefined
+      if(candidate){
+        days.value=applyDayReplan(current,candidate.days,date)
+        editingReport.value=candidate.report
+        editingPreviewJobId.value=result!.id
+        editingDates.value[date]=true
+        dirtyDates.value[date]=true
+        editing.value=undefined;addMode.value=undefined
+        message.success('当天新草稿已展示，可以继续编辑或保存')
+      }else{
+        days.value=current;editingReport.value=currentReport;editingPreviewJobId.value=previousPreview
+        message.warning('未完成当天重排，已保留你的修改')
+      }
+    }catch(cause){
+      days.value=current;editingReport.value=currentReport;editingPreviewJobId.value=previousPreview
+      throw cause
+    }finally{showExistingPlan.value=true}
+
   })
 }
 async function cancel() {
@@ -418,7 +464,10 @@ function editPreview() {
     days.value=candidate.days.map(copy)
   }
   selected.value=date
-  if(!editingDates.value[date])enterDayEdit()
+  if(!editingDates.value[date]){
+    enterDayEdit()
+    editOriginalContexts.value[date]={report:candidate.report,previewId:job.value?.id}
+  }
   editingReport.value=candidate.report
   editingPreview.value=true
   editingPreviewJobId.value=job.value?.id
@@ -431,32 +480,39 @@ function enterDayEdit() {
   if(!day.value)return
   editingDates.value[selected.value]=true
   editOriginals.value[selected.value]=clonePlan(day.value)
+  editOriginalContexts.value[selected.value]={report:editingReport.value,previewId:editingPreviewJobId.value}
 }
 async function leaveDayEdit() {
   const when=selected.value
-  const group=linkedEdits.value[when]??[when]
+  const group=[when]
   const discard=()=>{
     group.forEach(date=>{
-      const saved=trip.value?.draft?.days.find(d=>d.date===date)??editOriginals.value[date]
+      const saved=editOriginals.value[date]??trip.value?.draft?.days.find(d=>d.date===date)
       if(saved)days.value=days.value.map(d=>d.date===date?clonePlan(saved):d)
-      delete editingDates.value[date];delete dirtyDates.value[date];delete editReports.value[date];delete previewJobIds.value[date];delete linkedEdits.value[date]
+      delete editingDates.value[date];delete dirtyDates.value[date];delete editReports.value[date];delete previewJobIds.value[date];delete removedPlaces.value[date]
+      const original=editOriginalContexts.value[date]
+      if(original?.report)editReports.value[date]=original.report
+      if(original?.previewId)previewJobIds.value[date]=original.previewId
+      delete editOriginalContexts.value[date]
     })
-    editing.value=undefined
+    editing.value=undefined;addMode.value=undefined
+    requestIssues.value=[];error.value=''
   }
-  if(group.some(d=>dirtyDates.value[d]))Modal.confirm({title:'放弃未保存的修改？',content:'该日期的修改将恢复为保存版本。跨日移动涉及的日期会一并恢复。',okText:'放弃修改',cancelText:'继续编辑',onOk:discard})
+  if(group.some(d=>dirtyDates.value[d]))Modal.confirm({title:'放弃未保存的修改？',content:'该日期将恢复到进入编辑前的安排。',okText:'放弃修改',cancelText:'继续编辑',onOk:discard})
   else discard()
 }
 async function persistDays(manual?: ManualOpening[], refresh=false, selectedOnly?:string) {
-  const scope=selectedOnly?(linkedEdits.value[selectedOnly]??[selectedOnly]):[]
+  const scope=selectedOnly?[selectedOnly]:[]
   const payload=scope.length&&trip.value?.draft?saveDayPayload(trip.value.draft.days,days.value,scope):clonePlan(days.value)
   const saved=await api<Snapshot>(path+'/draft','PUT',{...version(),days:payload,manual_opening:manual,refresh_routes:refresh,preview_job_id:editingPreviewJobId.value})
   const changed=scope.length?scope:days.value.map(d=>d.date)
-  for(const date of changed){delete dirtyDates.value[date];delete editingDates.value[date];delete editReports.value[date];delete previewJobIds.value[date];delete linkedEdits.value[date]}
+  for(const date of changed){delete dirtyDates.value[date];delete editingDates.value[date];delete editReports.value[date];delete previewJobIds.value[date];delete editOriginalContexts.value[date]}
   editingPreview.value=false
   await load()
   return saved
 }
 async function saveDays() {
+  if(invalidSaveDay.value){message.warning('请先解决时间冲突，或重新规划当天');return}
   await execute(async () => { await persistDays(undefined,false,selected.value);message.success('修改已保存') })
 }
 async function refreshRoutes() {
@@ -521,9 +577,8 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
             <div class="map-heading"><h3>高德地图</h3>
               <a-button v-if="!preview && tab==='draft' && !dirty && missingRouteLines" size="small" :disabled="busy" @click="refreshRoutes">更新路线</a-button>
             </div>
-            <RouteMap :key="trip.city" :city="trip.city" :day="preview ? previewDay : dirty&&tab==='draft'?undefined:day" :report="preview?.report ?? snapshot?.report"/>
+            <RouteMap :key="trip.city" :city="trip.city" :day="preview ? previewDay : day" :report="preview?.report ?? (snapshot ? {...snapshot.report,routes:dirty&&tab==='draft'?{}:snapshot.report.routes}:undefined)"/>
           </div>
-          <p v-if="tab==='formal' && snapshot?.report.status==='unverified'" class="planner-preview-note">行程已确认，部分地点或交通仍待核实，请在出发前查看活动提醒。</p>
           <p v-if="preview" class="planner-preview-note">已安排建议时段。部分信息仍需确认，请查看对应日期和活动提示。</p>
           <a-alert v-if="job && ['failed','interrupted'].includes(job.status) && !guideProblem" closable @close="job=undefined" :message="statusLabels[job.status]" type="warning">
             <template #description>
@@ -549,7 +604,7 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
               <small v-if="preview.report?.locations[item.id]?.visit_advice" class="muted">
                 <a v-if="preview.report?.locations[item.id]?.visit_advice?.time_source" :href="preview.report?.locations[item.id]?.visit_advice?.time_source" target="_blank" rel="noopener noreferrer">{{ preview.report?.locations[item.id]?.visit_advice?.time_quote }}</a>
               </small>
-              <p v-for="notice in activityNotices(visitorIssues(preview.report.issues),item.id,visitorMessage)" :key="notice.key" :class="notice.severity==='error'?'activity-error':notice.severity==='warning'?'activity-issue':'muted'">{{ notice.text }}</p>
+              <p v-for="notice in activityNotices(visitorIssues(preview.report.issues),item.id,visitorMessage,false)" :key="notice.key" :class="notice.severity==='error'?'activity-error':notice.severity==='warning'?'activity-issue':'muted'">{{ notice.text }}</p>
               </div>
               <ReferenceGuide v-if="item.kind!=='rest'" :day="previewDay" :report="preview.report" :name="name" :activity-id="item.id"/>
             </article>
@@ -572,18 +627,19 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
             <a-alert v-if="tab==='draft' && snapshot && snapshot.input_revision!==trip.input_revision" message="旅行需求已变化，请重新生成或按当前输入保存草稿" type="warning"/>
             <div v-if="tab==='draft' && day" class="day-toolbar">
               <div>
-                <strong>{{ day.date }} · {{ orderedActivities.length }} 项活动</strong>
+                <strong>{{ day.date }} · {{ sightseeingActivities(day,snapshot?.report).length }} 个景点</strong>
 
               <small class="muted">{{ dirty ? '当前日期有未保存修改' : isDayEditing ? '正在编辑当前日期' : '' }}</small>
               </div>
               <a-button v-if="!isDayEditing" :disabled="busy" @click="enterDayEdit">手动调整行程</a-button>
               <a-space v-else wrap>
-                <a-button :disabled="busy" @click="replanDay()">重新规划当天</a-button>
-                <a-button :disabled="busy || !dirty" @click="saveDays">保存修改</a-button>
-                <a-button :disabled="busy" @click="leaveDayEdit">退出编辑</a-button>
+                <a-button :disabled="busy||invalidDay" @click="replanDay()">重新规划当天</a-button>
+                <a-button :disabled="busy || !dirty || invalidSaveDay" @click="saveDays">保存修改</a-button>
+                <a-button type="text" shape="circle" aria-label="取消编辑" title="取消编辑" :disabled="busy" @click="leaveDayEdit">×</a-button>
 
               </a-space>
             </div>
+            <p v-for="hint in isDayEditing?inputErrors:[]" :key="hint" class="activity-error">{{ hint }}</p>
             <a-empty v-if="!orderedActivities.length" description="当天暂无活动"/>
             <article v-for="item in orderedActivities" :key="item.id" class="day-activity-card">
               <div class="day-activity-summary">
@@ -592,8 +648,8 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
                   <a-tag v-if="isFixed(item)" color="green">固定</a-tag>
                   <a-tag v-else-if="item.locked">已锁定</a-tag>
                   <template v-if="isDayEditing && !isFixed(item)">
-                    <a-button size="small" :disabled="busy" @click="item.locked=!item.locked; dirty=true; if(item.locked) {editing=undefined; moving=undefined}">{{ item.locked ? '解锁' : '锁定' }}</a-button>
-                    <a-button v-if="!item.locked" size="small" :disabled="busy" @click="editing=editing===item?undefined:item;moving=undefined">{{ editing===item?'收起':'编辑' }}</a-button>
+                    <a-button size="small" :disabled="busy||(!item.locked&&timeCheck(item).blocking.length>0)" @click="item.locked=!item.locked; dirty=true; if(item.locked) {editing=undefined}">{{ item.locked ? '解锁' : '锁定' }}</a-button>
+                    <a-button v-if="!item.locked" size="small" :disabled="busy" @click="editing=editing===item?undefined:item">{{ editing===item?'收起':'编辑' }}</a-button>
                   </template>
                 </a-space>
               </div>
@@ -601,17 +657,12 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
                 <label v-if="item.kind!=='rest'">景点<a-select v-model:value="item.id" aria-label="替换活动地点" :disabled="busy" :options="options" @change="dirty=true"/></label>
                 <small v-if="item.kind!=='rest'" class="muted">{{ durationReference(item) }}</small>
                 <div class="pair">
-                  <label>开始时间<input type="time" :value="clock(item.start)" :disabled="busy" @change="setTime(item,'start',$event)"></label>
-                  <label>结束时间<input type="time" :value="clock(item.end)" :disabled="busy" @change="setTime(item,'end',$event)"></label>
+                  <label>开始时间<input type="time" :value="clock(item.start)" :disabled="busy" @change="setTime(item,'start',$event)"><small v-for="hint in timeCheck(item).start" :key="hint" class="activity-error">{{ hint }}</small></label>
+                  <label>结束时间<input type="time" :value="clock(item.end)" :disabled="busy" @change="setTime(item,'end',$event)"><small v-for="hint in timeCheck(item).end" :key="hint" class="activity-error">{{ hint }}</small></label>
                 </div>
+                <small v-for="hint in timeCheck(item).advice" :key="hint" class="muted">{{ hint }}</small>
                 <a-space wrap>
-                  <a-button v-if="days.length>1" size="small" :disabled="busy" @click="moving=item;targetDate=''">移动到其他日期</a-button>
                   <a-button size="small" danger :disabled="busy" @click="removeActivity(item)">移除活动</a-button>
-                </a-space>
-                <a-space v-if="moving===item" wrap>
-                  <a-select v-model:value="targetDate" :options="days.filter(d=>d.date!==selected).map(d=>({value:d.date}))" placeholder="选择日期" style="width:155px"/>
-                  <a-button :disabled="busy||!targetDate" @click="moveActivity">确认移动</a-button>
-                  <a-button :disabled="busy" @click="moving=undefined">取消</a-button>
                 </a-space>
               </div>
               <div v-if="editing!==item" class="activity-card-details">
@@ -622,7 +673,7 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
               </small>
 
               <a-tag v-if="snapshot?.report.manual_opening?.some(check=>check.date===selected && check.place_id===item.id && check.start===item.start && check.end===item.end)" color="green">已人工核实</a-tag>
-              <p v-for="notice in activityNotices(todayIssues,item.id,visitorMessage)" :key="notice.key" :class="notice.severity==='error'?'activity-error':notice.severity==='warning'?'activity-issue':'muted'">{{ notice.text }}</p>
+              <p v-for="notice in activityNotices(todayIssues,item.id,visitorMessage,false)" :key="notice.key" :class="notice.severity==='error'?'activity-error':notice.severity==='warning'?'activity-issue':'muted'">{{ notice.text }}</p>
               <section v-for="visit in currentGuide?.visits.filter(visit=>visit.id===item.id)" :key="visit.id" class="activity-tip">
                 <strong>AI 游玩攻略</strong>
                 <p>{{ visit.suggestion }}
@@ -638,18 +689,16 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
                   <div><a-button :disabled="busy || !day" @click="openAdd(mode)">{{ mode==='visit' ? '＋ 添加景点活动' : '＋ 添加休息' }}</a-button></div>
                   <div v-if="addMode===mode" class="activity-editor fields">
                     <template v-if="mode==='visit'">
-                      <a-select v-model:value="newId" show-search option-filter-prop="label" :options="options" placeholder="选择或筛选现有景点"/>
-                      <a-input-search v-model:value="searchTerm" enter-button="高德搜索" placeholder="搜索其他景点" :loading="searching" @search="searchPlaces"/>
-                      <div v-for="hit in searchResults" :key="hit.poi_id" class="place-row">
-                        <span>{{ hit.name }}<small>{{ hit.address }}</small></span>
-                        <a-button size="small" :disabled="busy" @click="selectSearchResult(hit)">选用</a-button>
-                      </div>
+                      <a-select :value="newId||undefined" show-search :filter-option="false" :options="searchOptions" :loading="searching" :disabled="busy"
+                        placeholder="搜索或选择景点" @focus="showPlaceOptions" @search="searchPlaces" @change="choosePlace"/>
+                      <small v-if="newId" class="muted">{{ durationReference({id:newId} as Activity) }}</small>
                     </template>
                     <div class="pair">
-                      <label>开始时间<input type="time" :value="clock(addStart)" @change="updateAddTime('start',$event)"></label>
-                      <label>结束时间<input type="time" :value="clock(addEnd)" @change="updateAddTime('end',$event)"></label>
+                      <label>开始时间<input type="time" :value="clock(addStart)" :disabled="busy" @change="updateAddTime('start',$event)"><small v-for="hint in addTimeCheck.start" :key="hint" class="activity-error">{{ hint }}</small></label>
+                      <label>结束时间<input type="time" :value="clock(addEnd)" :disabled="busy" @change="updateAddTime('end',$event)"><small v-for="hint in addTimeCheck.end" :key="hint" class="activity-error">{{ hint }}</small></label>
                     </div>
-                    <a-space><a-button type="primary" :disabled="busy || (mode==='visit' && !newId)" @click="addActivity">加入当天</a-button><a-button @click="addMode=undefined">取消</a-button></a-space>
+                    <small v-for="hint in addTimeCheck.advice" :key="hint" class="muted">{{ hint }}</small>
+                    <a-space><a-button type="primary" :disabled="busy || addTimeCheck.blocking.length>0 || (mode==='visit' && !newId)" @click="addActivity">加入当天</a-button><a-button @click="addMode=undefined">取消</a-button></a-space>
                   </div>
                 </template>
               </div>
@@ -659,9 +708,9 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
               <details v-if="snapshot.report.omitted.length"><summary>未安排的可选景点</summary>
                 <p v-for="item in snapshot.report.omitted" :key="item.place_id">{{ name(item.place_id) }} · {{ item.reason }}</p>
               </details>
-              <article v-if="currentGuide" :key="currentGuide.date">
+              <article v-if="currentGuide" :key="currentGuide.date" class="day-guide-summary">
                 <p>{{ currentGuide.overview }}</p><p>{{ currentGuide.transport }}</p>
-                <ul><li v-for="note in currentGuide.notes" :key="note">{{ note }}</li></ul>
+                <ul><li v-for="note in currentGuide.notes.filter(guideNoteVisible)" :key="note">{{ note }}</li></ul>
                 <details v-if="guideReferences.length" class="guide-references">
                   <summary>当日参考资料</summary>
                   <ol>
@@ -687,7 +736,7 @@ const statusLabels: Record<string,string> = {failed:'行程生成失败',interru
         @ok="confirm">
         <p>{{ trip.formal?'本次确认将替换现有正式方案。':'请核对日期、日程与攻略后确认。' }}</p>
         <ul>
-          <li v-for="item in trip.draft?.days" :key="item.date">{{ item.date }} · {{ item.activities.length }} 项活动</li>
+          <li v-for="item in trip.draft?.days" :key="item.date">{{ item.date }} · {{ sightseeingActivities(item,trip.draft?.report).length }} 个景点</li>
         </ul>
         <details v-if="warnings.length"><summary>{{ warnings.length }} 项风险提示（统一确认）</summary><ul><li v-for="issue in warnings" :key="issue.key">{{ warningLabel(issue) }}</li></ul></details>
         <p>点击确认保存，表示已查看当前安排及待核实提醒；未核实信息将继续保留。</p>

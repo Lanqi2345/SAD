@@ -120,9 +120,9 @@ def experience_score(trip, days, places, routes, framework=None, boundary_routes
     if trip.accommodation or any(word in trip.request for word in ("重游", "再次", "夜游")):
         area_repeats *= .25
     budgets = {"relaxed": 270, "balanced": 360, "packed": 480, "deep": 330}
-    overload = sum(max(0, sum(effective_minutes(day,item) for item in day.activities if item.kind == "visit")-budgets[trip.style]) for day in days)
+    overload = sum(max(0, sum(effective_minutes(day,item,trip) for item in day.activities if item.kind == "visit" and tourism_status(places.get(item.id,{})) == "eligible")-budgets[trip.style]) for day in days)
     active = [day for day in days if needs_visit(trip, day.date)]
-    visit_minutes = {day.date: sum(effective_minutes(day,item) for d, item, _ in visits if d.date == day.date) for day in days}
+    visit_minutes = {day.date: sum(effective_minutes(day,item,trip) for d, item, _ in visits if d.date == day.date) for day in days}
     coverage = sum(min(1, visit_minutes[day.date] / max(1, (trip.window(day.date)[1]-trip.window(day.date)[0])*PACE[trip.style]["minimum"]))
                    for day in active) / max(1, len(active)) if active else 1
     pace_fit = []
@@ -177,7 +177,7 @@ def synchronize_framework(trip, framework, days, places, routes, boundary_routes
         for place in selected:
             regions.setdefault(place.get("area_id", place["id"]), place["name"])
         frame.area = "、".join(name + "周边" for name in regions.values())[:100]
-        visit_minutes = sum(effective_minutes(day,a) for a in visits if tourism_status(places.get(a.id, {})) == "eligible")
+        visit_minutes = sum(effective_minutes(day,a,trip) for a in visits if tourism_status(places.get(a.id, {})) == "eligible")
         traffic = sum(planning_minutes(r) for key, r in routes.items() if str(day.date) in key)
         accommodation = sum(((boundary_routes or {}).get(str(day.date), {}).get(k) or {}).get("minutes", 0) for k in ("outward", "homeward"))
         available = max(1, trip.window(day.date)[1]-trip.window(day.date)[0])

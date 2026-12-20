@@ -60,8 +60,13 @@ def trip_data(db, trip):
 def snapshot_data(snapshot):
     if not snapshot:
         return None
-    return {key: getattr(snapshot, key) for key in (
+    data = {key: getattr(snapshot, key) for key in (
         "revision", "input_revision", "days", "report", "guide", "confirmed_at")}
+    if snapshot.guide and snapshot.guide.get("day_digests"):
+        from app.services.guide_tasks import retained_guide
+        data["guide"] = retained_guide(snapshot.guide,load_days(snapshot))
+    return data
+
 
 
 def versioned(db, trip, input_revision, revision):

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { routeText, trafficIssueCodes, routeTone } from '../utils/itinerary'
+import { routeText, trafficIssueCodes, routeTone,placeFacts } from '../utils/itinerary'
 import { computed, ref, watch } from 'vue'
 import { api } from '../api'
 import { type Day, type Document, type Report } from '../types'
@@ -33,10 +33,12 @@ function legWarning(index:number) {
 
 <template>
   <div v-for="stop in currentStops" :key="stop.id" class="activity-reference">
-      <p v-if="report?.locations[stop.id]?.address" class="activity-address"><span>地址</span> {{ report.locations[stop.id].address }}</p>
+      <p v-if="placeFacts(stop.id,day,report).address" class="activity-address"><span>地址</span> {{ placeFacts(stop.id,day,report).address }}</p>
+      <p v-if="!placeFacts(stop.id,day,report).position" class="muted">暂无准确位置信息</p>
+      <p class="muted">{{ placeFacts(stop.id,day,report).opening==='暂无开放时间信息'?'':'开放时间：' }}{{ placeFacts(stop.id,day,report).opening }}</p>
       <details v-for="doc in documents[stop.id]?.slice(0,2)" :key="doc.id">
         <summary>{{ doc.title.replace(/ · 原型参考条目$/, '') }}参考资料</summary>
-        <small v-if="!(doc.verified && day && doc.valid_from && doc.valid_to && doc.valid_from<=day.date && day.date<=doc.valid_to)" class="muted">出发前请核对</small>
+        <small v-if="!(doc.verified && day && doc.valid_from && doc.valid_to && doc.valid_from<=day.date && day.date<=doc.valid_to)" class="muted">参考资料，动态信息以适用公告为准</small>
         <p>{{ doc.content }}</p>
         <a v-if="/^https:\/\//.test(doc.source)" :href="doc.source" rel="noopener noreferrer" target="_blank">查看资料来源</a>
       </details>

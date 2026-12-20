@@ -22,6 +22,7 @@ TOURISM = re.compile("风景名胜|景区|旅游景点|博物馆|美术馆|科�
 
 
 def tourism_status(place, hit=None):
+    if place.get("_activity_type") in {"meal","rest","free","transport"}:return "supporting"
     hit = hit or place.get("details") or {}
     name = re.split(r"[（(]", place.get("name", ""))[0]
     text = " ".join(str(value or "") for value in (name, place.get("category"), hit.get("poi_type")))
@@ -96,7 +97,7 @@ def pace_issues(trip, days, places, routes, scope=(), boundary_routes=None):
         if available < 240 or rest_requested(trip, day.date):
             continue
         visits = [a for a in day.activities if a.kind == "visit" and tourism_status(places.get(a.id, {})) == "eligible"]
-        minutes = sum(effective_minutes(day,a) for a in visits)
+        minutes = sum(effective_minutes(day,a,trip) for a in visits)
         large_day = len(visits) == 1 and any(places.get(a.id, {}).get("suggested_stay", 0) >= 240 and a.end-a.start >= 240 for a in visits)
         traffic = sum(planning_minutes(r) for key, r in routes.items() if str(day.date) in key)
         traffic += sum(((boundary_routes or {}).get(str(day.date), {}).get(k) or {}).get("minutes", 0) for k in ("outward", "homeward"))
@@ -155,11 +156,6 @@ def intent_issues(trip, days, intents=(), scope=()):
                 output.append(dict(**problem, date=str(day.date), place_id=item.id, evidence=None, auto_repair=not protected))
             if intent.get("activity_type") == "meal" or item.kind == "rest" and re.search("午餐|午饭|用餐", item.note):
                 meals.append(item)
-        start, end = trip.window(day.date)
-        if start <= 720 and end >= 840 and not any(b["label"]=="午餐" for b in meal_breaks(day)):
-            output.append(dict(code="meal_missing", severity="warning", date=str(day.date), place_id=None,
-                message="跨午间行程缺少可识别的合理用餐时段", evidence=None,
-                auto_repair=not all(a.locked or any(f.date == day.date and f.id == a.id for f in trip.fixed) for a in day.activities)))
     return output
 
 
@@ -188,7 +184,7 @@ def regional_issues(trip, days, places, locations, base=(), scope=()):
 def daily_metrics(trip, days, places, routes, boundaries=None):
     return [dict(date=str(d.date), requested_style=trip.style,
         available_minutes=trip.window(d.date)[1]-trip.window(d.date)[0],
-        visit_minutes=sum(effective_minutes(d,a) for a in d.activities if a.kind == "visit" and tourism_status(places.get(a.id, {})) == "eligible"),
-        rest_minutes=sum(b["end"]-b["start"] for b in meal_breaks(d) if b["embedded"])+sum(a.end-a.start for a in d.activities if a.kind == "rest" or tourism_status(places.get(a.id, {})) == "supporting"),
+        visit_minutes=sum(effective_minutes(d,a,trip) for a in d.activities if a.kind == "visit" and tourism_status(places.get(a.id, {})) == "eligible"),
+        rest_minutes=sum(b["end"]-b["start"] for b in meal_breaks(d,trip) if b["embedded"])+sum(a.end-a.start for a in d.activities if a.kind == "rest" or tourism_status(places.get(a.id, {})) == "supporting"),
         **traffic_summary(d,routes,(boundaries or {}).get(str(d.date)),bool(trip.accommodation)),
         start=min((a.start for a in d.activities),default=None), end=max((a.end for a in d.activities),default=None)) for d in days]

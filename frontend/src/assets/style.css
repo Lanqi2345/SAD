@@ -171,3 +171,23 @@ input[type=date],input[type=time]{width:100%;min-height:32px;border:1px solid #d
 .activity-next { color:#37675b; }
 
 .activity-error { color:#b42318; font-size:13px; }
+
+.activity-card-details > small, .activity-address { color:#64736d; }
+.activity-tip { background:#f2f8f5; color:#37483f; }
+.activity-tip strong { color:#21634e; }
+.activity-tip p { color:#3f4d46; }
+
+.day-guide-summary {
+  padding:16px 18px;
+  border-top:1px solid #e2ebe6;
+  color:#34483f;
+  font-size:16px;
+  font-weight:400;
+  line-height:1.85;
+}
+.day-guide-summary > p { margin:0 0 12px; }
+.day-guide-summary > p + p { color:#465b50; font-size:15px; }
+.day-guide-summary > ul { margin:8px 0 14px; padding-left:20px; color:#465b50; font-size:15px; }
+.day-guide-summary > ul > li + li { margin-top:6px; }
+.day-guide-summary .guide-references { margin-top:12px; font-size:15px; }
+.day-guide-summary .guide-references summary { color:#28644e; font-weight:500; }

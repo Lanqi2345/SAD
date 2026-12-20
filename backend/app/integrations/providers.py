@@ -28,6 +28,8 @@ class TaskBudgetError(ProviderError):
 
 
 def poi_name(value, city=""):
+    value = re.sub(r"park$", "公园", value, flags=re.I)
+    value = re.sub(r"(?:夜景(?:欣赏)?|夜游体验|川剧晚会|川剧演出|演出体验)$", "", value)
     value = re.split(r"[（(]", value)[0]
     value = re.sub(r"[\s·—-]", "", value)
     if city and value.startswith(city.removesuffix("市")):
@@ -35,6 +37,23 @@ def poi_name(value, city=""):
     value = re.sub(r"(?:上半段|下半段|入口段徒步|登山步道|徒步游览|徒步|漫步|游览)$", "", value)
     value = re.sub(r"(?:风景名胜区|风景区|旅游景区|景区|步行街)$", "", value)
     return re.sub(r"(.{2,})山\1(?=前山|后山)", r"\1山", value)
+
+
+def location_names(name,city=""):
+    clean=re.sub(r"park$","公园",name,flags=re.I)
+    clean=re.sub(r"(?:夜景(?:欣赏)?|夜游体验|川剧晚会|川剧演出|演出体验)$","",clean).strip()
+    city=city.removesuffix("市")
+    variants=[name,clean]
+    if city:variants.append(clean[len(city):].removeprefix("市") if clean.startswith(city) else city+clean)
+    return list(dict.fromkeys(variants))
+
+
+def identity_eligible(hit,contextual=False):
+    from app.services.candidates import unsuitable
+    from app.services.travel_quality import tourism_status
+    if unsuitable(hit):return False
+    return tourism_status(hit,hit) in {"eligible","supporting"} or bool(contextual and re.search(
+        "道路名|热点地名|高等院校|特色商业街|购物中心|滨河步道|影剧院|剧场",str(hit.get("poi_type",""))))
 
 
 def failure_kind(error):
@@ -221,7 +240,7 @@ class Amap:
         emit("amap.match_failed", place=place, basis="no_city_and_id_or_normalized_name_match")
         return None
 
-    async def verify_proposal(self, city, name, district="", aliases=(), poi_id=None, *, district_strict=True):
+    async def verify_proposal(self, city, name, district="", aliases=(), poi_id=None, *, district_strict=True, allow_contextual=False):
         """Identity first; AI districts are hints, explicit caller restrictions remain strict."""
         from app.services.candidates import unsuitable
         from app.services.travel_quality import tourism_status
@@ -231,7 +250,7 @@ class Amap:
         expected={normalize(v) for v in (name,*aliases)}
         if compound:
             expected={normalize(parts[-1])}
-        queries=list(dict.fromkeys([name,*([parts[-1],parts[0]] if compound else aliases)]))[:3 if compound else 2]
+        queries=list(dict.fromkeys([*location_names(name),*([parts[-1],parts[0]] if compound else aliases)]))[:3 if compound else 2]
         all_hits={};last_error=None
         for query in queries:
             try:
@@ -241,6 +260,13 @@ class Amap:
                     all_hits[hit["poi_id"]]=hit
             except ProviderError as error:
                 last_error=error
+        if not compound and not poi_id and len(queries)<2 and name.endswith("公园") and len(name)>4 and not any(
+                normalize(h["name"]) in expected or any(normalize(a) in expected for a in re.split(r"[|;；、]",str(h.get("business",{}).get("alias") or ""))) for h in all_hits.values()):
+            queries.append(name[:-2])
+            try:
+                for hit in await self.search(city,queries[-1]):
+                    if not hit.get("city") or hit["city"].removesuffix("市")==city.removesuffix("市"):all_hits[hit["poi_id"]]=hit
+            except ProviderError as error:last_error=error
         if not compound and not poi_id and len(queries)<2:
             suffixes=[h for h in all_hits.values() if h.get("parent_poi") and name.endswith(h["name"]) and len(name)-len(h["name"])>=2]
             if len(suffixes)==1:
@@ -260,13 +286,22 @@ class Amap:
             parent_ok=not compound or hit.get("parent_poi") in parents
             # Do not turn an entrance/annex into the main attraction by stripping parentheses.
             facility=bool(re.search(r"[（(].*(?:入口|出口|门|园|售票|停车)",hit["name"])) and not re.search(r"[（(]",name)
-            eligible=not facility and not unsuitable(hit) and tourism_status(hit,hit) in {"eligible","supporting"}
+            eligible=not facility and identity_eligible(hit,allow_contextual)
             if same and parent_ok and (area or not district_strict or poi_id) and eligible:
                 matches[key]={**hit,**({"district_discrepancy":dict(suggested=district,actual=hit.get("district"))} if not area else {}),
                     **({"combined_experience":name,"parent_context_verified":True} if compound else {})}
-                ranks[key]=(int(bool(district) and area),2 if not re.search(r"[（(]",hit["name"]) else 1)
+                ranks[key]=(int(bool(district) and area),int("道路名" in hit.get("poi_type", "")),2 if not re.search(r"[（(]",hit["name"]) else 1)
             else:
                 emit("amap.identity_rejected",name=name,hit=hit,reason="identity" if not same else "parent_context" if not parent_ok else "district" if not area and district_strict else "poi_type")
+        if not matches and compound and allow_contextual:
+            # Independent adjacent places are not parent/child POIs; use a real main POI.
+            from app.services.candidates import distance
+            primary=[h for h in all_hits.values() if normalize(h["name"])==normalize(parts[0]) and identity_eligible(h,True)]
+            secondary=[h for h in all_hits.values() if normalize(h["name"])==normalize(parts[1]) and identity_eligible(h,True)]
+            if len(primary)==len(secondary)==1 and distance(primary[0]["coordinates"],secondary[0]["coordinates"])<=2:
+                h=primary[0];key=h["poi_id"]
+                matches[key]={**h,"combined_experience":name,"main_place_verified":True}
+                ranks[key]=(1,0,2)
         child_ids={k for k,h in matches.items() if h.get("parent_poi") in matches}
         for key in child_ids: matches.pop(key,None)
         if matches:
@@ -277,7 +312,7 @@ class Amap:
         if len(matches)>1:
             raise ProviderError("同名景点存在歧义，需要明确行政区或地址")
         if not matches and last_error: raise last_error
-        return next(iter(matches.values()),None)
+        return {**next(iter(matches.values())),"identity_context_verified":allow_contextual} if matches else None
 
     @traced("amap.route", "city", "mode", "day", "departure", "first", "second")
     async def route(self, city, mode, day, departure, first, second):

@@ -1,0 +1,119 @@
+"""Targeted route/save/identity tests using fixed records and fake providers only."""
+import asyncio
+from copy import deepcopy
+from types import SimpleNamespace
+import pytest
+from fastapi import HTTPException
+from app.schemas import Activity,Day,TripInput,Edit,ProposedActivity
+from app.agents.planning import route_evidence
+from app.services.transport import select_route
+from app.services.constraints import validate
+from app.integrations.providers import Amap
+
+
+def trip():return TripInput(name='测试',city='成都',first='2026-12-21',last='2026-12-21',end=1200)
+def hit(key,name,kind='风景名胜',point=None):
+    return dict(poi_id=key,name=name,city='成都',district='青羊区',coordinates=point or [104.04,30.66],
+        address='可靠地点地址',source='amap',poi_type=kind,business={},freshness='cache')
+
+
+def test_walking_cache_survives_departure_shift_and_save_policy():
+    async def run():
+        t=trip();a=[104.028514,30.660153];b=[104.034127,30.660792]
+        cached=dict(minutes=13,source='amap',verified=True,mode='walking',buffer_minutes=10,
+            request=dict(mode='transit',departure=960,origin=a,destination=b))
+        class Map:
+            async def route(self,*args):raise AssertionError('步行不因出发时间变化重复查询')
+        ds=[Day(date=t.first,activities=[Activity(id='dufu',start=892,end=1012),Activity(id='museum',start=1035,end=1135)])]
+        locations={'dufu':hit('a','杜甫草堂',point=a),'museum':hit('b','四川博物院',point=b)}
+        key=f'{t.first}/dufu/museum'
+        direct=await select_route(Map(),t,t.first,1012,a,b,cached)
+        saved=await route_evidence(Map(),t,ds,locations,{key:cached},reuse=True)
+        assert direct['minutes']==saved[key]['minutes']==13 and saved[key]['mode']=='walking'
+        assert ds[0].activities[1].start-ds[0].activities[0].end==23
+        calls=[]
+        class LegacyMap:
+            async def route(self,city,mode,*args):
+                calls.append(mode);return dict(minutes=13 if mode=='walking' else 29,source='amap')
+        bad={**cached,'mode':'transit','minutes':29,'request':{**cached['request'],'departure':1012}}
+        restored=await select_route(LegacyMap(),t,t.first,1012,a,b,bad)
+        assert restored['mode']=='walking' and restored['minutes']==13 and calls==['walking']
+    asyncio.run(run())
+
+
+def test_changed_transit_is_requeried_and_real_conflict_cannot_be_saved(monkeypatch):
+    from app.api import trips
+    async def run():
+        t=trip();a=[104,30];b=[104.05,30]
+        class Map:
+            async def route(self,*args):return dict(minutes=29,source='amap',distance=4000,lines=[])
+        old=dict(minutes=13,source='amap',verified=True,mode='transit',request=dict(mode='transit',departure=960,origin=a,destination=b))
+        route=await select_route(Map(),t,t.first,1012,a,b,old)
+        assert route['minutes']==29 and route['request']['departure']==1012
+        ds=[Day(date=t.first,activities=[Activity(id='dufu',start=892,end=1012),Activity(id='museum',start=1035,end=1135)])]
+        places={k:dict(id=k,name=n,city='成都',category='历史文化',aliases=[],minimum_stay=30,suggested_stay=90) for k,n in [('dufu','杜甫草堂'),('museum','四川博物院')]}
+        report=validate(t,ds,places,{}, {f'{t.first}/dufu/museum':route},{'dufu':hit('a','杜甫草堂',point=a),'museum':hit('b','四川博物院',point=b)},provisional=True)
+        assert any(i['code']=='travel' and i['severity']=='error' for i in report['issues'])
+        draft=SimpleNamespace(days=[d.model_dump(mode='json') for d in ds],report={},input_revision=1,revision=1)
+        original=deepcopy(draft.days)
+        monkeypatch.setattr(trips,'trip_or_404',lambda *a,**kw:SimpleNamespace(id='t',input_revision=1))
+        monkeypatch.setattr(trips,'versioned',lambda *a:draft)
+        monkeypatch.setattr(trips,'get_input',lambda *a:t)
+        monkeypatch.setattr(trips,'rate_limit',lambda *a:None)
+        async def evidence(*args,**kwargs):return deepcopy(report)
+        monkeypatch.setattr(trips,'evidence_report',evidence)
+        db=SimpleNamespace(commit=lambda:pytest.fail('阻断错误不能写库'))
+        request=SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(amap=Map())))
+        with pytest.raises(HTTPException) as failure:
+            await trips.save('t',Edit(input_revision=1,revision=1,days=ds),request,SimpleNamespace(id='owner'),db)
+        assert failure.value.status_code==422 and draft.days==original
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize('display,records,expected',[
+    ('九眼桥夜景',[hit('bridge','九眼桥')],'bridge'),
+    ('琴台路',[hit('road','琴台路','地名地址信息;交通地名;道路名'),hit('area','琴台路','地名地址信息;热点地名;热点地名')],'road'),
+    ('蜀风雅韵川剧晚会',[hit('stage','蜀风雅韵','体育休闲服务;影剧院;剧场')],'stage'),
+    ('交子park',[hit('park','交子公园')],'park'),
+    ('春熙路·太古里',[hit('street','春熙路步行街','购物服务;特色商业街;步行街'),hit('mall','成都太古里','购物服务;商场;购物中心',point=[104.041,30.661])],'street')])
+def test_standard_identity_and_contextual_categories(display,records,expected):
+    class Map(Amap):
+        async def search(self,*args):return records
+    result=asyncio.run(Map(None).verify_proposal('成都',display,district_strict=False,allow_contextual=True))
+    assert result and result['poi_id']==expected and result['coordinates']
+    if display=='琴台路':
+        assert asyncio.run(Map(None).verify_proposal('成都',display)) is None  # Recommendation quality stays strict.
+
+
+def test_experience_name_reuses_standard_database_cache(monkeypatch):
+    from app.api import trips
+    from app.models import Place,now
+    place=Place(id='bridge',name='九眼桥',city='成都',category='风景名胜',aliases=[],minimum_stay=30,suggested_stay=60,
+        map_poi='real-bridge',details=dict(source='amap',coordinates=[104.04,30.66],address='已验证地址',poi_type='风景名胜',checked_at=now().isoformat()))
+    class DB:
+        def __enter__(self):return self
+        def __exit__(self,*args):pass
+        def scalars(self,statement):return [place]
+    monkeypatch.setattr(trips,'SessionLocal',DB)
+    class Map:
+        async def verify_proposal(self,*args,**kwargs):raise AssertionError('可靠缓存不应重复搜索')
+    item=ProposedActivity(name='九眼桥夜景',location_name='九眼桥',suggested_start=1080,suggested_end=1140,
+        preferred_duration_minutes=60,minimum_duration_minutes=30)
+    p,h=asyncio.run(trips.resolve_proposed_place(Map(),trip(),item,{}))
+    assert p['id']=='bridge' and h['coordinates']==[104.04,30.66]
+
+
+def test_locked_pending_gains_coordinates_without_changing_activity():
+    from app.agents.autonomous import generate_autonomous
+    from test_autonomous_flow import AI,Map
+    async def run():
+        t=trip();a=Activity(id='pending-bridge',start=540,end=630,locked=True,note='保留用户安排')
+        base=[Day(date=t.first,activities=[a])]
+        pending=dict(id=a.id,name='九眼桥夜景',city='成都',category='待核实',aliases=[],minimum_stay=30,suggested_stay=90,details={'source':'ai_proposal'})
+        ai=AI({'days':[dict(date=str(t.first),theme='漫步',activities=[])]})
+        async def resolve(item):return dict(id='bridge',name='九眼桥',city='成都',category='风景名胜',aliases=[],minimum_stay=30,suggested_stay=90),hit('real-bridge','九眼桥')
+        ds,r=await generate_autonomous(Map(),ai,t,{},base,[t.first],resolve,lambda _: {},previous_report={'activity_places':{a.id:pending}})
+        assert ds and ds[0].activities==[a] and len(ai.calls)==1
+        assert r['locations'][a.id]['poi_id']=='real-bridge'
+        assert r['activity_places'][a.id]['canonical_place_id']=='bridge'
+    asyncio.run(run())

@@ -21,7 +21,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.exc import OperationalError
 from app.api.online_place import store_hit
 from app.api.auth import rate_limit, signed_in
-from app.integrations.providers import ProviderError, TaskModel, TaskAmap, failure_kind
+from app.integrations.providers import ProviderError, TaskModel, TaskAmap, failure_kind,poi_name,location_names,identity_eligible
 from app.models import Audit, Confirmation, Job, Knowledge, Place, Snapshot, Trip, now
 from app.rag import web
 from app.repositories.db import SessionLocal, session
@@ -116,14 +116,14 @@ async def evidence_report(db, amap, inputs, days, base=(), *, edit=False, manual
             if p.get("canonical_place_id") and (str(when),p["canonical_place_id"]) in opening:
                 opening[(str(when),k)] = opening[(str(when),p["canonical_place_id"])]
     db.rollback()
-    locations = await locate(amap, {k:p for k,p in places.items() if p.get("details",{}).get("source") != "ai_proposal"}, previous_locations, reuse=edit and not refresh)
-    if refresh:
+    locations = await locate(amap, {k:p for k,p in places.items() if p.get("details",{}).get("source") != "ai_proposal"}, previous_locations, reuse=not refresh)
+    if refresh or any(p.get("details",{}).get("source")=="ai_proposal" and k not in locations for k,p in places.items()):
         task_amap=TaskAmap(amap)
-        pending=[(k,p) for k,p in places.items() if p.get("details",{}).get("source")=="ai_proposal"][:8]
+        pending=[(k,p) for k,p in places.items() if p.get("details",{}).get("source")=="ai_proposal" and (refresh or k not in locations)][:8]
         for key,place in pending:
             try:
                 prior_intent=next((i for i in (previous_intents or []) if i.get("id")==key),{})
-                item=ProposedActivity(name=place["name"],district=place.get("details",{}).get("district") or prior_intent.get("district") or "",suggested_start=540,suggested_end=600,
+                item=ProposedActivity(name=place["name"],location_name=prior_intent.get("location_name", ""),experience_intent=prior_intent.get("experience_intent", ""),district=place.get("details",{}).get("district") or prior_intent.get("district") or "",suggested_start=540,suggested_end=600,
                     preferred_duration_minutes=60,minimum_duration_minutes=1)
                 record,hit=await resolve_proposed_place(task_amap,inputs,item,{})
                 places[key]={**record,"id":key,"canonical_place_id":record["id"]}
@@ -139,15 +139,17 @@ async def evidence_report(db, amap, inputs, days, base=(), *, edit=False, manual
                     hit[field] = prior[field]
     curated, _ = prepare(places, locations, inputs)
     places.update(curated)
-    routes = await route_evidence(amap, inputs, days, locations, previous_routes, reuse=edit and not refresh)
+    routes = await route_evidence(amap, inputs, days, locations, previous_routes, reuse=not refresh)
     bounds = {}
     active_legs={f"{day.date}/{a.id}/{b.id}" for day in days for stops in [[a for a in day.activities if a.kind=="visit"]] for a,b in zip(stops,stops[1:])}
     for k,v in (previous_routes or {}).items():
         if k in active_legs and k not in routes and v.get("source") in {"ai_estimate","unknown","same_poi"}:
             routes[k] = v
+    for intent in previous_intents or ():
+        if intent.get("id") in places:places[intent["id"]]["_activity_type"]=intent.get("activity_type","sightseeing")
     report = validate(inputs, days, places, opening, routes, locations, base, draft=edit, provisional=True, activity_intents=previous_intents or ())
-    report["activity_places"] = {k:places[k] for k in (activity_places or {}) if k in places}
-    report["meal_arrangements"] = [b for d in days for b in meal_breaks(d)]
+    report["activity_places"] = {k:p for k,p in places.items() if k in (activity_places or {}) or p.get("_task_tourism")}
+    report["meal_arrangements"] = [b for d in days for b in meal_breaks(d,inputs)]
     report["daily_metrics"] = daily_metrics(inputs, days, places, routes, bounds)
     if previous_framework:
         try:
@@ -202,7 +204,7 @@ async def save(trip_id: str, data: Edit, request: Request, user=Depends(signed_i
     for field in ("generation_mode", "autonomous", "budget_check", "ai_budget", "ai_failures"):
         if field in metadata:
             report[field] = deepcopy(metadata[field])
-    if any(issue["code"] in ("fixed", "locked", "candidate") for issue in report["issues"]):
+    if any(issue["severity"] == "error" for issue in report["issues"]):
         raise HTTPException(422, report["issues"])
     trip = trip_or_404(db, owner, trip_id, lock=True)
     draft = versioned(db, trip, data.input_revision, data.revision)
@@ -432,21 +434,25 @@ async def execute_job(app, owner, trip_id, job_id, data, guide_only):
 
 
 async def resolve_proposed_place(amap, inputs, item, specified):
+    standard=item.location_name or item.name
+    names=location_names(standard,inputs.city)
     known = specified.get(item.id)
+    if known and known.get("details",{}).get("source")=="ai_proposal":known=None
     if not known:
-        from app.integrations.providers import poi_name
         requested_name=poi_name(item.location_name or item.name,inputs.city)
         selected=[p for p in specified.values() if requested_name in {poi_name(n,inputs.city) for n in [p["name"],*p.get("aliases",[])]}]
         if len(selected)==1:
             known=selected[0]
             emit("place.selected_identity",name=item.name,place_id=known["id"],basis="unique_current_trip_name_alias")
     if known:
-        from app.agents.autonomous import normalized
-        expected = {normalized(n) for n in [known["name"], *known.get("aliases", [])]}
+        expected = {poi_name(n,inputs.city) for n in [known["name"], *known.get("aliases", [])]}
         requested = item.location_name or item.name
         stem = re.split(r"[（(]", requested)[0]
-        if normalized(requested) not in expected:
-            if normalized(stem) not in expected:
+        if poi_name(requested,inputs.city) not in expected:
+            parts=[poi_name(n,inputs.city) for n in re.split(r"[·•]",requested)]
+            explicit_main=not item.location_name and len(parts)==2 and bool(set(parts)&expected)
+            if explicit_main:standard=known["name"]
+            if not explicit_main and poi_name(stem,inputs.city) not in expected:
                 raise ProviderError("指定地点ID与名称身份冲突：" + requested)
             emit("place.identity_annotation", place_id=item.id, supplied_name=requested,
                  canonical_name=known["name"], basis="parenthetical_experience_not_separate_verified_poi")
@@ -454,7 +460,7 @@ async def resolve_proposed_place(amap, inputs, item, specified):
         with SessionLocal() as db:
             # Exact requested identity only, never a whole-city candidate read.
             rows = db.scalars(select(Place).where(Place.city == inputs.city,
-                or_(Place.name == item.name, Place.aliases.contains([item.name]))).limit(8))
+                or_(Place.name.in_(names),*(Place.aliases.contains([n]) for n in names))).limit(8))
             matches = [place_data(p) for p in rows]
             emit("place.database_identity", name=item.name, district=item.district, matches=matches)
             area=[p for p in matches if item.district and item.district in str(p.get("details",{}).get("district", ""))]
@@ -473,17 +479,17 @@ async def resolve_proposed_place(amap, inputs, item, specified):
     meal_cache = item.activity_type == "meal" and details.get("quality_status") == "supporting"
     point = details.get("coordinates")
     valid_point = isinstance(point, (list,tuple)) and len(point) == 2 and all(type(x) in (int,float) for x in point) and -180 <= point[0] <= 180 and -90 <= point[1] <= 90
-    if known and known.get("map_poi") and fresh and details.get("source") == "amap" and valid_point and (details.get("public_candidate") or meal_cache):
+    if known and known.get("map_poi") and fresh and details.get("source") == "amap" and valid_point and identity_eligible({**details,"name":known["name"]},True) and (item.activity_type=="meal" or tourism_status(known,details)!="supporting"):
         emit("place.cache_hit", name=item.name, place_id=known["id"], checked_at=checked)
         discrepancy = item.district and item.district not in str(details.get("district", ""))+str(details.get("address", ""))
-        return known, {**details,"poi_id":known["map_poi"],"name":known["name"],"source":"amap","freshness":"database_cache",
+        return {**known,**({"_task_tourism":True} if tourism_status(known,details)=="unreviewed" else {})}, {**details,"poi_id":known["map_poi"],"name":known["name"],"source":"amap","freshness":"database_cache",
             **({"district_discrepancy":dict(suggested=item.district,actual=details.get("district"))} if discrepancy else {})}
     emit("place.cache_miss", name=item.name, reason="missing_expired_ambiguous_or_identity_mismatch")
     hit = None
     for attempt in range(2):
         try:
-            hit = await amap.verify_proposal(inputs.city, known["name"] if known else item.name, item.district,
-                (known or {}).get("aliases", []), (known or {}).get("map_poi"), district_strict=False)
+            hit = await amap.verify_proposal(inputs.city, known["name"] if known else standard, item.district,
+                (known or {}).get("aliases", []), (known or {}).get("map_poi"), district_strict=False, allow_contextual=True)
             break
         except ProviderError as error:
             emit("place.verify_retry", name=item.name, attempt=attempt+1, reason=str(error))
@@ -492,12 +498,12 @@ async def resolve_proposed_place(amap, inputs, item, specified):
     if not hit:
         raise ProviderError("景点未匹配：" + item.name)
     status = tourism_status(hit, hit)
-    if unsuitable(hit) or status != "eligible" and not (item.activity_type == "meal" and status == "supporting"):
+    if not identity_eligible(hit,True) or status=="supporting" and item.activity_type!="meal":
         raise ProviderError("POI类型不适合独立旅游活动：" + hit["name"])
     with SessionLocal() as db:
         record = store_hit(db, inputs.city, hit)
     emit("database.place_cache_saved", place_id=record["id"], poi_id=hit["poi_id"], quality=status, operation="upsert")
-    return record, hit
+    return {**record,**({"_task_tourism":True} if status=="unreviewed" else {})}, hit
 
 
 def confirmed_snapshot(db,trip,data,*,lock=False):
@@ -577,15 +583,16 @@ async def execute_guide(app, owner, trip_id, job_id, data, inputs, days, report,
 async def queue_job(request, db, owner, trip_id, data, guide_only, *, automatic=False):
     trip = trip_or_404(db, owner, trip_id, lock=True)
     draft=confirmed_snapshot(db,trip,data) if guide_only else versioned(db,trip,data.input_revision,data.revision)
-    if not guide_only and data.scope and (not draft or draft.input_revision != trip.input_revision
-                                        or not set(data.scope).issubset(get_input(db, trip).dates)):
-        raise HTTPException(422, "局部重排需要有效日期及同修订的草稿")
+    prior = None
     if not guide_only and data.preview_job_id:
         prior = db.get(Job,data.preview_job_id)
         if not prior or prior.trip_id!=trip_id or prior.status!="preview" or prior.revision!=data.revision or prior.input_revision!=data.input_revision:
             raise HTTPException(409,"请使用当前旅行的最新预览")
+    if not guide_only and data.scope and (not (draft or prior) or draft and draft.input_revision!=trip.input_revision
+                                        or not set(data.scope).issubset(get_input(db, trip).dates)):
+        raise HTTPException(422,"局部重排需要有效日期及当前草稿或预览")
     if not guide_only and data.draft_days is not None:
-        saved = load_days(draft) if draft else []
+        saved = load_days(draft) if draft else [Day.model_validate(d) for d in prior.result["preview"]["days"]] if prior else []
         if not data.scope or [d.date for d in data.draft_days] != get_input(db,trip).dates:
             raise HTTPException(422,"当天重排需要完整的当前草稿和指定日期")
         original = {d.date:d for d in saved}

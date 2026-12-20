@@ -1,5 +1,5 @@
 """Legacy full planner retained for compatibility tests; HTTP generation uses autonomous.py.
-Only geography/route/accommodation helpers are used by current request paths.
+Current request paths reuse geography/route helpers; full planning and accommodation code is legacy.
 """
 from app.services.generation_trace import emit, traced
 import asyncio
@@ -48,39 +48,13 @@ async def route_evidence(amap, trip, days, locations, previous_routes=None, *, r
         if locations[previous.id].get("poi_id") and locations[previous.id].get("poi_id") == locations[activity.id].get("poi_id"):
             return key, dict(minutes=0,distance=0,lines=[],source="same_poi",verified=True,mode=trip.mode,route_request=request)
 
-        cached=(previous_routes or {}).get(key)
-        cached_request=(cached or {}).get("route_request") or (cached or {}).get("request") or {}
-        if reuse and cached and cached.get("source")=="amap" and cached.get("verified") is not False and all(cached_request.get(k)==request[k] for k in ("mode","departure","origin","destination")):
-            emit("route.edit_cache_hit",key=key,request=request)
-            return key,{**cached,"freshness":"cache"}
-
-        async def fetch(mode):
-            try:
-                return await amap.route(trip.city, mode, day, previous.end, origin, destination)
-            except ProviderError as error:
-                emit("route.fetch_failed", mode=mode, message=str(error))
-                return None
-
-        route = await fetch(trip.mode)
-        if not route:
-            emit("route.retry", request=request, attempt=2)
-            await asyncio.sleep(0.25)
-            route = await fetch(trip.mode)
-        if route and trip.mode == "transit" and route["minutes"] >= 40 and distance_km(origin, destination) <= 2:
-            alternative = await fetch("walking")
-            if alternative and alternative["minutes"] < route["minutes"]:
-                return key, {**alternative, "mode": "walking", "route_request": request}
-        if route:
-            return key, {**route, "mode": trip.mode, "route_request": request}
-
-        cached = (previous_routes or {}).get(key)
-        if cached and cached.get("route_request") == request and cached.get("source") == "amap":
-            return key, {**cached, "freshness": "cache"}
-        if trip.mode == "transit":
-            alternative = await fetch("walking")
-            if alternative:
-                return key, {**alternative, "mode": "walking", "route_request": request}
-        return key, None
+        from app.services.transport import select_route
+        try:
+            value=await select_route(amap,trip,day,previous.end,origin,destination,(previous_routes or {}).get(key),refresh=not reuse)
+            return key,value
+        except ProviderError as error:
+            emit("route.fetch_failed",key=key,message=str(error))
+            return key,None
 
     visits_by_day = [(day.date, [item for item in day.activities if item.kind == "visit"]) for day in canonical(days)]
     pairs = [(day, previous, item) for day, visits in visits_by_day

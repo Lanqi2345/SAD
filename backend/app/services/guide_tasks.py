@@ -2,7 +2,7 @@
 import asyncio
 from copy import deepcopy
 from app.services.constraints import digest
-from app.agents.guide import generate_guide
+from app.agents.guide import generate_guide,guide_day_conflicts
 from app.integrations.providers import ProviderError,TaskBudgetError
 from app.services.generation_trace import emit
 from pydantic import ValidationError
@@ -16,7 +16,7 @@ def retained_guide(previous,days):
     actual={str(d.date):d for d in days};kept=[]
     for entry in previous.get('days',[]):
         when=entry['date']
-        if when in actual and when not in previous.get('stale_dates',[]) and (saved.get(when)==fingerprints[when] or not saved and previous.get('itinerary_digest')==digest([d.model_dump(mode='json') for d in days])):kept.append(entry)
+        if when in actual and not guide_day_conflicts(entry,actual[when]) and when not in previous.get('stale_dates',[]) and (saved.get(when)==fingerprints[when] or not saved and previous.get('itinerary_digest')==digest([d.model_dump(mode='json') for d in days])):kept.append(entry)
     return dict(days=kept,sources=previous.get('sources',[]),day_digests={d['date']:fingerprints[d['date']] for d in kept},
                 stale_dates=[k for k in fingerprints if k not in {d['date'] for d in kept}],itinerary_digest=digest([d.model_dump(mode='json') for d in days]))
 
@@ -50,10 +50,6 @@ async def generate_days(ai,days,report,places,load_sources,checkpoint,progress,p
             for attempt in range(2):
                 try:
                     part=await generate_guide(ai,[day],local_report,sources,places={a.id:places.get(a.id,{}).get('name',a.id) for a in day.activities if a.kind=='visit'},preferences=preferences)
-                    if any(i['code'] in {'opening_unknown','booking','place_verification','campus_access'} for i in local_report['issues']) and not any(s.get('verified') for s in sources):
-                        for entry in part['days']:
-                            notice='开放、票价、预约及访客限制仍需以官方最新公告核实。'
-                            entry['notes']=list(dict.fromkeys([notice,*entry['notes']]))[:8]
                     if not await checkpoint(part):
                         obsolete.set();failed[when]='已确认版本已变化';emit('guide.stale_result_rejected',date=when);return
                     # No awaits during merge: independent day completions cannot overwrite each other.
