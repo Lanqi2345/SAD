@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1450" viewBox="0 150 2400 1450" role="img"><title>TripWise 技术架构 · 技术组件与调用</title><style>text{font-family:Microsoft YaHei,sans-serif}</style><defs><marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#647d8a" /></marker></defs>
+<rect x="0" y="0" width="2400" height="1600" rx="14" fill="white" />
+<rect x="70" y="300" width="480" height="740" rx="14" fill="#f5faf8" stroke="#147d70" stroke-width="2" stroke-dasharray="9 7" />
+<text x="92" y="337" font-size="26" fill="#147d70" text-anchor="start" font-weight="700">用户设备 · 浏览器</text>
+<rect x="120" y="400" width="380" height="140" rx="14" fill="#b77727" />
+<text x="310.0" y="449.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">Vue 3 前端</text>
+<text x="310.0" y="483.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">React → Vue 3</text>
+<text x="310.0" y="513.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">TypeScript / Ant Design Vue / Vite</text>
+<rect x="120" y="740" width="380" height="110" rx="14" fill="#147d70" />
+<text x="310.0" y="789.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">高德地图组件</text>
+<text x="310.0" y="823.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">地图 / 标记 / 路线</text>
+<path d="M310 540 V740" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<rect x="710" y="300" width="1000" height="1050" rx="14" fill="#f5faf8" stroke="#147d70" stroke-width="2" stroke-dasharray="9 7" />
+<text x="732" y="337" font-size="26" fill="#147d70" text-anchor="start" font-weight="700">应用服务</text>
+<rect x="770" y="390" width="880" height="110" rx="14" fill="#147d70" />
+<text x="1210.0" y="439.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">Nginx</text>
+<text x="1210.0" y="473.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">静态资源 / API 与地图服务转发</text>
+<rect x="770" y="600" width="880" height="560" rx="14" fill="#f5faf8" stroke="#147d70" stroke-width="2" stroke-dasharray="9 7" />
+<text x="792" y="637" font-size="26" fill="#147d70" text-anchor="start" font-weight="700">FastAPI / Uvicorn · 同一进程</text>
+<rect x="810" y="690" width="300" height="100" rx="14" fill="#147d70" />
+<text x="960.0" y="734.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">业务 API</text>
+<text x="960.0" y="768.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">需求 / 编辑 / 确认</text>
+<rect x="1290" y="690" width="320" height="100" rx="14" fill="#147d70" />
+<text x="1450.0" y="734.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">asyncio 后台任务</text>
+<text x="1450.0" y="768.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">任务并发 2 / Job 状态</text>
+<path d="M1110 740 H1290" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<text x="1200" y="710" font-size="18" fill="#38789f" text-anchor="middle" font-weight="500">创建任务</text>
+<rect x="810" y="910" width="300" height="100" rx="14" fill="#147d70" />
+<text x="960.0" y="954.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">结构与约束校验</text>
+<text x="960.0" y="988.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">Pydantic / 业务规则</text>
+<rect x="1290" y="910" width="320" height="100" rx="14" fill="#147d70" />
+<text x="1450.0" y="954.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">供应商适配器</text>
+<text x="1450.0" y="988.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">httpx / 预算 / 超时</text>
+<path d="M960 790 V910" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<path d="M1450 790 V910" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<path d="M1290 960 H1110" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<rect x="810" y="1080" width="800" height="55" rx="14" fill="#147d70" />
+<text x="1210.0" y="1116.5" font-size="24" fill="white" text-anchor="middle" font-weight="700">数据访问与事务 · SQLAlchemy</text>
+<path d="M960 1010 V1080" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<path d="M1450 1010 V1080" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<rect x="770" y="1220" width="880" height="95" rx="14" fill="#147d70" />
+<text x="1210.0" y="1261.5" font-size="24" fill="white" text-anchor="middle" font-weight="700">PostgreSQL 16 / JSONB</text>
+<text x="1210.0" y="1295.5" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">业务 / 快照 / Job / 地点 / 知识</text>
+<path d="M1210 1135 V1220" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<path d="M500 470 H770" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<text x="665" y="410" font-size="19" fill="#294c60" text-anchor="middle" font-weight="500">HTTP(S)</text>
+<path d="M800 500 V550 H740 V740 H810" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<text x="1120" y="570" font-size="19" fill="#294c60" text-anchor="middle" font-weight="500">业务 / 地图代理 / 轮询</text>
+<rect x="1900" y="300" width="430" height="1050" rx="14" fill="#f4f6f8" stroke="#6c7c89" stroke-width="2" stroke-dasharray="9 7" />
+<text x="1922" y="337" font-size="26" fill="#6c7c89" text-anchor="start" font-weight="700">外部服务</text>
+<rect x="1950" y="420" width="330" height="110" rx="14" fill="#6c7c89" />
+<text x="2115.0" y="469.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">高德地图</text>
+<text x="2115.0" y="503.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">JS SDK / POI / 路线</text>
+<rect x="1950" y="770" width="330" height="110" rx="14" fill="#6c7c89" />
+<text x="2115.0" y="819.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">百炼大模型</text>
+<text x="2115.0" y="853.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">规划 / 修复 / 攻略</text>
+<rect x="1950" y="1120" width="330" height="110" rx="14" fill="#6c7c89" />
+<text x="2115.0" y="1169.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">Tavily</text>
+<text x="2115.0" y="1203.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">按需网页资料</text>
+<path d="M500 795 H620 V220 H2115 V420" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<text x="1340" y="200" font-size="20" fill="#294c60" text-anchor="middle" font-weight="500">浏览器直接加载 JS SDK</text>
+<path d="M1610 930 H1770 V475 H1950" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<path d="M1610 960 H1810 V825 H1950" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<path d="M1610 990 H1770 V1175 H1950" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<rect x="770" y="1390" width="880" height="100" rx="14" fill="#f0f6fa" stroke="#38789f" stroke-width="2" stroke-dasharray="9 7" />
+<text x="792" y="1427" font-size="26" fill="#38789f" text-anchor="start" font-weight="700">执行细化</text>
+<text x="792" y="1468" font-size="20" fill="#38789f" text-anchor="start" font-weight="500">攻略日并发 2</text>
+<rect x="80" y="1513" width="24" height="24" rx="14" fill="#147d70" />
+<text x="120" y="1535" font-size="21" fill="#294c60" text-anchor="start" font-weight="500">沿用设计</text>
+<rect x="390" y="1513" width="24" height="24" rx="14" fill="#b77727" />
+<text x="430" y="1535" font-size="21" fill="#294c60" text-anchor="start" font-weight="500">方案调整</text>
+<rect x="700" y="1513" width="24" height="24" rx="14" fill="#38789f" />
+<text x="740" y="1535" font-size="21" fill="#294c60" text-anchor="start" font-weight="500">实现细化</text>
+<rect x="1010" y="1513" width="24" height="24" rx="14" fill="#6c7c89" />
+<text x="1050" y="1535" font-size="21" fill="#294c60" text-anchor="start" font-weight="500">外部服务</text>
+<text x="665" y="440" font-size="19" fill="#294c60" text-anchor="middle">JSON</text><text x="1060" y="1468" font-size="20" fill="#147d70" font-weight="500">Alembic 迁移 · Job 持久化</text></svg>

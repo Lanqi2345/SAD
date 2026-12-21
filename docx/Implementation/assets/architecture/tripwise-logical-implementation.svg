@@ -1,0 +1,119 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="1800" viewBox="0 0 3200 1800" role="img"><title>TripWise 逻辑架构 · 组件协作</title><style>text{font-family:Microsoft YaHei,sans-serif}</style><defs><marker id="arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#647d8a" /></marker></defs>
+<rect rx="14" fill="white" x="0" y="0" width="3200" height="1800" /><rect x="100" y="35" width="2540" height="100" rx="14" fill="#147d70" />
+<text x="1370" y="79" font-size="24" fill="white" text-anchor="middle" font-weight="700">Web 交互入口</text>
+<text x="1370" y="113" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">需求 / 景点选择 / 编辑锁定 / 行程确认 / 主动请求攻略</text>
+<rect x="60" y="180" width="2640" height="1510" rx="14" fill="#f5faf8" stroke="#147d70" stroke-width="2" stroke-dasharray="9 7" />
+<text x="82" y="217" font-size="26" fill="#147d70" text-anchor="start" font-weight="700">FastAPI 后端应用</text>
+<rect x="100" y="250" width="1240" height="410" rx="14" fill="#fff8ee" stroke="#b77727" stroke-width="2" stroke-dasharray="9 7" />
+<text x="122" y="287" font-size="26" fill="#b77727" text-anchor="start" font-weight="700">推荐服务 · 候选预筛选 → 检索优先、按需补充</text>
+<rect x="130" y="340" width="330" height="90" rx="14" fill="#147d70" />
+<text x="295.0" y="379.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">旅行需求</text>
+<text x="295.0" y="413.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">兴趣 / 排除条件</text>
+<rect x="520" y="340" width="330" height="90" rx="14" fill="#b77727" />
+<text x="685.0" y="379.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">基础检索</text>
+<text x="685.0" y="413.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">数据库 / 高德</text>
+<rect x="910" y="340" width="400" height="90" rx="14" fill="#38789f" />
+<text x="1110.0" y="379.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">覆盖检查</text>
+<text x="1110.0" y="413.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">按兴趣检查候选</text>
+<rect x="520" y="480" width="400" height="90" rx="14" fill="#b77727" />
+<text x="720.0" y="519.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">网页检索与规则提取</text>
+<text x="720.0" y="553.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">Tavily 按需补充</text>
+<rect x="980" y="480" width="330" height="90" rx="14" fill="#147d70" />
+<text x="1145.0" y="519.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">推荐列表</text>
+<text x="1145.0" y="553.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">身份核实 / 去重</text>
+<rect x="520" y="590" width="400" height="50" rx="14" fill="#38789f" />
+<text x="720.0" y="624.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">可选 AI 名称提取</text>
+<path d="M460 385 H520" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" /><path d="M850 385 H910" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" /><path d="M1010 430 V455 H720 V480" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" /><path d="M1110 430 V480" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" /><path d="M920 525 H980" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" /><path d="M720 570 V590" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" /><path d="M920 615 H950 V550 H980" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="8 6" /><text x="850" y="448" font-size="17" fill="#b77727" text-anchor="middle" font-weight="500">不足</text>
+<text x="1180" y="459" font-size="18" fill="#294c60" text-anchor="start" font-weight="500">覆盖充足</text>
+<rect x="1400" y="250" width="1240" height="410" rx="14" fill="#fff8ee" stroke="#b77727" stroke-width="2" stroke-dasharray="9 7" />
+<text x="1422" y="287" font-size="26" fill="#b77727" text-anchor="start" font-weight="700">攻略服务 · 自动生成 → 用户确认后按需生成</text>
+<rect x="1430" y="340" width="500" height="100" rx="14" fill="#147d70" />
+<text x="1680.0" y="384.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">已确认行程</text>
+<text x="1680.0" y="418.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">核对版本与行程内容</text>
+<rect x="2070" y="340" width="540" height="100" rx="14" fill="#38789f" />
+<text x="2340.0" y="384.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">获取景点资料</text>
+<text x="2340.0" y="418.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">数据库资料 / 按需联网</text>
+<rect x="2070" y="510" width="540" height="100" rx="14" fill="#b77727" />
+<text x="2340.0" y="554.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">AI 按天生成</text>
+<text x="2340.0" y="588.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">同时生成 2 天</text>
+<rect x="1430" y="510" width="500" height="100" rx="14" fill="#38789f" />
+<text x="1680.0" y="554.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">保存并复用攻略</text>
+<text x="1680.0" y="588.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">按天保存 / 仅更新变更日期</text>
+<path d="M1930 390 H2070" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" /><path d="M2340 440 V510" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" /><path d="M2070 560 H1930" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" /><rect x="100.00" y="720.00" width="2540.00" height="640.00" rx="14" fill="#fff8ee" stroke="#b77727" stroke-width="2" stroke-dasharray="9 7" />
+<text x="128.95" y="753.35" font-size="26" fill="#b77727" text-anchor="start" font-weight="700">规划服务 · 候选白名单 → AI 自主提案后验证</text>
+<rect x="152.64" y="792.11" width="315.85" height="90.14" rx="14" fill="#147d70" />
+<text x="310.57" y="831.77" font-size="24" fill="white" text-anchor="middle" font-weight="700">任务编排</text>
+<text x="310.57" y="862.42" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">后台任务 / 共享预算</text>
+<rect x="547.46" y="792.11" width="342.18" height="90.14" rx="14" fill="#b77727" />
+<text x="718.55" y="831.77" font-size="24" fill="white" text-anchor="middle" font-weight="700">AI 初步规划</text>
+<text x="718.55" y="862.42" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">需求 / 指定与已有行程</text>
+<rect x="968.60" y="792.11" width="460.62" height="90.14" rx="14" fill="#38789f" />
+<text x="1198.91" y="831.77" font-size="24" fill="white" text-anchor="middle" font-weight="700">地点与路线核实</text>
+<text x="1198.91" y="862.42" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">身份 / 坐标 / 相邻交通</text>
+<rect x="1508.19" y="792.11" width="329.02" height="90.14" rx="14" fill="#38789f" />
+<text x="1672.69" y="831.77" font-size="24" fill="white" text-anchor="middle" font-weight="700">逐日排程</text>
+<text x="1672.69" y="862.42" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">用餐 / 固定 / 锁定</text>
+<rect x="1916.17" y="792.11" width="368.50" height="90.14" rx="14" fill="#147d70" />
+<text x="2100.41" y="831.77" font-size="24" fill="white" text-anchor="middle" font-weight="700">统一约束校验</text>
+<text x="2100.41" y="862.42" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">时间 / 重复 / 用户要求</text>
+<path d="M468.50 837.18 H547.46" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<path d="M889.64 837.18 H968.60" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<path d="M1429.22 837.18 H1508.19" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<path d="M1837.20 837.18 H1916.17" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<rect x="1981.97" y="936.34" width="592.23" height="81.13" rx="14" fill="#147d70" />
+<text x="2278.08" y="971.49" font-size="24" fill="white" text-anchor="middle" font-weight="700">AI 定向修复</text>
+<text x="2278.08" y="1002.14" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">异常日期 / 最多两轮</text>
+<path d="M2100.41 882.25 V936.34" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<path d="M1981.97 1008.45 H1198.91 V882.25" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" stroke-dasharray="8 6" />
+<rect x="126.32" y="1026.48" width="1829.33" height="153.24" rx="14" fill="#f0f6fa" stroke="#38789f" stroke-width="2" stroke-dasharray="9 7" /><rect x="152.64" y="1071.55" width="539.59" height="90.14" rx="14" fill="#38789f" />
+<text x="422.44" y="1111.21" font-size="24" fill="white" text-anchor="middle" font-weight="700">身份与缓存</text>
+<text x="422.44" y="1141.86" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">指定 ID / 名称别名 / POI ID</text>
+<rect x="771.19" y="1071.55" width="486.94" height="90.14" rx="14" fill="#38789f" />
+<text x="1014.66" y="1111.21" font-size="24" fill="white" text-anchor="middle" font-weight="700">高德核实</text>
+<text x="1014.66" y="1141.86" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">明确地点 / 建筑参考位置</text>
+<rect x="1337.10" y="1071.55" width="592.23" height="90.14" rx="14" fill="#38789f" />
+<text x="1633.21" y="1111.21" font-size="24" fill="white" text-anchor="middle" font-weight="700">可靠匹配入库</text>
+<text x="1633.21" y="1141.86" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">参考位置保留未核实标记</text>
+<path d="M692.23 1116.62 H771.19" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<path d="M1258.13 1116.62 H1337.10" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<rect x="2021.45" y="1071.55" width="552.75" height="90.14" rx="14" fill="#b77727" />
+<text x="2297.82" y="1111.21" font-size="24" fill="white" text-anchor="middle" font-weight="700">有限删减非必去活动</text>
+<text x="2297.82" y="1141.86" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">修复仍不可行时尝试</text>
+<path d="M2278.08 1017.46 V1071.55" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<rect x="1508.19" y="900.28" width="329.02" height="54.08" rx="14" fill="#38789f" />
+<text x="1672.69" y="935.44" font-size="22" fill="white" text-anchor="middle" font-weight="700">已审核开放资料</text>
+<rect x="152.64" y="1206.76" width="2421.55" height="63.10" rx="14" fill="#147d70" />
+<text x="1363.42" y="1232.90" font-size="24" fill="white" text-anchor="middle" font-weight="700">最终检查与方案管理</text>
+<text x="1363.42" y="1263.55" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">草稿 / 正式方案</text>
+<path d="M2297.82 1161.69 V1206.76" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<rect x="152.64" y="1296.90" width="736.99" height="45.07" rx="14" fill="#147d70" />
+<text x="521.14" y="1327.55" font-size="24" fill="white" text-anchor="middle" font-weight="700">满足条件：保存草稿</text>
+<rect x="994.92" y="1296.90" width="736.99" height="45.07" rx="14" fill="#b77727" />
+<text x="1363.42" y="1327.55" font-size="24" fill="white" text-anchor="middle" font-weight="700">待核实或局部重排：预览</text>
+<rect x="1837.20" y="1296.90" width="736.99" height="45.07" rx="14" fill="#147d70" />
+<text x="2205.70" y="1327.55" font-size="24" fill="white" text-anchor="middle" font-weight="700">硬冲突：失败保留原方案</text>
+<path d="M521.14 1269.86 V1296.90" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<path d="M1363.42 1269.86 V1296.90" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<path d="M2205.70 1269.86 V1296.90" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" />
+<path d="M2284.66 837.18 H2600.52 V1238.31 H2574.20" fill="none" stroke="#647d8a" stroke-width="2.6" marker-end="url(#arrow)" /><text x="2442.59" y="814.65" font-size="18" fill="#294c60" text-anchor="middle">无硬冲突</text><text x="2232.02" y="918.31" font-size="18" fill="#b77727" text-anchor="middle">存在修复目标</text><text x="159.22" y="1057.13" font-size="23" fill="#38789f" font-weight="700">地点核实子流程</text><path d="M1021.24 882.25 V1026.48" fill="none" stroke="#38789f" stroke-width="2.4" stroke-dasharray="6 6" marker-end="url(#arrow)" /><text x="955.44" y="990.42" font-size="18" fill="#38789f" text-anchor="middle">展开</text><text x="1560.83" y="1042.70" font-size="18" fill="#38789f" text-anchor="middle" font-weight="500">重新核实与排程</text>
+<path d="M1672.69 900.28 V882.25" fill="none" stroke="#647d8a" stroke-width="2.5" marker-end="url(#arrow)" /><path d="M1837.20 927.32 H1889.84 V873.24 H1916.17" fill="none" stroke="#647d8a" stroke-width="2.5" marker-end="url(#arrow)" /><path d="M1429.22 864.23 H1468.70 V976.90 H1981.97" fill="none" stroke="#647d8a" stroke-width="2.5" marker-end="url(#arrow)" /><text x="1672.69" y="999.44" text-anchor="middle" font-size="18" fill="#38789f">首次普通地点未核实</text><rect x="100.00" y="1410.00" width="2540.00" height="240.00" rx="14" fill="#f5faf8" stroke="#147d70" stroke-width="2" stroke-dasharray="9 7" /><text x="128.95" y="1444.15" font-size="26" fill="#147d70" font-weight="700">公共支撑功能</text><text x="2574.20" y="1444.15" text-anchor="end" font-size="19" fill="#147d70">推荐、规划与攻略共用</text><rect x="152.64" y="1474.62" width="526.42" height="69.23" rx="12" fill="#147d70" /><text x="415.85" y="1502.31" text-anchor="middle" font-size="24" font-weight="700" fill="white">登录与权限</text><text x="415.85" y="1530.00" text-anchor="middle" font-size="19" fill="#f5fafb">登录验证 / 数据归属</text><rect x="758.03" y="1474.62" width="526.42" height="69.23" rx="12" fill="#147d70" /><text x="1021.24" y="1502.31" text-anchor="middle" font-size="24" font-weight="700" fill="white">后台管理</text><text x="1021.24" y="1530.00" text-anchor="middle" font-size="19" fill="#f5fafb">资料 / 账号 / 用户反馈</text><rect x="1363.42" y="1474.62" width="526.42" height="69.23" rx="12" fill="#147d70" /><text x="1626.63" y="1502.31" text-anchor="middle" font-size="24" font-weight="700" fill="white">操作记录</text><text x="1626.63" y="1530.00" text-anchor="middle" font-size="19" fill="#f5fafb">关键操作留痕</text><rect x="152.64" y="1557.69" width="526.42" height="69.23" rx="12" fill="#147d70" /><text x="415.85" y="1585.38" text-anchor="middle" font-size="24" font-weight="700" fill="white">数据存取</text><text x="415.85" y="1613.08" text-anchor="middle" font-size="19" fill="#f5fafb">统一数据库读写</text><rect x="758.03" y="1557.69" width="526.42" height="69.23" rx="12" fill="#147d70" /><text x="1021.24" y="1585.38" text-anchor="middle" font-size="24" font-weight="700" fill="white">行程版本</text><text x="1021.24" y="1613.08" text-anchor="middle" font-size="19" fill="#f5fafb">草稿 / 已确认行程</text><rect x="1363.42" y="1557.69" width="526.42" height="69.23" rx="12" fill="#147d70" /><text x="1626.63" y="1585.38" text-anchor="middle" font-size="24" font-weight="700" fill="white">任务状态</text><text x="1626.63" y="1613.08" text-anchor="middle" font-size="19" fill="#f5fafb">排队 / 执行 / 结果</text><rect x="1968.81" y="1474.62" width="605.39" height="152.31" rx="12" fill="#147d70" /><text x="2271.50" y="1520.77" text-anchor="middle" font-size="25" fill="white" font-weight="700">外部服务调用</text><text x="2271.50" y="1557.69" text-anchor="middle" font-size="20" fill="white" font-weight="500">高德 / 百炼 / Tavily</text><text x="2271.50" y="1594.62" text-anchor="middle" font-size="19" fill="white" font-weight="500">统一接口 / 超时处理</text><rect x="2780" y="180" width="360" height="1470" rx="14" fill="#f4f6f8" stroke="#6c7c89" stroke-width="2" stroke-dasharray="9 7" />
+<text x="2802" y="217" font-size="26" fill="#6c7c89" text-anchor="start" font-weight="700">外部系统</text>
+<rect x="2810" y="410" width="300" height="110" rx="14" fill="#6c7c89" />
+<text x="2960.0" y="459.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">高德地图</text>
+<text x="2960.0" y="493.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">地点 / 路线</text>
+<rect x="2810" y="880" width="300" height="110" rx="14" fill="#6c7c89" />
+<text x="2960.0" y="929.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">百炼大模型</text>
+<text x="2960.0" y="963.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">规划 / 修复 / 攻略</text>
+<rect x="2810" y="1340" width="300" height="110" rx="14" fill="#6c7c89" />
+<text x="2960.0" y="1389.0" font-size="24" fill="white" text-anchor="middle" font-weight="700">Tavily</text>
+<text x="2960.0" y="1423.0" font-size="19" fill="#f5fafb" text-anchor="middle" font-weight="500">候选 / 事实资料</text>
+<path d="M2574.20 1550.31 H2720 V465 H2810" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" /><path d="M2574.20 1550.31 H2745 V935 H2810" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" /><path d="M2574.20 1550.31 H2770 V1395 H2810" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" /><path d="M100 85 H30 V837.18 H152.64" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" /><path d="M30 385 H130" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" /><path d="M1370 135 V390 H1430" fill="none" stroke="#647d8a" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#arrow)" /><rect x="600" y="1732" width="24" height="24" rx="14" fill="#147d70" />
+<text x="640" y="1754" font-size="21" fill="#294c60" text-anchor="start" font-weight="500">沿用设计</text>
+<rect x="1100" y="1732" width="24" height="24" rx="14" fill="#b77727" />
+<text x="1140" y="1754" font-size="21" fill="#294c60" text-anchor="start" font-weight="500">方案调整</text>
+<rect x="1600" y="1732" width="24" height="24" rx="14" fill="#38789f" />
+<text x="1640" y="1754" font-size="21" fill="#294c60" text-anchor="start" font-weight="500">实现细化</text>
+<rect x="2100" y="1732" width="24" height="24" rx="14" fill="#6c7c89" />
+<text x="2140" y="1754" font-size="21" fill="#294c60" text-anchor="start" font-weight="500">外部服务</text>
+</svg>
