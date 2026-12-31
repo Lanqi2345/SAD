@@ -1,7 +1,7 @@
 # TripWise 三项 PoC
 
-从项目根目录 `D:/Project/SAD` 执行。脚本复用现有后端，不修改业务代码或业务数据库。
-当前协议版本为3，已适配2026-12-20更新后的原型及真实预实验发现的校园验证偏差；见 [兼容性记录](COMPATIBILITY-20261220.md) 与 [预实验检查](PREEXPERIMENT-REVIEW.md)。
+从项目根目录执行，路径按本机位置调整。正式结果和报告编号映射见 [结果索引](RESULTS.md)，下文 A/B/C/D 使用脚本编号。脚本复用现有后端，不修改业务代码或业务数据库。
+当前协议版本为3，已统一校园地点验证、排除条件和交通评价口径。后续修复配置变化仍需按源码哈希区分批次；正式数据与限制见 [结果索引](RESULTS.md)。
 PoC-01/02 默认是 **MOCK_SMOKE 离线验证**：地点、坐标、交通与 AI 响应含模拟数据，token 留空，不是效果或性能实验。
 只有显式加 `--live` 才调用真实百炼、高德、Tavily；读取现有 `.env`，不需要把密钥放进命令行。
 
@@ -113,7 +113,7 @@ blind_mapping.private.json 是揭盲映射，不交给评价者。每方案同�
 
 ## 4. PoC-03：任务执行
 
-复用原 `D:/Project/TripWise-PoC/poc03`，导入副本见 task_execution/PROVENANCE.md。
+复用原 `D:/Project/TripWise-PoC/poc03`，来源与隔离说明见 [PROVENANCE.md](task_execution/PROVENANCE.md)。
 本副本新建 Compose 项目 tripwise-poc03-sad，端口8201/8202/8204，与原工程810x和业务8080隔离。
 
 ```powershell
@@ -157,5 +157,5 @@ SQLite smoke 另见 tests/smoke.py，仅用于本地功能和 fencing 检查，�
 新目录的resume.json记录原批次和补跑样本；报告中说明账户欠费中断及补跑，不把欠费误记为规划策略失败。
 同一案例三次重复适合探索性比较，不能据此声称统计显著或普遍最优。
 报告顺序：研究问题 → 对比方案 → 环境/指标 → 实际结果 → 局限 → 保留/修改/后续演进决策。
-真实 API 尚未运行时，将 PoC-01/02 写作“实验准备完成、待实测”，不填预期胜者。
+本机已存在正式 LIVE 批次，见 [结果索引](RESULTS.md)。新环境若尚未真实运行，应写作“实验准备完成、待实测”，不把历史数字当作本机新测量结果，也不填预期胜者。
 原型或评价协议改变后应重新生成正式样本；旧结果保留作历史记录，按 manifest 的源码哈希和 protocol_revision 区分，不跨版本直接合并。

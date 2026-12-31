@@ -190,10 +190,10 @@ $env:PYTHONPATH = (Join-Path (Get-Location).Path 'backend')
 | 需求规格 | [中文](docx/SRS/TripWise_SRS.md) · [English](docx/SRS/TripWise_SRS_EN.md) |
 | 第二阶段设计基线及修订 | [中文](docx/Design/TripWise_Design.md) · [English](docx/Design/TripWise_Design_EN.md) |
 | 第三阶段实现与评估报告 | [中文](docx/Implementation/Report_CH.md) · [English](docx/Implementation/Report_EN.md) |
-| AI 自主规划重构 | [流程、模块与兼容边界](docx/Design/Current_Architecture.md) |
-| 文档版本与实验结果 | [文档索引](docx/README.md) · [PoC 结果索引](experiments/RESULTS.md) |
+| 当前实现与架构边界 | [第三阶段报告](docx/Implementation/Report_CH.md) |
+| 实验复现与结果来源 | [实验指南](experiments/README.md) · [结果索引](experiments/RESULTS.md) |
 | 运行与资料维护 | [RUN.md](RUN.md) · [初始资料说明](data/README.md) |
-| PoC | [实验指南](experiments/README.md) · [兼容性记录](experiments/COMPATIBILITY-20261220.md) |
+| PoC | [实验指南](experiments/README.md) · [结果索引](experiments/RESULTS.md) |
 
 ## 当前限制与后续方向
 
