@@ -20,7 +20,7 @@
 以下命令中的项目根目录，是包含 `compose.yaml` 的目录。本机当前路径为：
 
 ```powershell
-Set-Location -LiteralPath 'D:\大学\大三\SAD\TripWise\SAD'
+Set-Location -LiteralPath 'D:\Project\SAD'
 ```
 
 如果换了电脑或目录，请替换这个路径。本文统一使用已有的 `.venv-validation` 虚拟环境，通过其中的 `python.exe` 运行，不必激活虚拟环境。
@@ -133,7 +133,7 @@ Set-Location ..
 先打开 Docker Desktop，再执行：
 
 ```powershell
-Set-Location -LiteralPath 'D:\大学\大三\SAD\TripWise\SAD'
+Set-Location -LiteralPath 'D:\Project\SAD'
 docker compose -f compose.yaml -f compose.dev.yaml up -d --wait db
 ```
 
@@ -142,7 +142,7 @@ docker compose -f compose.yaml -f compose.dev.yaml up -d --wait db
 ### 终端二：启动后端
 
 ```powershell
-Set-Location -LiteralPath 'D:\大学\大三\SAD\TripWise\SAD'
+Set-Location -LiteralPath 'D:\Project\SAD'
 $env:TRIPWISE_DB_HOST = '127.0.0.1'
 .\.venv-validation\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
 ```
@@ -152,7 +152,7 @@ $env:TRIPWISE_DB_HOST = '127.0.0.1'
 ### 终端三：启动前端
 
 ```powershell
-Set-Location -LiteralPath 'D:\大学\大三\SAD\TripWise\SAD\frontend'
+Set-Location -LiteralPath 'D:\Project\SAD\frontend'
 npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
@@ -233,4 +233,4 @@ $env:PYTHONPATH = (Join-Path (Get-Location).Path 'backend')
 
 不要将业务数据库地址填入 `TRIPWISE_TEST_DATABASE_URL`。`test_api_postgres.py` 仅适合已经迁移完成的独立、可丢弃测试库；未配置时自动跳过。仅旧向量测试需要额外的可选RAG依赖和模型，普通开发不需要为此安装。
 
-截图中的绿色 `U` 是 Git 的“尚未跟踪”状态，不代表测试报错；是否纳入版本控制由提交时决定。
+当前架构、状态及确认规则见 [当前架构](docx/Design/Current_Architecture.md)；实验结果与版本边界见 [PoC 结果索引](experiments/RESULTS.md)。
