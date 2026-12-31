@@ -12,7 +12,7 @@ SQLite smoke 使用本副本启动的子进程，运行前检查端口空闲。
 导入时未复制原工程的性能及恢复结果。本副本后续独立运行的正式批次见 [结果索引](../RESULTS.md)，不能把来源工程的结果当作本副本测量。
 
 独立故障实验：`recovery.py` 会 kill 本副本的容器，然后恢复；只在本目录启动的独立实验服务上执行。
-若设置 `POC_PORT_BASE` 改变客户端端口，必须同步匹配 Compose 映射。
+性能脚本可通过 `POC_PORT_BASE` 改变客户端端口，但必须同步匹配 Compose 映射；故障脚本 `recovery.py` 只允许默认基数 8200，非默认值会被拒绝。
 禁止将 recovery 指向原服务或业务系统。它会重启共享实验 PostgreSQL，故障组不得并行运行。
 
 限制：B 的 pending 任务可在重启后重新入队，running 标记 interrupted；这比当前 TripWise 的统一中断策略更强。

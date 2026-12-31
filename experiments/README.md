@@ -7,7 +7,7 @@ PoC-01/02 默认是 **MOCK_SMOKE 离线验证**：地点、坐标、交通与 AI
 
 ## 1. 环境与入口
 
-当前已有 `.venv-validation`。没有环境时，按项目 RUN.md 安装 backend/requirements-dev.txt。
+以下命令使用项目根目录的 `.venv-validation`。没有环境时，按 [RUN.md](../RUN.md)创建 Python 3.12 虚拟环境，再安装 `backend/requirements-dev.txt`。PoC-01/02 默认使用目录快照和模拟接口，不需要启动业务数据库；只有 `experiments.snapshot` 导出实际资料时需要数据库连接，LIVE 模式需要相应外部密钥。
 
 ```powershell
 .\.venv-validation\Scripts\python.exe -m pytest experiments/test_experiments.py -q
@@ -138,7 +138,7 @@ Set-Location ../..
 正式故障实验可将 duration 改20，增加 `--faults api worker stack`，用不同输出目录重复三轮。
 测试恢复的只是在 API/Worker 故障下对模拟任务的处理；不证明外部付费 API 不重复调用。
 B 对 Pending 自动重排、Running 标记中断，比当前业务实现更强，应明确是同类架构基线。
-SQLite smoke 另见 tests/smoke.py，仅用于本地功能和 fencing 检查，不与 PostgreSQL 结果混用。
+SQLite smoke 另见 [tests/smoke.py](task_execution/tests/smoke.py)，仅用于本地功能和 fencing 检查，不与 PostgreSQL 结果混用。`--modes a b d` 是本说明实际启动的组；脚本不带该参数时默认包括 C，需要另行启动 Redis、api-c 和 worker-c。故障实验固定使用本副本的默认 820x 端口，不支持通过 `POC_PORT_BASE` 改为其他端口。
 
 资源占用不以完成后的单次截图作为峰值；如需比较，逐组采样 docker stats。
 停止本副本服务且保留数据卷：在 experiments/task_execution 目录执行 `docker compose stop`。

@@ -41,7 +41,7 @@ AI 提出初步行程
 - **本地向量 RAG 已退出主流程**：生成、推荐和攻略无需下载 Embedding 模型或建立向量索引。结构化资料及 SQL 查询继续使用，旧向量模块和表保留兼容用途。
 - **检索不等于核实**：地点匹配、网页摘录和 AI 介绍不能自动证明旅行当天开放或允许入场。必要事实不足时显示待核实状态；用户明确确认风险后可保存仍带待核实状态的正式方案，确认不等于平台完成事实认证，硬性冲突不能靠风险确认绕过。
 - **草稿与正式方案分离**：生成或重排不自动覆盖正式方案；当前不提供完整历史版本恢复。
-- **应用内异步执行**：任务状态保存至 PostgreSQL，前端查询进度。当前单 API 进程最多同时运行两个任务，运行及等待合计最多 12 个；启动时将遗留执行状态标为中断，不自动续跑。实验中的独立 Worker 不是业务系统默认架构。
+- **应用内异步执行**：任务状态保存至 PostgreSQL，前端查询进度。每个 API 进程最多同时运行两个任务，运行及等待合计最多 12 个；当前默认单进程部署。启动时将遗留的 `queued/planning/guide` 任务标为中断，不自动续跑。实验中的独立 Worker 不是业务系统默认架构。
 
 ## 技术栈
 
@@ -169,7 +169,7 @@ $env:PYTHONPATH = (Join-Path (Get-Location).Path 'backend')
 
 前端类型检查与构建在 `frontend/` 执行 `npm.cmd run build`。数据库接口测试需要独立、可丢弃的 `TRIPWISE_TEST_DATABASE_URL`，不使用业务数据库。测试分组及旧功能兼容说明见 [RUN.md](RUN.md)。Mock 测试与构建通过不能替代真实地图、模型和浏览器流程验收。
 
-开启 `TRIPWISE_DEBUG_TRACE=true` 并重启后端后，记录写入 `logs/generation/<时间_任务ID>/events.jsonl`。日志、备份和实验输出默认被 Git 忽略；分享前检查内容并脱敏。详见 [生成日志说明](docx/Design/行程生成调试日志.md)。
+开启 `TRIPWISE_DEBUG_TRACE=true` 并重启后端后，记录写入 `logs/generation/<UTC时间_任务ID>/events.jsonl`。日志、备份和实验输出默认被 Git 忽略；分享前检查内容并脱敏。查看方式见 [运行指南](RUN.md)第 8 节。
 
 ## PoC 实验
 
@@ -190,10 +190,8 @@ $env:PYTHONPATH = (Join-Path (Get-Location).Path 'backend')
 | 需求规格 | [中文](docx/SRS/TripWise_SRS.md) · [English](docx/SRS/TripWise_SRS_EN.md) |
 | 第二阶段设计基线及修订 | [中文](docx/Design/TripWise_Design.md) · [English](docx/Design/TripWise_Design_EN.md) |
 | 第三阶段实现与评估报告 | [中文](docx/Implementation/Report_CH.md) · [English](docx/Implementation/Report_EN.md) |
-| 当前实现与架构边界 | [第三阶段报告](docx/Implementation/Report_CH.md) |
 | 实验复现与结果来源 | [实验指南](experiments/README.md) · [结果索引](experiments/RESULTS.md) |
 | 运行与资料维护 | [RUN.md](RUN.md) · [初始资料说明](data/README.md) |
-| PoC | [实验指南](experiments/README.md) · [结果索引](experiments/RESULTS.md) |
 
 ## 当前限制与后续方向
 

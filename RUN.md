@@ -149,6 +149,8 @@ $env:TRIPWISE_DB_HOST = '127.0.0.1'
 
 健康检查地址：`http://127.0.0.1:8000/api/health`。后端启动时会把之前未完成的生成任务标记为中断，不会自动恢复这些任务。
 
+当前规划与攻略共享每个 API 进程的两个执行名额，运行和等待合计最多 12 个任务。默认规划执行超时为 360 秒，攻略为 300 秒；计时从取得执行名额后开始，不包含此前的排队等待。两者是停止执行的上限，不是实际完成耗时或 P95 达标证明。模型、地图调用及 token 预算还会独立限制任务。
+
 ### 终端三：启动前端
 
 ```powershell
@@ -198,7 +200,18 @@ Test-NetConnection 127.0.0.1 -Port 5432
 
 **8000或5173端口被占用**：先检查是否已有同一服务的旧终端，停止旧进程后再启动，不要重复开启多个后端。
 
-**生成过程需要调试**：在项目根目录 `.env` 设置 `TRIPWISE_DEBUG_TRACE=true`，重启后端，重新生成一次。日志位于 `logs/generation/<时间_任务ID>/events.jsonl`；关闭开关不会删除已有日志。日志生成失败不应阻断业务。
+**生成过程需要调试**：在项目根目录 `.env` 设置 `TRIPWISE_DEBUG_TRACE=true`，重启后端，重新生成一次。日志位于 `logs/generation/<UTC时间_任务ID>/events.jsonl`；关闭开关不会删除已有日志。日志生成失败不应阻断业务。
+
+在项目根目录查看最新任务日志：
+
+```powershell
+$latestTrace = Get-ChildItem -LiteralPath './logs/generation' -Directory | Sort-Object Name -Descending | Select-Object -First 1
+if ($latestTrace) {
+    Get-Content -LiteralPath (Join-Path $latestTrace.FullName 'events.jsonl') -Encoding utf8 -Wait
+}
+```
+
+目录尚不存在时，先启用日志并执行任务；多任务并发时按提交返回的任务 ID 查找目录。Mock 或历史日志只对应其运行版本，不能据此推断当前真实外部接口表现。记录会尽量脱敏，但自由文本仍需人工检查，分享前移除私人行程与凭据信息。
 
 ## 9. tests 目录是什么，什么时候运行
 
@@ -233,4 +246,4 @@ $env:PYTHONPATH = (Join-Path (Get-Location).Path 'backend')
 
 不要将业务数据库地址填入 `TRIPWISE_TEST_DATABASE_URL`。`test_api_postgres.py` 仅适合已经迁移完成的独立、可丢弃测试库；未配置时自动跳过。仅旧向量测试需要额外的可选RAG依赖和模型，普通开发不需要为此安装。
 
-当前架构、状态及确认规则见 [当前架构](docx/Design/Current_Architecture.md)；实验结果与版本边界见 [PoC 结果索引](experiments/RESULTS.md)。
+当前架构、状态及确认边界见 [项目说明](README.md)；实验结果与版本边界见 [PoC 结果索引](experiments/RESULTS.md)。
